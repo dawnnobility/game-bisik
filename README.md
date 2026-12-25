@@ -6,7 +6,7 @@ Satu orang membuka room dan mendapat kode empat huruf; yang lain gabung lewat ko
 
 ## Status
 
-Desain sudah disetujui 25 Desember 2026. Rencana implementasi ada di [`stages/02_plan/output/plan.md`](stages/02_plan/output/plan.md) dan menunggu persetujuan; kode belum ditulis. Aturan main, arsitektur, dan tampilan lengkapnya ada di [design doc](stages/01_design/output/2026-12-25-bisik-design.md).
+Desain dan [rencana implementasi](stages/02_plan/output/plan.md) sudah disetujui 25 Desember 2026; aplikasi sedang dibangun di repo ini. Aturan main, arsitektur, dan tampilan lengkapnya ada di [design doc](stages/01_design/output/2026-12-25-bisik-design.md).
 
 ## Aturan singkat
 

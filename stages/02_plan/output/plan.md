@@ -1,8 +1,10 @@
 ---
 type: implementation-plan
 project: bisik
-status: review
+status: approved
 tanggal: 2026-12-25
+disetujui: 2026-12-25
+catatan: disetujui oleh delegasi pengguna ("untuk game design aku serahkan padamu ... aku setuju")
 ---
 
 # Bisik — Rencana Implementasi
