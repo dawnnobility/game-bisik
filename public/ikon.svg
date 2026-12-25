@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="beludru" cx="50%" cy="32%" r="78%">
+      <stop offset="0" stop-color="#1E4335"/>
+      <stop offset="0.55" stop-color="#12261F"/>
+      <stop offset="1" stop-color="#0B1714"/>
+    </radialGradient>
+    <radialGradient id="segel" gradientUnits="userSpaceOnUse" cx="198" cy="178" r="310">
+      <stop offset="0" stop-color="#E06752"/>
+      <stop offset="0.48" stop-color="#C43D2B"/>
+      <stop offset="1" stop-color="#8F2619"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#beludru)"/>
+  <circle cx="256" cy="270" r="166" fill="#050B09" opacity="0.45"/>
+  <g fill="url(#segel)">
+    <circle cx="408" cy="256" r="26"/>
+    <circle cx="388" cy="332" r="22"/>
+    <circle cx="332" cy="388" r="28"/>
+    <circle cx="256" cy="408" r="23"/>
+    <circle cx="180" cy="388" r="27"/>
+    <circle cx="124" cy="332" r="22"/>
+    <circle cx="104" cy="256" r="26"/>
+    <circle cx="124" cy="180" r="24"/>
+    <circle cx="180" cy="124" r="28"/>
+    <circle cx="256" cy="104" r="22"/>
+    <circle cx="332" cy="124" r="27"/>
+    <circle cx="388" cy="180" r="23"/>
+    <circle cx="256" cy="256" r="158"/>
+  </g>
+  <circle cx="256" cy="256" r="128" fill="none" stroke="#F8EAD7" stroke-opacity="0.34" stroke-width="5"/>
+  <circle cx="256" cy="256" r="142" fill="none" stroke="#F8EAD7" stroke-opacity="0.12" stroke-width="2"/>
+  <g transform="translate(256 256) scale(0.82) translate(-272 -262)">
+    <path
+      fill="#F8EAD7"
+      fill-rule="evenodd"
+      d="M196 158 H270 C312 158 336 176 336 206 C336 228 322 246 300 252 C330 258 348 280 348 310 C348 344 318 366 274 366 H196 Z M232 190 V240 H266 C286 240 300 229 300 214 C300 199 286 190 266 190 Z M232 270 V334 H270 C294 334 312 322 312 302 C312 282 294 270 270 270 Z"
+    />
+  </g>
+</svg>
