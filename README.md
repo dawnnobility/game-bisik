@@ -6,7 +6,30 @@ Satu orang membuka room dan mendapat kode empat huruf; yang lain gabung lewat ko
 
 ## Status
 
-Desain dan [rencana implementasi](stages/02_plan/output/plan.md) sudah disetujui 25 Desember 2026; aplikasi sedang dibangun di repo ini. Aturan main, arsitektur, dan tampilan lengkapnya ada di [design doc](stages/01_design/output/2026-12-25-bisik-design.md).
+Desain dan [rencana implementasi](stages/02_plan/output/plan.md) sudah disetujui 25 Desember 2026. Aplikasi selesai dibangun dan lolos semua verifikasi lokal; lihat [laporan build](stages/03_build/output/laporan.md). Belum ada tautan main publik: deploy ke Cloudflare menunggu login pengguna. Aturan main, arsitektur, dan tampilan lengkapnya ada di [design doc](stages/01_design/output/2026-12-25-bisik-design.md).
+
+## Jalan lokal
+
+Butuh Node.js 26 dan browser Chromium untuk Playwright.
+
+```sh
+npm install
+npx playwright install chromium   # sekali saja, untuk tes E2E
+npm run dev                       # buka http://localhost:5173
+```
+
+`npm run dev` menjalankan Vite dan Worker lokal (`wrangler dev` di 127.0.0.1:8787) sekaligus; Vite meneruskan `/api` ke Worker. Semua data room tersimpan di SQLite lokal Durable Object.
+
+Perintah lain:
+
+- `npm test` — unit test Vitest.
+- `npm run test:workers` — tes integrasi Worker + Durable Object.
+- `npm run test:e2e` — Playwright terhadap server lokal.
+- `npm run typecheck` — TypeScript untuk klien dan Worker.
+- `npm run build` — bundel produksi ke `dist/` lalu memeriksa tidak ada kata dari bank kata yang bocor ke bundel klien.
+- `python -I _tools/links.py` — memeriksa tautan dan input dokumen.
+
+Rilis ke Cloudflare memakai paket gratis Workers + Durable Objects (SQLite) sehingga tidak butuh kartu kredit. Jalankan `npx wrangler login` sekali, lalu `npm run deploy` dari folder ini.
 
 ## Aturan singkat
 

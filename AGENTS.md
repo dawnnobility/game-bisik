@@ -28,3 +28,5 @@ Workspace ICM untuk Bisik: game kata mata-mata 4–10 pemain lewat browser, serv
 ## The one rule
 
 Tidak ada yang maju ke tahap berikutnya sebelum check tahap sekarang lolos: artefak ada di `output/`, check-nya `pass`, dan `python -I _tools/links.py` hijau.
+
+Status per 26 Desember 2026: `03_build` selesai (`check.md` `pass`); `04_release` menunggu pengguna menjalankan `npx wrangler login` sebelum `npm run deploy`.

@@ -1,0 +1,42 @@
+# Laporan build Bisik
+
+Build selesai 26 Desember 2026 mengikuti [rencana implementasi](../../02_plan/output/plan.md) yang disetujui. Aplikasi berjalan lokal dan semua verifikasi lulus; rilis ke Cloudflare tinggal menunggu login pengguna di tahap `04_release`.
+
+Repo: [github.com/dawnnobility/game-bisik](https://github.com/dawnnobility/game-bisik)
+
+## Tugas selesai
+
+| Tugas | Hasil | Commit |
+|---|---|---|
+| 0–1 | scaffold Vite + React + TypeScript + Tailwind CSS 4, protokol bersama (`shared/protocol.ts`), konfigurasi Wrangler dan Vitest | `54361ac` |
+| 2 | bank kata 132 pasang (264 kata unik) + aturan anggota room: nama, kursi, host, kode room | `4ee2d81` |
+| 3 | aturan inti engine: bagi peran, petunjuk bergiliran 45 detik, voting 60 detik, eliminasi dan pemenang, skor | `91ce0de` |
+| 4 | babak berikutnya dan "Main lagi" | `43f9f72` |
+| 5 | `roomView`: satu-satunya gerbang rahasia keluar server, snapshot pribadi per pemain | `f6c1c69` |
+| 6 | Durable Object `Room`: storage SQLite, WebSocket hibernasi, resume, heartbeat, host pindah, pembersihan room | `542ce25` |
+| 7 | semua aksi permainan lewat Durable Object, pemrosesan tenggat sebelum aksi | `beecbaa` |
+| 8 | sesi browser, koneksi WebSocket dengan sambung ulang, beranda, lobby, form gabung lewat tautan | `398d568` |
+| 9 | layar permainan: kartu tahan-untuk-mengintip, pita fase dengan hitung mundur, petunjuk, voting, hasil | `5f20ff9` |
+| 10 | PWA: manifest, ikon 192/512/maskable, service worker, offline lalu pulih | `90e7b54` |
+| 11 | verifikasi penuh, laporan ini, README jalan lokal, status tahap | commit dokumen ini |
+
+## Hasil verifikasi
+
+Dijalankan dari root `bisik/` pada 26 Desember 2026:
+
+| Perintah | Hasil |
+|---|---|
+| `npm test` | 8 berkas, 96 tes lulus |
+| `npm run test:workers` | 3 berkas, 36 tes lulus |
+| `npm run typecheck` | lulus tanpa galat |
+| `npm run build` | lulus; `Bersih: 0 dari 264 kata muncul di dist.` |
+| `npm run test:e2e` | 10 tes lulus (Chromium) |
+| `python -I _tools/links.py` | 0 tautan rusak |
+
+E2E mencakup lobby, sesi basi, kode tak dikenal, alur warga menang, alur mata-mata menang sampai "Main lagi", kartu dengan keyboard, refresh di tengah permainan, manifest PWA, dan offline lalu pulih.
+
+Catatan: `npm run test:workers` mencetak peringatan penggantian nama `@cloudflare/vitest-pool-workers` menjadi `@cloudflare/vitest-plugin`. Tes tetap lulus; paket belum diganti karena rencana mengunci versi ini.
+
+## Yang belum selesai
+
+Deploy ke Cloudflare belum dijalankan karena `npx wrangler whoami` menunjukkan belum ada akun yang login. Tahap `04_release` menunggu pengguna menjalankan `npx wrangler login`, lalu `npm run deploy`, asap uji produksi, dan pembaruan README dengan tautan main.
