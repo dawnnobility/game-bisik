@@ -4,6 +4,7 @@ import { kodeDariPath, ke } from "./lib/rute";
 import { useRoom } from "./store/useRoom";
 import Beranda from "./ui/Beranda";
 import Lobby from "./ui/Lobby";
+import Permainan from "./ui/Permainan";
 import { StatusKoneksi } from "./ui/StatusKoneksi";
 
 interface Rute {
@@ -163,17 +164,6 @@ function LayarDigantikan({ kode }: { kode: string }) {
   );
 }
 
-function LayarSementara({ kode }: { kode: string }) {
-  // Layar permainan sungguhan dipasang di Tugas 9.
-  return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-3 px-5 py-10 text-center">
-      <StatusKoneksi />
-      <p className="font-mono text-xs uppercase tracking-[0.28em] text-kuningan">Room {kode}</p>
-      <h1 className="font-judul text-3xl font-semibold text-kertas">Permainan sedang berjalan</h1>
-    </main>
-  );
-}
-
 export default function App() {
   const [rute, setRute] = useState<Rute>(() => bacaRute());
   const kode = rute.kode;
@@ -213,5 +203,5 @@ export default function App() {
   if (digantikan) return <LayarDigantikan kode={kode} />;
   if (!view) return <LayarGabung kode={kode} />;
   if (view.fase === "lobby") return <Lobby view={view} />;
-  return <LayarSementara kode={kode} />;
+  return <Permainan />;
 }

@@ -22,10 +22,118 @@ body,
 
 body {
   margin: 0;
-  background: var(--color-latar);
+  background:
+    radial-gradient(120% 70% at 50% 0%, #1e4335 0%, #12261f 42%, #0b1714 100%) fixed,
+    var(--color-latar);
   color: var(--color-kertas);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes bisik-naik {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-naik {
+  animation: bisik-naik 240ms ease-out both;
+}
+
+@keyframes bisik-bernapas {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(216, 168, 75, 0.28);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(216, 168, 75, 0.16);
+  }
+}
+
+.giliran-bernapas {
+  animation: bisik-bernapas 2.2s ease-in-out infinite;
+}
+
+.kartu-kata {
+  position: relative;
+  min-height: 190px;
+  border-radius: 14px;
+  overflow: hidden;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition:
+    transform 220ms ease,
+    box-shadow 220ms ease;
+  box-shadow: 0 16px 34px -18px rgba(0, 0, 0, 0.8);
+}
+
+@media (min-width: 640px) {
+  .kartu-kata {
+    min-height: 230px;
+  }
+}
+
+.kartu-kata[data-terbuka="true"] {
+  transform: translateY(-4px);
+  box-shadow:
+    0 26px 48px -20px rgba(0, 0, 0, 0.85),
+    0 0 0 1px rgba(216, 168, 75, 0.45),
+    0 0 34px -8px rgba(216, 168, 75, 0.25);
+}
+
+.kartu-belakang {
+  background:
+    radial-gradient(circle at 50% 40%, rgba(216, 168, 75, 0.16) 0 56px, transparent 57px),
+    repeating-linear-gradient(45deg, rgba(244, 236, 217, 0.05) 0 2px, transparent 2px 11px),
+    repeating-linear-gradient(-45deg, rgba(244, 236, 217, 0.04) 0 2px, transparent 2px 11px),
+    linear-gradient(160deg, #2b1612 0%, #4a1c16 48%, #26120f 100%);
+  box-shadow: inset 0 0 0 1px rgba(216, 168, 75, 0.35);
+}
+
+.kartu-depan {
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(255, 255, 255, 0.55) 0%, transparent 55%),
+    linear-gradient(180deg, #f8f1e2 0%, #efe4cd 100%);
+}
+
+.segel-merk {
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  border-radius: 9999px;
+  color: #f8ead7;
+  background: radial-gradient(circle at 35% 30%, #e06752 0%, #c43d2b 55%, #8f2619 100%);
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.35),
+    inset 0 -3px 5px rgba(0, 0, 0, 0.35),
+    0 6px 14px -4px rgba(0, 0, 0, 0.55);
+}
+
+@keyframes bisik-kilau {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.giliran-bernapas .titik-giliran {
+  animation: bisik-kilau 1.6s ease-in-out infinite;
 }
 
 :focus-visible {
