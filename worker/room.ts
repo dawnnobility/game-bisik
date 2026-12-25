@@ -16,14 +16,22 @@ import {
   gabung,
   hubungkan,
   keluar,
+  kirimPetunjuk,
+  kirimSuara,
+  lanjut,
+  mainLagi,
+  mulai,
   normalisasiNama,
   putuskan,
   terapkanTenggat,
+  type Hasil,
   type Pemain,
   type State,
 } from "./game/engine";
+import { acakSistem } from "./game/rng";
 import { roomView } from "./game/view";
 
+type HasilAksi = Hasil;
 const SIAP = 1; // WebSocket.OPEN
 const encoder = new TextEncoder();
 
@@ -331,8 +339,29 @@ export class Room extends DurableObject<Env> {
           this.kirimGalat(ws, "UNKNOWN_SESSION");
           return;
         }
-        // Aksi permainan disambungkan di Tugas 7.
-        this.kirimGalat(ws, "NOT_ALLOWED_NOW");
+        let hasil: HasilAksi;
+        switch (pesan.t) {
+          case "mulai":
+            hasil = mulai(state, playerId, sekarang, acakSistem);
+            break;
+          case "petunjuk":
+            hasil = kirimPetunjuk(state, playerId, pesan.teks, sekarang);
+            break;
+          case "suara":
+            hasil = kirimSuara(state, playerId, pesan.targetId, sekarang);
+            break;
+          case "lanjut":
+            hasil = lanjut(state, playerId, sekarang, acakSistem);
+            break;
+          case "mainLagi":
+            hasil = mainLagi(state, playerId, sekarang, acakSistem);
+            break;
+        }
+        if (!hasil.ok) {
+          this.kirimGalat(ws, hasil.kode);
+          return;
+        }
+        await this.commit(hasil.state);
         return;
       }
     }
@@ -522,6 +551,21 @@ export class Room extends DurableObject<Env> {
 
     await this.simpan(state);
     await this.siarkan(state);
+
+    // Kursi yang sudah tidak ada (mis. terhapus karena terputus di lobby) ditutup
+    // setelah snapshot terakhir terkirim.
+    for (const ws of this.ctx.getWebSockets()) {
+      if (basiSet.has(ws)) continue;
+      const playerId = this.lampiran(ws).playerId;
+      if (playerId === null) continue;
+      if (state.pemain.some((p) => p.id === playerId)) continue;
+      try {
+        ws.close(KODE_TUTUP.sesiTidakDikenal, "sesi tidak dikenali");
+      } catch {
+        // sudah tertutup
+      }
+    }
+
     await this.jadwalkanAlarm();
   }
 }
