@@ -1,0 +1,43 @@
+{
+  "name": "game-bisik",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -k -n worker,web \"wrangler dev --port 8787 --ip 127.0.0.1\" \"vite\"",
+    "build": "vite build",
+    "preview": "npm run build && wrangler dev --port 8787 --ip 127.0.0.1",
+    "deploy": "npm run build && wrangler deploy",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.worker.json --noEmit",
+    "test": "vitest run --config vitest.config.ts",
+    "test:workers": "vite build && vitest run --config vitest.workers.config.ts",
+    "test:e2e": "playwright test",
+    "ikon": "node scripts/buat-ikon.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/fraunces": "^6.0.0",
+    "@fontsource-variable/instrument-sans": "^6.0.0",
+    "@fontsource-variable/jetbrains-mono": "^6.0.0",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zustand": "^5.1.1"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-pool-workers": "^0.23.0",
+    "@cloudflare/workers-types": "^5.20261223.1",
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "concurrently": "^10.1.0",
+    "sharp": "^0.35.6",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~5.9.3",
+    "vite": "^8.4.6",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^4.1.0",
+    "wrangler": "^4.177.0"
+  }
+}
