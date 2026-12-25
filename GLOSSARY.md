@@ -1,0 +1,91 @@
+# Bisik — Glosarium
+
+Kosakata domain game kata mata-mata. Satu istilah dipilih untuk UI, kode, dan dokumen; istilah Inggris di `_Avoid_` tetap boleh dipakai sebagai nama tipe di kode bila disebut di sini.
+
+## Room & pemain
+
+**Room**:
+Satu meja permainan yang dikenali **Kode room**; memegang **Pemain**, **Skor**, dan **Permainan** yang sedang berjalan.
+_Avoid_: Lobby (untuk seluruh room), sesi, meja (di kode)
+
+**Kode room**:
+Empat huruf kapital dari alfabet 24 huruf tanpa I dan O yang menjadi alamat **Room**.
+_Avoid_: PIN, token room
+
+**Pemain**:
+Satu kursi di **Room**: nama, **Skor**, status koneksi. Bukan akun.
+_Avoid_: User, akun, member
+
+**Host**:
+**Pemain** yang memegang kendali memulai **Permainan**, melanjutkan **Babak**, dan **Main lagi**.
+_Avoid_: Admin, ketua, owner
+
+**Terhubung** / **Terputus**:
+Status koneksi WebSocket seorang **Pemain** saat ini.
+_Avoid_: Online/offline (offline khusus untuk PWA tanpa jaringan)
+
+## Permainan
+
+**Permainan**:
+Satu pertandingan penuh: bagi kata dan peran, **Babak**-babak, sampai ada **Pemenang**.
+_Avoid_: Game, match, sesi
+
+**Babak**:
+Satu siklus **Petunjuk** → **Suara** → **Hasil**. Nomornya mulai dari 1 di tiap **Permainan**.
+_Avoid_: Ronde, turn, putaran
+
+**Fase**:
+Tahap **Room** saat ini: `lobby`, `petunjuk`, `voting`, `hasil`.
+_Avoid_: Step, stage
+
+**Kata warga** dan **kata mata-mata**:
+Sepasang kata mirip; **Warga** mendapat satu, **Mata-mata** mendapat pasangannya.
+_Avoid_: Kata rahasia (keduanya rahasia), kata sipil
+
+**Warga**:
+**Pemain** yang mendapat **Kata warga**; mayoritas, tidak tahu siapa **Mata-mata**.
+_Avoid_: Civilian, polisi, orang baik
+
+**Mata-mata**:
+Satu-satunya **Pemain** yang mendapat **Kata mata-mata**; tidak diberi tahu bahwa dirinya **Mata-mata**.
+_Avoid_: Spy, undercover, penyusup, pengkhianat
+
+**Petunjuk**:
+Satu kata yang dikirim **Pemain** aktif saat **Giliran**-nya di fase `petunjuk`.
+_Avoid_: Clue, kata sandi, deskripsi
+
+**Giliran**:
+Hak satu **Pemain** aktif untuk mengirim **Petunjuk**, berbatas waktu 45 detik.
+_Avoid_: Turn, ronde
+
+**Suara**:
+Pilihan satu **Pemain** aktif terhadap **Pemain** aktif lain di fase `voting`; boleh diubah sampai voting selesai.
+_Avoid_: Vote, pilihan (kata "pilihan" dipakai untuk kontrol UI)
+
+**Tereliminasi**:
+**Pemain** yang keluar dari **Permainan** berjalan karena **Suara** terbanyak; jadi penonton sampai **Permainan** selesai.
+_Avoid_: Mati, gugur, keluar
+
+**Seri**:
+**Suara** terbanyak diraih dua **Pemain** atau lebih; tidak ada yang **Tereliminasi** di **Babak** itu.
+_Avoid_: Draw, tie
+
+**Hasil**:
+Fase setelah voting: papan **Suara** dibuka, eliminasi atau **Seri** diumumkan, peran yang **Tereliminasi** diungkap, **Pemenang** ditentukan.
+_Avoid_: Reveal
+
+**Pemenang**:
+`warga` (**Mata-mata** **Tereliminasi**) atau `mata-mata` (**Mata-mata** masih hidup saat **Pemain** aktif tinggal 2).
+_Avoid_: Winner
+
+**Skor**:
+Poin kumulatif **Pemain** di **Room**: **Warga** menang +2 untuk tiap **Warga**; **Mata-mata** menang +5 untuk **Mata-mata**.
+_Avoid_: Nilai, poin (di teks UI "poin" boleh)
+
+**Main lagi**:
+Aksi **Host** memulai **Permainan** baru di **Room** yang sama; **Skor** tetap diakumulasi.
+_Avoid_: Rematch, ulang
+
+**Resume**:
+Menyambungkan kembali WebSocket ke kursi **Pemain** yang sama memakai token browser.
+_Avoid_: Login, reconnect (reconnect = perilaku klien; resume = pesan protokolnya)

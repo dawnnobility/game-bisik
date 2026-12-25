@@ -1,0 +1,285 @@
+---
+type: design-doc
+project: bisik
+status: review
+tanggal: 2026-12-25
+---
+
+# Bisik — Desain Produk & Sistem
+
+Bisik adalah game kata mata-mata untuk 4–10 orang yang main bareng dari HP masing-masing lewat satu link. Semua pemain mendapat kata yang sama, kecuali satu orang mendapat kata mirip dan tidak tahu bahwa dirinya mata-mata. Server memegang rahasia; pemain memberi petunjuk satu kata secara bergiliran, berdiskusi lisan, lalu voting.
+
+Istilah domain mengikuti [GLOSSARY.md](../../../GLOSSARY.md); versi, biaya, dan konvensi stack ada di [_shared/stack.md](../../../_shared/stack.md) dan tidak diulang di sini.
+
+## Konteks & batasan
+
+- Permintaan dan batasan lengkap pengguna (25 Des 2026) ada di [brief.md](../brief.md); ringkasnya: game mata-mata; biaya Rp0 tanpa kartu kredit; stack menempel ke tujuh proyek di `pemula/`; server hanya boleh yang gratis.
+- Pemain tidak memasang apa pun: buka link di browser HP, isi nama, main. Tanpa akun, tanpa APK, tanpa Play Store.
+- Nama kerja "Bisik" dipilih karena permainannya soal bisikan dan kata yang mirip; boleh diganti sebelum rilis tanpa mengubah dokumen ini.
+- Diskusi terjadi lisan (tatap muka atau voice call); aplikasi adalah meja dan wasit, bukan ruang obrolan.
+- Tidak ada batas waktu pengembangan atau tanggal rilis yang dipatok; kualitas lebih penting daripada cepat.
+
+## Niat
+
+Rasanya seperti kartu rahasia yang diedarkan di bawah meja: meja beludru gelap, satu kartu kertas krem di tanganmu, dan kata yang hanya boleh kamu intip sambil menahan kartunya. Lalu semua orang bicara satu kata, saling menatap, dan mulai curiga.
+
+Yang harus terasa oleh pemain:
+
+- Dari link sampai kartu di tangan di bawah 30 detik: isi nama → masuk room → host menekan mulai.
+- Rahasia terasa aman: kata hanya muncul saat kamu menahan kartumu sendiri.
+- Tidak ada momen "giliran siapa, ya?" — aplikasi selalu menunjukkan siapa yang bicara, sisa waktu, dan apa yang sedang ditunggu.
+- Kekacauan yang menyenangkan datang dari pemain, bukan dari UI: petunjuk yang aneh, tuduhan, dan voting yang seri.
+
+## Tujuan
+
+1. Room 4–10 pemain dengan kode 4 huruf; buat room, gabung lewat kode atau link, dan kembali ke kursi yang sama otomatis setelah refresh atau koneksi putus.
+2. Satu permainan penuh: bagi kata dan peran rahasia → babak petunjuk bergiliran → voting → hasil → ulangi sampai warga atau mata-mata menang.
+3. Server otoritatif: kata, peran, giliran, tenggat, suara, dan skor hanya ada di Worker; klien merender snapshot pribadi yang dikirim server.
+4. Skor kumulatif di room; host bisa "Main lagi" dengan pemain terhubung tanpa membuat room baru.
+5. Mobile-first 360–430 px yang terasa khas dan hidup, tetap enak di desktop; aksesibel dan ringan di jaringan lambat.
+6. Bisa dipasang sebagai PWA; halaman yang sudah pernah dibuka tetap tampil saat offline dengan pesan jelas, permainan menunggu koneksi.
+7. Teruji di tiga lapis: aturan main murni, privasi snapshot, integrasi WebSocket + alarm; ditambah E2E multi-pemain.
+
+## Non-tujuan
+
+- Akun, login, riwayat lintas room atau lintas perangkat, database pusat, profil.
+- Chat, voice, emotikon, atau reaksi di dalam aplikasi.
+- Bot/AI, mode satu perangkat bergiliran, mode offline penuh.
+- Tebak kata bonus, lebih dari satu mata-mata, moderator manusia, menendang pemain.
+- Kata kustom buatan pengguna; bank kata tetap dikurasi di server.
+- APK/Play Store (tidak ada Capacitor), domain kustom, atau paket Cloudflare berbayar.
+
+## Aturan permainan
+
+### Room dan pemain
+
+- Room dibuat bersama nama pemain; server membuat kode room 4 huruf dari alfabet 24 huruf (A–Z tanpa I dan O) dan menjadikan pembuat room sebagai host.
+- Link undangan berbentuk `/r/<KODE>`; membukanya mengisi kode otomatis.
+- Nama: 2–16 karakter setelah trim dan spasi beruntun dirapatkan; unik di dalam room tanpa peduli besar-kecil huruf; karakter kontrol ditolak.
+- Satu room punya maksimal 10 **kursi** (pemain), terhubung atau tidak; kursi yang terputus tetap dihitung sampai dihapus oleh aturan di bawah. Resume tidak pernah ditolak karena room penuh — kursinya sudah ada.
+- Gabung ditolak dengan alasan yang jelas saat: room tidak ada, kesepuluh kursi terisi, nama sudah dipakai, atau permainan sedang berjalan. Gabung baru hanya diterima saat fase `lobby`, atau saat fase `hasil` yang sudah final (permainan selesai) — di situ pendatang baru menjadi penonton sampai "Main lagi".
+- Host adalah satu-satunya yang bisa: mulai permainan dari lobby (butuh minimal 4 pemain terhubung), "Babak berikutnya" di hasil yang belum final, dan "Main lagi" di hasil final (butuh minimal 4 pemain terhubung).
+- Saat permainan dimulai atau "Main lagi", hanya pemain terhubung yang ikut; pemain yang terputus dikeluarkan dari room dan skornya hilang bersama kursinya.
+- Tombol "Keluar room" hanya ada di lobby dan bisa dipakai pemain mana pun; host yang sengaja keluar langsung memindahkan host ke pemain terhubung yang paling lama bergabung.
+
+### Pembagian rahasia
+
+- Setiap permainan memilih satu pasang kata yang belum pernah dipakai di room ini; kalau semua pasangan sudah terpakai, catatan pemakaian direset lalu memilih lagi.
+- Satu kata diberikan ke semua warga, pasangannya ke mata-mata. Pemilihan satu mata-mata (acak seragam di antara pemain yang ikut) dan penugasan kata dilakukan server.
+- Setiap pemain hanya melihat kata miliknya sendiri. Mata-mata tidak diberi tahu bahwa dirinya mata-mata; kartunya tampak sama seperti kartu warga.
+- Urutan giliran petunjuk diacak ulang di setiap babak.
+
+### Babak dan fase
+
+Room punya satu fase saat ini: `lobby`, `petunjuk`, `voting`, atau `hasil`. Satu permainan terdiri dari babak 1, 2, dan seterusnya; tiap babak berjalan `petunjuk` → `voting` → `hasil`. "Pemain aktif" berarti peserta permainan berjalan yang belum tereliminasi.
+
+### Fase `petunjuk`
+
+- Setiap pemain aktif mendapat giliran satu kali, berurutan sesuai urutan babak.
+- Saat gilirannya, pemain mengirim tepat satu petunjuk: satu kata 1–20 karakter, hanya huruf, angka, atau tanda hubung, tanpa spasi; tidak boleh sama dengan kata di kartunya sendiri (tanpa peduli besar-kecil huruf). Input tidak valid ditolak dengan pesan dan tidak memajukan giliran.
+- Batas waktu 45 detik per giliran. Lewat batas, giliran dicatat "lewat" dan lanjut ke giliran berikutnya.
+- Setelah giliran terakhir selesai, masuk fase `voting`.
+
+### Fase `voting`
+
+- Setiap pemain aktif mengirim satu suara untuk satu pemain aktif lain; diri sendiri tidak bisa dipilih.
+- Suara boleh diubah selama voting belum selesai. Voting selesai begitu semua pemain aktif punya suara, atau saat batas 60 detik habis; pemain aktif yang belum bersuara dihitung tidak memilih.
+- Selama voting, pemain hanya melihat siapa saja yang sudah bersuara dan suaranya sendiri; tujuan suara orang lain baru dibuka di fase `hasil`.
+
+### Fase `hasil`
+
+- Papan suara dibuka: tiap pemain aktif terlihat memilih siapa atau tidak memilih. Suara terbanyak mengeliminasi satu pemain; kalau suara terbanyak diraih dua pemain atau lebih, babak berakhir seri dan tidak ada yang tereliminasi.
+- Kalau ada yang tereliminasi, perannya diungkap ke semua pemain.
+- Pemenang ditentukan setelah eliminasi:
+  - mata-mata tereliminasi → **warga** menang;
+  - mata-mata masih hidup dan pemain aktif tinggal 2 → **mata-mata** menang;
+  - selain itu permainan lanjut.
+- Kalau permainan lanjut, host menekan "Babak berikutnya": pemain tereliminasi menjadi penonton, kata dan peran tetap, babak baru mulai di fase `petunjuk` dengan urutan giliran diacak ulang. Kalau babak tadi seri, semua pemain aktif tetap.
+- Kalau permainan selesai, kedua kata dan identitas mata-mata diungkap. Host menekan "Main lagi" untuk memulai permainan baru dengan pemain terhubung (termasuk yang tadi tereliminasi dan penonton); skor dibawa. Tombol host nonaktif dengan keterangan kekurangan pemain bila pemain terhubung kurang dari 4.
+- Room tidak pernah kembali ke `lobby` setelah permainan pertama; hasil final berperan sebagai ruang tunggu antarpermainan.
+
+### Skor
+
+- Warga menang: setiap pemain yang berperan warga di permainan itu, termasuk yang sudah tereliminasi, mendapat +2 poin. Mata-mata tidak dapat poin.
+- Mata-mata menang: mata-mata mendapat +5 poin. Warga tidak dapat poin.
+- Skor diakumulasi per kursi di room selama room hidup; tampil di lobby, papan hasil, dan sebagai peringkat setelah permainan selesai.
+
+### Terputus, kembali, dan host pindah
+
+- Identitas pemain adalah `playerId` (publik) dan token rahasia yang disimpan browser di `localStorage` dengan kunci per room. Token dikirim lewat pesan `resume` saat WebSocket terbuka; server mencocokkan token ke kursi lalu mengirim snapshot pribadi terbaru.
+- Server menyimpan token hanya sebagai hash; snapshot pemain lain tidak pernah memuat token siapa pun.
+- Satu kursi satu koneksi: resume yang sah menggantikan koneksi lama kursi itu dan koneksi lama ditutup.
+- **Deteksi koneksi mati (heartbeat).** HP yang tidur atau sinyal hilang tidak mengirim close frame, jadi klien mengirim `{ t: "ping" }` setiap 10 detik selama WebSocket terbuka; pesan klien apa pun dihitung sebagai tanda hidup. Server mencatat waktu terakhir terlihat tiap pemain dan menganggap pemain **terputus** bila 30 detik tanpa pesan: socket ditutup dan aturan tenggang di bawah berjalan sama seperti close biasa. Klien juga mengirim ping segera saat tab kembali terlihat, karena browser menunda timer di tab latar; klien yang socket-nya ditutup karena heartbeat menyambung ulang lalu resume seperti biasa. Ping tidak memicu siaran snapshot.
+- Selama permainan, pemain terputus tetap memegang kursinya. Tenggat giliran dan voting tetap berjalan: giliran yang terlewat dicatat lewat, suara yang belum masuk dihitung tidak memilih.
+- Di lobby, pemain terputus (karena close atau heartbeat) dihapus dari room setelah 60 detik. Penonton yang bergabung di hasil final dan terputus juga dihapus setelah 60 detik.
+- Host selalu pemain terhubung selama ada minimal satu pemain terhubung. Kalau host terputus, setelah 30 detik host berpindah ke pemain terhubung yang paling lama bergabung; host lama yang kembali menjadi pemain biasa. Kalau saat 30 detik itu tidak ada pemain terhubung, pemain terhubung pertama yang datang kemudian langsung menjadi host.
+- Resume dengan token yang tidak dikenal atau sudah dihapus gagal dengan pesan jelas; klien menghapus sesi lokal dan kembali ke formulir gabung.
+
+### Umur room
+
+- Room tanpa koneksi selama 24 jam dibersihkan: state dan token dihapus, kode room boleh dipakai lagi.
+
+## Alur layar
+
+- **Beranda `/`** — isian nama, tombol "Buat room", isian kode 4 huruf, tombol "Gabung". Kalau dibuka lewat `/r/<KODE>`, kode terisi otomatis dan fokus ke nama. Kalau browser punya sesi untuk kode itu, langsung coba resume tanpa menampilkan formulir.
+- **Lobby** (fase `lobby`) — kode room besar dan mudah dibacakan, tombol salin kode dan salin link; daftar pemain dengan penanda host, skor kumulatif, dan status terhubung; tombol "Mulai permainan" untuk host (nonaktif dengan keterangan "Butuh N pemain lagi" bila terhubung kurang dari 4); pemain lain melihat "Menunggu host memulai…"; tombol "Keluar room".
+- **Permainan** — kerangka yang sama untuk semua fase:
+  - kartu kata pribadi selalu ada dan tertutup; pemain menekan-tahan kartu (pointer, sentuh, atau Space/Enter saat fokus) untuk mengintip kata dan melepasnya untuk menutup. Setelah permainan selesai, kartu dibuka permanen. Penonton yang tidak ikut permainan berjalan tidak punya kartu;
+  - pita fase: "Babak 2 · Petunjuk" (atau Voting/Hasil) dan hitung mundur saat ada tenggat;
+  - isi fase:
+    - `petunjuk`: daftar pemain aktif dan petunjuk yang sudah masuk, sorotan pada giliran sekarang. Saat giliranmu: isian satu kata dan tombol "Kirim petunjuk". Saat giliran orang lain: "Menunggu [nama]…";
+    - `voting`: daftar pemain aktif sebagai pilihan (diri sendiri tidak bisa dipilih), tombol "Kirim suara". Setelah memilih, suara sendiri terlihat dan bisa diubah selama voting belum selesai; indikator siapa yang sudah bersuara; setelah voting selesai, menunggu sebentar sampai server mengirim hasil;
+    - `hasil`: papan suara lengkap, pengumuman eliminasi atau seri, peran yang terbuka, dan pemenang bila selesai. Selama permainan lanjut, host melihat tombol "Babak berikutnya"; setelah selesai, host melihat "Main lagi" dan semua pemain melihat kedua kata, identitas mata-mata, serta peringkat skor.
+  - pemain tereliminasi dan penonton melihat isi fase yang sama (petunjuk, papan suara, hasil) tanpa tombol aksi.
+- **Status koneksi** — indikator kecil "Menyambung ulang…" dan lapisan redup saat koneksi putus; input dinonaktifkan sampai snapshot baru datang. Saat offline (PWA), tampil "Kamu sedang offline — sambungkan lagi untuk lanjut main".
+- **Galat** — kode room tidak ada, room penuh, nama sudah dipakai, permainan sedang berjalan, aksi bukan hakmu, input tidak valid. Pesan tampil di dekat aksi yang gagal, bukan alert browser.
+
+## Identitas visual & interaksi
+
+- Arah: **"kartu rahasia di bawah meja"** — menghindari klise detektif (fedora, kaca pembesar, koran) dan klise hacker neon. Meja beludru hijau tua dengan sorot lampu hangat, kartu kertas krem tebal, aksen segel lilin merah.
+- Palet: latar `#0B1714` / `#12261F`, beludru `#17352B`, kertas `#F4ECD9`, tinta `#231F1A`, segel `#C43D2B`, kuningan `#D8A84B`, kabut `#A9B8AE`. Kontras teks memenuhi WCAG AA.
+- Tipografi (Fontsource variable): **Fraunces Variable** untuk judul, angka besar, dan kata di kartu; **Instrument Sans Variable** untuk UI; **JetBrains Mono Variable** untuk kode room, timer, dan petunjuk. Angka memakai `tabular-nums`.
+- Kartu kata: kertas krem, sudut membulat tipis, bayangan lembut, kata di tengah dalam Fraunces; tertutup = punggung kartu bermotif segel; ditekan = terangkat dan kata tersingkap; dilepas = tertutup lagi. Saat permainan selesai, kartu terbuka dan tetap.
+- Gerak: transisi fase 200–300 ms (fade + angkat halus), bar waktu tipis, sorotan giliran bernapas pelan; tidak ada animasi yang menutupi teks. `prefers-reduced-motion` mematikan semua gerak non-esensial.
+- Tidak ada audio di versi 1.
+- Tata letak: mobile 360–430 px satu kolom (pita fase → kartu → isi fase); desktop ≥ 1024 px dua kolom (kiri: kartu, giliran, input; kanan: daftar pemain, petunjuk, papan suara). Target sentuh ≥ 44 px, aman untuk safe-area iOS.
+- Aksesibilitas: fokus terlihat, kartu bisa ditahan lewat keyboard, `aria-live="polite"` untuk perubahan fase, giliran, dan pengumuman hasil, label ARIA berbahasa Indonesia, tidak mengandalkan warna saja (peran dan pemenang selalu berlabel teks).
+- PWA: manifest (nama Bisik, tema `#0B1714`, standalone), ikon, shell offline lewat `vite-plugin-pwa`; halaman yang sudah pernah dibuka tetap tampil saat offline dengan pesan, permainan sendiri butuh koneksi.
+
+## Arsitektur
+
+### Bentuk sistem
+
+```
+Browser (React PWA) ──POST /api/rooms──▶ Worker ──▶ Durable Object Room (per kode room)
+        │                                               ├─ engine      (aturan murni)
+        └──WebSocket /api/ws?kode=KODE ──▶ Worker ──▶  ├─ roomView    (snapshot per pemain)
+                                                        ├─ bank kata   (rahasia)
+                                                        └─ storage + alarm
+Worker juga melayani aset statis hasil build Vite, dengan fallback SPA untuk /r/*.
+```
+
+- Satu repo, dua bundel: klien Vite di `src/` → `dist/`; Worker dan Durable Object di `worker/` dibundel Wrangler. `shared/` hanya tipe pesan dan konstanta protokol yang dipakai keduanya.
+- **Satu room = satu Durable Object** (`idFromName` dari kode room). Durable Object adalah satu-satunya pemilik state room; semua pesan room masuk lewat situ, berurutan, tanpa kunci tambahan.
+- **Worker** hanya: melayani aset statis; `POST /api/rooms` (pilih kode acak, panggil DO, ulangi bila kode terpakai, balas `{kode, playerId, token}`); meneruskan upgrade WebSocket `/api/ws?kode=…` ke DO room; menolak kode yang formatnya salah.
+- **Penyimpanan**: seluruh state room (pemain, hash token, permainan, skor, pasangan kata terpakai, tenggat) disimpan sebagai satu nilai JSON di DO storage; ukurannya beberapa KB dan ditulis setelah setiap aksi atau transisi. Saat DO hibernasi atau bangun ulang, state dibaca dari storage; lampiran tiap WebSocket menyimpan `playerId`-nya.
+- **Keacakan dan waktu disuntikkan**: `engine` menerima `sekarang` dan sumber acak (atau fungsi acak) dari `Room`; produksi memakai `crypto.getRandomValues`, tes memakai waktu palsu dan RNG deterministik.
+
+### Modul
+
+- `worker/game/engine.ts` — modul aturan murni: menerima state, aksi, `sekarang`, dan sumber acak; mengembalikan state baru atau kode galat. Tahu semua transisi fase, validasi petunjuk dan suara, eliminasi, pemenang, skor, main lagi, dan penerapan tenggat. Tidak tahu WebSocket, storage, atau HTTP.
+- `worker/game/view.ts` — `roomView(state, playerId)`: satu-satunya fungsi yang mengubah state server menjadi `RoomView` untuk satu pemain; memilih apa yang boleh dilihat berdasarkan siapa yang bertanya dan fase apa.
+- `worker/game/kata.ts` — bank pasangan kata Indonesia (minimal 60 pasang, dikurasi; contoh: kucing–harimau, bakso–soto, kopi–teh, payung–jas hujan, sepeda–motor, dokter–perawat). Pasangan adalah dua benda sehari-hari dari kategori yang sama: mirip, bukan sinonim, tidak menyinggung, dan bisa diberi petunjuk tanpa menyebut katanya. Hanya hidup di worker.
+- `worker/game/rng.ts` — pembungkus keacakan: `crypto.getRandomValues` di produksi, sumber deterministik di tes.
+- `worker/room.ts` — kelas `Room` (Durable Object): menerima pesan WebSocket, menerapkan tenggat yang lewat lalu aksi lewat `engine`, menyimpan state, mengatur alarm, dan menyiarkan `roomView` yang dipersonalisasi ke tiap koneksi. Satu-satunya tempat efek samping.
+- `worker/index.ts` — Worker: aset statis, `POST /api/rooms`, penerusan WebSocket ke DO room.
+- `shared/protocol.ts` — tipe `ClientMessage`, `ServerMessage`, `RoomView`, `PlayerView`, kode galat, dan konstanta bersama (batas nama, panjang petunjuk, batas waktu, alfabet kode). Tanpa rahasia.
+- `src/` — aplikasi React: store Zustand (`view`, `koneksi`, `sesi`), klien WebSocket dengan resume, ping heartbeat 10 detik, dan backoff, layar Beranda / Lobby / Permainan, komponen kartu tahan-untuk-intip, gaya Tailwind.
+
+### Aliran data
+
+Klien mengirim aksi → `Room` menerapkan semua tenggat yang sudah lewat lalu aksi lewat `engine` → state disimpan → snapshot dihitung per pemain terhubung dengan `roomView` → dikirim ke masing-masing socket. Klien tidak menghitung aturan dan tidak mengubah state salinan server; ia hanya menggambar snapshot terakhir, ditambah state lokal untuk isian yang sedang diketik dan animasi kartu.
+
+**Snapshot, bukan delta.** Setiap perubahan (fase, pemain masuk/keluar, petunjuk, suara, hasil) memicu siaran snapshot pribadi ke semua pemain terhubung. Payload kecil (maksimal 10 pemain), idempoten, dan membuat resume serta pesan yang datang ganda aman. Setiap snapshot memuat `sekarang` (jam server) supaya klien bisa mengoreksi selisih jam perangkat saat menggambar hitung mundur.
+
+### Protokol pesan
+
+Pesan berupa JSON di atas WebSocket `/api/ws?kode=<KODE>`.
+
+Klien → server:
+
+- `{ t: "join", nama }` — gabung sebagai pemain baru; server membalas `sesi` lalu snapshot. Hanya di `lobby` atau `hasil` final.
+- `{ t: "resume", playerId, token }` — kembali ke kursi; server membalas snapshot.
+- `{ t: "mulai" }` — host, dari lobby.
+- `{ t: "petunjuk", teks }` — pemain yang sedang giliran.
+- `{ t: "suara", targetId }` — pemain aktif di fase voting.
+- `{ t: "lanjut" }` — host, dari hasil non-final → babak berikutnya.
+- `{ t: "mainLagi" }` — host, dari hasil final → permainan baru.
+- `{ t: "keluar" }` — pemain di lobby keluar dari room.
+- `{ t: "ping" }` — heartbeat tiap 10 detik; hanya menyegarkan waktu terakhir terlihat, tidak dibalas.
+
+Server → klien:
+
+- `{ t: "sesi", playerId, token }` — sekali, untuk pemain baru.
+- `{ t: "snapshot", view }` — `RoomView` pribadi untuk pemain pemilik koneksi ini.
+- `{ t: "galat", kode, pesan }` — aksi ditolak; state tidak berubah.
+
+`RoomView` memuat: kode room, `playerId` penerima, `fase`, `sekarang` (epoch ms), `hostId`, daftar pemain (id, nama, skor, terhubung, `ikutPermainan`, tereliminasi), data babak berjalan (nomor babak, urutan giliran, giliran sekarang, `batasWaktu`, daftar petunjuk `{playerId, teks | null}`, daftar id yang sudah bersuara, `suaraSaya`), data pribadi (`kata` milik penerima), dan hasil (papan suara lengkap, tereliminasi atau seri, peran terbuka, pemenang, kata warga, kata mata-mata, `mataMataId` — kata dan identitas mata-mata hanya muncul setelah diungkap). Kolom yang tidak relevan dengan fase atau penerima bernilai `null`.
+
+Kode galat stabil berbahasa Inggris (mis. `ROOM_NOT_FOUND`, `ROOM_FULL`, `NAME_TAKEN`, `GAME_IN_PROGRESS`, `NOT_HOST`, `NOT_YOUR_TURN`, `INVALID_CLUE`, `INVALID_VOTE`, `UNKNOWN_SESSION`, `NOT_ALLOWED_NOW`) dan `pesan` berbahasa Indonesia yang aman ditampilkan apa adanya.
+
+### Aturan waktu
+
+- Semua tenggat dihitung dari jam server. Sebelum aksi apa pun diproses, `Room` menerapkan semua tenggat yang sudah lewat (`engine` menerima `sekarang`), jadi tidak ada balapan antara alarm dan pesan yang datang tepat di batas waktu.
+- Satu alarm DO untuk tenggat terdekat di antara: batas giliran (45 dtk), batas voting (60 dtk), heartbeat pemain terhubung (terakhir terlihat + 30 dtk), masa tenggang host (30 dtk), penghapusan pemain terputus di lobby atau penonton (60 dtk), dan pembersihan room (24 jam tanpa koneksi). Saat alarm bangun, semua yang jatuh tempo diproses berurutan lalu alarm dijadwalkan ulang. Waktu terakhir terlihat ikut lampiran WebSocket (`serializeAttachment`) supaya pulih saat Durable Object bangun dari hibernasi tanpa menulis state tiap ping.
+- Klien hanya menggambar hitung mundur dari `batasWaktu` dan `sekarang`; saat mencapai nol klien menampilkan "menunggu…" dan menunggu snapshot server, tidak pernah memajukan fase sendiri.
+
+### Keamanan & privasi
+
+- Kata warga, kata mata-mata, identitas mata-mata, pilihan suara orang lain selama voting, token, dan hash token tidak pernah ada di `RoomView` pemain yang tidak berhak. Satu-satunya jalan keluar state server adalah `roomView`.
+- Bank kata dan mesin aturan tidak pernah diimpor `src/`; `worker/` tidak ikut bundel klien. Build diperiksa skrip: tidak satu pun kata dari bank muncul di `dist/`.
+- Semua input divalidasi di server: format kode, nama, petunjuk, suara, hak host, fase yang sah, dan ukuran pesan (≤ 2 KB).
+- Tanpa akun: siapa pun yang punya kode room bisa gabung saat lobby; room hanya berisi nama pilihan dan skor, tidak ada data pribadi.
+- Teks pemain dirender sebagai teks (React) dan tidak pernah sebagai HTML; tidak ada `dangerouslySetInnerHTML`.
+- Token 256-bit acak dari `crypto.getRandomValues`, disimpan server sebagai hash SHA-256. Kode room dipilih dari `crypto.getRandomValues`.
+- Tidak ada layanan berbayar, tidak ada kartu kredit, tidak ada rahasia di repo.
+
+### Biaya & batas
+
+Angka paket gratis ada di [_shared/stack.md](../../../_shared/stack.md). Ringkasnya: Worker Free + Durable Objects SQLite gratis tanpa kartu kredit; beban satu room (maksimal 10 pemain, puluhan pesan per babak) jauh di bawah kuota harian; kalau kuota habis, permintaan gagal, bukan tagihan.
+
+### Gambaran berkas (tahap bangun)
+
+Path final ditetapkan di rencana; gambaran kasarnya:
+
+```
+bisik/
+├─ index.html, package.json, vite.config.ts, tsconfig*.json, wrangler.jsonc
+├─ shared/protocol.ts
+├─ worker/
+│  ├─ index.ts            # Worker: aset statis, POST /api/rooms, upgrade WS
+│  ├─ room.ts             # Durable Object Room
+│  └─ game/
+│     ├─ engine.ts, view.ts, kata.ts, rng.ts
+│     └─ *.test.ts
+├─ src/
+│  ├─ main.tsx, App.tsx, index.css
+│  ├─ net/                # klien WebSocket, sesi, store
+│  ├─ ui/                 # Beranda, Lobby, Permainan, KartuKata, ...
+│  └─ *.test.tsx
+├─ e2e/                   # Playwright, multi-pemain
+└─ ICM: AGENTS.md, CONTEXT.md, GLOSSARY.md, stages/, _shared/, _tools/
+```
+
+## Pengujian
+
+- **Unit (Vitest, tanpa Cloudflare)**: `engine` — mulai (4–10 pemain, kurang dari 4 ditolak, RNG menentukan mata-mata dan pasangan), validasi petunjuk (pola, kata sendiri, bukan giliran, tenggat lewat), urutan giliran, voting (ubah suara, tidak memilih, semua sudah memilih menutup voting, seri, eliminasi, pemenang warga/mata-mata, skor, main lagi, reset bank kata saat habis), dan semua aksi ilegal ditolak tanpa mengubah state. `view` — untuk tiap fase dan tiap peran, `roomView(state, id)` tidak memuat rahasia yang bukan haknya (kata orang lain, `mataMataId` sebelum hasil, suara orang lain selama voting, token).
+- **Integrasi (`@cloudflare/vitest-pool-workers`)**: lewat Worker + Durable Object + WebSocket nyata: buat room, join, nama terpakai, room penuh (10 kursi, termasuk yang terputus), resume benar dan salah (resume tidak ditolak saat kursi penuh dan menggantikan koneksi lama), siaran snapshot ke semua pemain, aksi ditolak, alarm menggilir giliran dan menutup voting, heartbeat menandai pemain terputus setelah 30 detik tanpa ping lalu host pindah 30 detik kemudian, pemain lobby dan penonton terhapus 60 detik setelah terputus, room bersih setelah 24 jam tanpa koneksi, state dan lampiran bertahan saat DO hibernasi atau bangun ulang.
+- **E2E (Playwright, lokal, wajib)**: 4–6 konteks browser dalam satu room menyelesaikan satu permainan penuh sampai warga menang dan satu sampai mata-mata menang; refresh di tengah permainan kembali ke kursi yang sama; kartu hanya menampilkan kata saat ditahan.
+- **Build**: `npm run build` lalu skrip pemeriksa memastikan tidak ada kata dari `worker/game/kata.ts` di `dist/`; `npm run typecheck`.
+- **Dokumen**: `python -I _tools/links.py` hijau.
+- **Uji rasa (manual, oleh pengguna)**: main bareng teman setelah deploy.
+
+## Risiko & hal yang ditunda
+
+- Paket gratis Cloudflare bisa berubah; batasnya dicatat di [_shared/stack.md](../../../_shared/stack.md) dan tidak ada tagihan selama tidak upgrade ke paket berbayar. Risiko diterima.
+- Kode room 4 huruf (24⁴ = 331.776): tabrakan sangat kecil dan ditangani dengan coba ulang saat membuat room; tidak ada kode room khusus.
+- Satu Durable Object per room cukup untuk maksimal 10 pemain; tidak ada daftar room publik, pencarian, atau matchmaking.
+- Ditunda (bukan bagian versi 1): chat atau reaksi dalam aplikasi, kata kustom, lebih dari satu mata-mata, tebak kata bonus, akun dan riwayat, menendang pemain, audio, APK.
+
+## Keputusan kunci
+
+| Keputusan | Alternatif yang ditolak | Alasan |
+|---|---|---|
+| Server otoritatif; klien hanya merender snapshot pribadi | Klien memegang state dan aturan; delta event | Rahasia hanya di server; reconnect dan pesan hilang tidak merusak state; aturan diuji di satu tempat |
+| Cloudflare Worker + satu Durable Object per room | Firebase/Supabase/PartyKit, server Node sendiri | Gratis tanpa kartu; WebSocket + alarm + storage + hosting statis dalam satu platform; PartyKit tutup Okt 2026; cocok dengan satu koordinator per room |
+| Selalu satu mata-mata, 4–10 pemain, tanpa moderator | Beberapa mata-mata, mode bot, moderator | Aturan paling mudah dijelaskan dalam 30 detik; peran ganda menambah aturan menang yang rumit |
+| Mata-mata tidak tahu dirinya mata-mata | Kartu memberi tahu peran | Inti ketegangan permainan; semua kartu tampak sama |
+| Browser + link, tanpa Capacitor/APK | APK Android seperti proyek pemula | Pemain tidak perlu memasang; biaya Rp0; satu kode untuk semua perangkat |
+| Identitas "kartu rahasia di bawah meja" | Tema detektif/noir, tema hacker neon | Menghindari klise genre; hangat, taktil, cocok dengan nama Bisik |
+| Waktu dan keacakan disuntikkan ke `engine` | Jam dan RNG langsung di dalam aturan | Tes deterministik tanpa menunggu waktu nyata |
+| Room dibersihkan setelah 24 jam tanpa koneksi | Room abadi | Menjaga paket gratis tetap ringan dan kode room bisa dipakai ulang |
+
+## Yang diserahkan ke builder
+
+Detail yang tidak mengubah aturan, keamanan, atau bahasa visual: salinan mikro persis, ikon, durasi dan easing animasi, susunan breakpoint, nama fungsi dan berkas internal, skema field internal state server, isi lengkap 60 pasang kata (dikurasi dengan kriteria di atas), dan pilihan pustaka pendukung kecil.
