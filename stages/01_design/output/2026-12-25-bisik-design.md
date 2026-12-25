@@ -1,8 +1,9 @@
 ---
 type: design-doc
 project: bisik
-status: review
+status: approved
 tanggal: 2026-12-25
+disetujui: 2026-12-25
 ---
 
 # Bisik — Desain Produk & Sistem

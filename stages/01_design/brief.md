@@ -19,3 +19,5 @@ Catatan permintaan dan batasan dari percakapan sebelum desain ditulis. Fakta di 
 
 - Ide game mata-mata diterima ("menarik").
 - Stack frontend menempel proyek `pemula/`, server Cloudflare gratis.
+- 25 Des 2026: design doc disetujui; keputusan desain permainan diserahkan ke agen asal permainannya terasa menyenangkan.
+- Repo publik: `github.com/dawnnobility/game-bisik`.

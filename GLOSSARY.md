@@ -16,6 +16,18 @@ _Avoid_: PIN, token room
 Satu kursi di **Room**: nama, **Skor**, status koneksi. Bukan akun.
 _Avoid_: User, akun, member
 
+**Peserta**:
+**Pemain** yang mendapat kartu di **Permainan** berjalan atau yang baru saja selesai; tetap **Peserta** setelah **Tereliminasi**.
+_Avoid_: Anggota, player
+
+**Pemain aktif**:
+**Peserta** yang belum **Tereliminasi**; boleh mengirim **Petunjuk** dan **Suara**.
+_Avoid_: Pemain hidup, survivor
+
+**Penonton**:
+**Pemain** yang bukan **Peserta** (pendatang baru di **Hasil** final) atau sudah **Tereliminasi**; melihat jalannya **Permainan** tanpa aksi.
+_Avoid_: Spectator, penikmat
+
 **Host**:
 **Pemain** yang memegang kendali memulai **Permainan**, melanjutkan **Babak**, dan **Main lagi**.
 _Avoid_: Admin, ketua, owner
