@@ -1,0 +1,128 @@
+import { describe, it, expect } from "vitest";
+import { SELF } from "cloudflare:test";
+import { KODE_POLA, PESAN_GALAT, type ServerMessage } from "../shared/protocol";
+import { env } from "./test-client";
+
+const BASIS = "https://bisik.test";
+
+async function json(res: Response): Promise<Record<string, unknown>> {
+  return (await res.json()) as Record<string, unknown>;
+}
+
+describe("POST /api/rooms", () => {
+  it("membuat room dan mengembalikan kode, playerId, token", async () => {
+    const res = await SELF.fetch(`${BASIS}/api/rooms`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ nama: "Ani" }),
+    });
+    expect(res.status).toBe(200);
+    const data = await json(res);
+    expect(data.kode).toMatch(KODE_POLA);
+    expect(typeof data.playerId).toBe("string");
+    expect((data.playerId as string).length).toBeGreaterThan(0);
+    expect(typeof data.token).toBe("string");
+    expect((data.token as string).length).toBeGreaterThanOrEqual(32);
+  });
+
+  it("menolak nama tidak valid dengan 400 INVALID_NAME", async () => {
+    const res = await SELF.fetch(`${BASIS}/api/rooms`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ nama: "A" }),
+    });
+    expect(res.status).toBe(400);
+    expect(await json(res)).toEqual({
+      kode: "INVALID_NAME",
+      pesan: PESAN_GALAT.INVALID_NAME,
+    });
+  });
+
+  it("menolak body bukan JSON atau nama bukan string dengan 400 INVALID_MESSAGE", async () => {
+    for (const body of [
+      "{",
+      "null",
+      "[]",
+      JSON.stringify({ nama: 123 }),
+      JSON.stringify({}),
+      JSON.stringify({ nama: null }),
+    ]) {
+      const res = await SELF.fetch(`${BASIS}/api/rooms`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body,
+      });
+      expect(res.status).toBe(400);
+      expect(await json(res)).toEqual({
+        kode: "INVALID_MESSAGE",
+        pesan: PESAN_GALAT.INVALID_MESSAGE,
+      });
+    }
+  });
+
+  it("POST kedua ke /init untuk kode yang sama ditolak 409", async () => {
+    const res = await SELF.fetch(`${BASIS}/api/rooms`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ nama: "Ani" }),
+    });
+    const { kode } = await json(res);
+    // panggil langsung Durable Object milik kode itu untuk membuktikan init kedua ditolak
+    const stub = env.ROOMS.get(env.ROOMS.idFromName(kode as string));
+    const res2 = await stub.fetch(`https://room/init?kode=${kode as string}`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ nama: "Budi" }),
+    });
+    expect(res2.status).toBe(409);
+  });
+});
+
+describe("rute lain", () => {
+  it("GET /api/rooms dan rute /api tak dikenal mengembalikan 404 JSON", async () => {
+    const a = await SELF.fetch(`${BASIS}/api/rooms`);
+    expect(a.status).toBe(404);
+    expect(await json(a)).toEqual({ pesan: "Tidak ditemukan." });
+
+    const b = await SELF.fetch(`${BASIS}/api/entah`);
+    expect(b.status).toBe(404);
+    expect(await json(b)).toEqual({ pesan: "Tidak ditemukan." });
+  });
+
+  it("GET /api/ws dengan kode tidak sah mengembalikan 400 JSON ROOM_NOT_FOUND", async () => {
+    for (const kode of ["", "XX", "ABC", "ABCDE", "A1CD", "IABC", "OABC", "abcd"]) {
+      const res = await SELF.fetch(`${BASIS}/api/ws?kode=${encodeURIComponent(kode)}`);
+      expect(res.status).toBe(400);
+      expect(await json(res)).toEqual({
+        kode: "ROOM_NOT_FOUND",
+        pesan: PESAN_GALAT.ROOM_NOT_FOUND,
+      });
+    }
+  });
+
+  it("GET /api/ws ke room yang belum ada: upgrade lalu galat ROOM_NOT_FOUND dan tutup 4001", async () => {
+    const res = await SELF.fetch(`${BASIS}/api/ws?kode=ZZZZ`, {
+      headers: { Upgrade: "websocket" },
+    });
+    expect(res.status).toBe(101);
+    const ws = res.webSocket!;
+    ws.accept();
+    const pesan: ServerMessage[] = [];
+    const tutup = await new Promise<{ kode: number }>((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error("timeout menunggu close")), 2000);
+      ws.addEventListener("message", (ev) => {
+        pesan.push(JSON.parse(String(ev.data)) as ServerMessage);
+      });
+      ws.addEventListener("close", (ev) => {
+        clearTimeout(timer);
+        resolve({ kode: ev.code });
+      });
+    });
+    expect(pesan[0]).toEqual({
+      t: "galat",
+      kode: "ROOM_NOT_FOUND",
+      pesan: PESAN_GALAT.ROOM_NOT_FOUND,
+    });
+    expect(tutup.kode).toBe(4001);
+  });
+});
