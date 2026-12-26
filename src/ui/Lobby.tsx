@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Copy, Crown, Link2, LogOut, Play, Users } from "lucide-react";
-import { MAKS_KURSI, MIN_PEMAIN, type RoomView } from "../../shared/protocol";
+import { MAKS_KURSI as KAPASITAS, MIN_PEMAIN, type RoomView } from "../../shared/protocol";
 import { urlUndangan } from "../lib/format";
 import { useRoom } from "../store/useRoom";
 import { StatusKoneksi } from "./StatusKoneksi";
+import { TokenNama } from "./Token";
 
 type JenisSalin = "kode" | "link";
 
@@ -48,171 +49,236 @@ export default function Lobby({ view }: { view: RoomView }) {
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col gap-5 px-5 py-8">
-      <div className="flex items-center justify-between gap-3">
-        <p className="font-mono text-xs uppercase tracking-[0.28em] text-kuningan">Lobby</p>
-        <StatusKoneksi />
-      </div>
-
-      <section className="rounded-2xl border border-beludru bg-latar-2 p-5 shadow-xl shadow-black/30">
-        <p className="text-xs font-medium text-kelabu">Kode room</p>
-        <strong
-          data-testid="kode-room"
-          className="mt-1 block font-mono text-4xl font-semibold tracking-[0.22em] text-kertas"
-        >
-          {view.kode}
-        </strong>
-        <div className="mt-4 flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => salin("kode")}
-            className="flex min-h-11 items-center gap-1.5 rounded-xl border border-kuningan/50 bg-kuningan/10 px-3 py-2 text-sm font-semibold text-kuningan transition hover:bg-kuningan/20 active:scale-[0.98]"
-          >
-            {tersalin === "kode" ? <Check size={16} aria-hidden /> : <Copy size={16} aria-hidden />}
-            {tersalin === "kode" ? "Tersalin!" : "Salin kode"}
-          </button>
-          <button
-            type="button"
-            onClick={() => salin("link")}
-            className="flex min-h-11 items-center gap-1.5 rounded-xl border border-kuningan/50 bg-kuningan/10 px-3 py-2 text-sm font-semibold text-kuningan transition hover:bg-kuningan/20 active:scale-[0.98]"
-          >
-            {tersalin === "link" ? <Check size={16} aria-hidden /> : <Link2 size={16} aria-hidden />}
-            {tersalin === "link" ? "Tersalin!" : "Salin link"}
-          </button>
-        </div>
-        <p className="mt-3 text-sm leading-relaxed text-kelabu">
-          Bagikan tautan ini ke teman-teman. Mereka cukup buka di HP dan isi nama.
-        </p>
-        <p className="mt-1 break-all font-mono text-xs text-kelabu/80">
-          {urlUndangan(view.kode, typeof window === "undefined" ? "" : window.location.origin)}
-        </p>
-      </section>
-
-      <section className="rounded-2xl border border-beludru bg-latar-2 p-5">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="flex items-center gap-2 font-judul text-2xl font-semibold text-kertas">
-            <Users size={20} aria-hidden className="text-kuningan" />
-            Pemain
-          </h2>
-          <span
-            className="font-mono text-sm text-kelabu"
-            aria-label={`${terhubung} dari ${MAKS_KURSI} pemain terisi`}
-          >
-            {view.pemain.length}/{MAKS_KURSI}
+    <main className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col gap-5 px-5 pb-8 pt-6 sm:px-8 lg:py-10">
+      <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <div className="flex items-baseline gap-2.5">
+          <p className="label-mono text-kuningan">Lobby</p>
+          <span aria-hidden className="h-px w-8 bg-kuningan/30" />
+          <span className="whitespace-nowrap font-mono text-xs tracking-[0.2em] text-kelabu">
+            ROOM {view.kode}
           </span>
         </div>
+        <StatusKoneksi />
+      </header>
 
-        <ul className="mt-4 space-y-2">
-          {view.pemain.map((p) => (
-            <li
-              key={p.id}
-              data-testid="pemain"
-              className={[
-                "flex items-center justify-between gap-3 rounded-xl border px-3 py-2.5",
-                p.terhubung
-                  ? "border-beludru bg-beludru/35"
-                  : "border-beludru/50 bg-latar/40 text-kelabu",
-              ].join(" ")}
-            >
-              <div className="flex min-w-0 items-center gap-2">
-                <span
-                  className={[
-                    "grid size-8 shrink-0 place-items-center rounded-full font-mono text-sm font-semibold",
-                    p.terhubung ? "bg-kuningan/15 text-kuningan" : "bg-beludru/50 text-kelabu",
-                  ].join(" ")}
-                  aria-hidden
-                >
-                  {[...p.nama][0]?.toUpperCase() ?? "?"}
-                </span>
-                <span
-                  className={
-                    p.terhubung ? "truncate font-medium text-kertas" : "truncate text-kelabu"
-                  }
-                >
-                  {p.nama}
-                </span>
-                {p.id === view.playerId && (
-                  <span className="shrink-0 rounded-full bg-kertas/10 px-2 py-0.5 text-[11px] font-medium text-kertas">
-                    Kamu
-                  </span>
-                )}
+      <div className="grid gap-5 lg:grid-cols-[0.92fr_1.08fr] lg:items-start lg:gap-6">
+        <section className="animate-masuk relative" aria-label="Undangan room">
+          <div className="lembar relative overflow-hidden p-5 pb-6 sm:p-6">
+            <span aria-hidden className="lubang-arsip" />
+            <div className="flex items-start justify-between gap-3 pl-5">
+              <div>
+                <p className="label-mono text-tinta/50">Undangan rahasia</p>
+                <p className="mt-1 font-judul text-2xl font-semibold leading-tight text-tinta">
+                  Kode room
+                </p>
               </div>
-              <div className="flex shrink-0 items-center gap-2">
-                <span className="font-mono text-xs text-kelabu" aria-label={`Skor ${p.skor}`}>
-                  {p.skor}
-                </span>
-                {!p.terhubung && (
-                  <span className="rounded-full bg-latar/70 px-2 py-0.5 text-[11px] font-medium text-kelabu">
-                    Terputus
-                  </span>
-                )}
-                {p.host && (
-                  <span className="flex items-center gap-1 rounded-full bg-kuningan/15 px-2 py-0.5 text-[11px] font-semibold text-kuningan">
-                    <Crown size={11} aria-hidden />
-                    Host
-                  </span>
-                )}
+              <span
+                aria-hidden
+                className="segel-merk segel-kecil"
+              >
+                B
+              </span>
+            </div>
+
+            <div className="relative mt-5 pl-5">
+              <strong
+                data-testid="kode-room"
+                className="block font-mono text-[clamp(2.8rem,13vw,4.2rem)] font-bold leading-none tracking-[0.16em] text-tinta"
+              >
+                {view.kode}
+              </strong>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => salin("kode")}
+                  className="tombol tombol-kecil border-tinta/25 bg-tinta/5 text-tinta hover:border-tinta/45 hover:bg-tinta/10"
+                >
+                  {tersalin === "kode" ? (
+                    <Check size={15} aria-hidden className="animate-pop text-segel-2" />
+                  ) : (
+                    <Copy size={15} aria-hidden />
+                  )}
+                  {tersalin === "kode" ? "Tersalin!" : "Salin kode"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => salin("link")}
+                  className="tombol tombol-kecil border-tinta/25 bg-tinta/5 text-tinta hover:border-tinta/45 hover:bg-tinta/10"
+                >
+                  {tersalin === "link" ? (
+                    <Check size={15} aria-hidden className="animate-pop text-segel-2" />
+                  ) : (
+                    <Link2 size={15} aria-hidden />
+                  )}
+                  {tersalin === "link" ? "Tersalin!" : "Salin link"}
+                </button>
               </div>
-            </li>
-          ))}
-        </ul>
+            </div>
 
-        {kurang > 0 && (
-          <p className="mt-4 text-sm text-kelabu">
-            Butuh minimal {MIN_PEMAIN} pemain. Ajak {kurang} orang lagi, ya.
-          </p>
-        )}
-        {hostTerputus && (
-          <p className="mt-3 text-sm text-kuningan">
-            Host sedang terputus. Kalau tidak kembali dalam 30 detik, host pindah ke pemain
-            terhubung paling lama.
-          </p>
-        )}
-      </section>
+            <div className="my-5 h-px bg-[repeating-linear-gradient(90deg,rgba(35,31,26,0.28)_0_6px,transparent_6px_12px)]" />
 
-      {galat && (
-        <p
-          role="alert"
-          data-testid="galat"
-          className="rounded-xl border border-segel/50 bg-segel/15 px-3 py-2 text-sm text-kertas"
-        >
-          {galat.pesan}
-        </p>
-      )}
+            <div className="pl-5">
+              <p className="text-sm leading-relaxed text-tinta/75">
+                Bagikan tautan ini ke teman-teman. Mereka cukup buka di HP dan isi nama.
+              </p>
+              <p className="mt-2 break-all font-mono text-[11px] leading-relaxed text-tinta/55">
+                {urlUndangan(view.kode, typeof window === "undefined" ? "" : window.location.origin)}
+              </p>
+            </div>
 
-      <section className="space-y-3">
-        {host ? (
-          <>
-            <button
-              type="button"
-              onClick={() => kirim({ t: "mulai" })}
-              disabled={kurang > 0 || status !== "terhubung"}
-              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-segel px-4 py-3.5 text-base font-semibold text-kertas transition hover:brightness-110 active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-beludru disabled:text-kelabu"
+            <span
+              aria-hidden
+              className="stempel ml-5 mt-4 hidden text-segel-2/70 sm:inline-flex"
             >
-              <Play size={18} aria-hidden />
-              Mulai permainan
-            </button>
+              {kurang > 0 ? "Menunggu tamu" : "Siap dimulai"}
+            </span>
+          </div>
+        </section>
+
+        <div className="min-w-0 space-y-4">
+          <section className="berkas animate-masuk p-5 sm:p-6" aria-label="Daftar pemain">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="label-mono text-kuningan">Berkas peserta</p>
+                <h2 className="mt-1 flex items-center gap-2 font-judul text-[26px] font-semibold leading-none text-kertas">
+                  <Users size={19} aria-hidden className="text-kuningan" />
+                  Pemain
+                </h2>
+              </div>
+              <div className="text-right">
+                <span
+                  className="tabular block font-mono text-lg font-semibold text-kertas"
+                  aria-label={`${terhubung} dari ${KAPASITAS} pemain terisi`}
+                >
+                  {view.pemain.length}/{KAPASITAS}
+                </span>
+                <div className="mt-1.5 flex gap-1" aria-hidden>
+                  {Array.from({ length: KAPASITAS }, (_, i) => (
+                    <span
+                      key={i}
+                      className={[
+                        "h-1 w-2.5 rounded-full transition-colors duration-300",
+                        i < view.pemain.length ? "bg-kuningan" : "bg-beludru-2",
+                      ].join(" ")}
+                    />
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <ul className="mt-4 space-y-1.5">
+              {view.pemain.map((p, i) => (
+                <li
+                  key={p.id}
+                  data-testid="pemain"
+                  className="baris-pemain animate-kiri flex items-center justify-between gap-3 px-3 py-2.5"
+                  data-saya={p.id === view.playerId ? "true" : "false"}
+                  data-redup={!p.terhubung ? "true" : "false"}
+                  style={{ animationDelay: `${Math.min(i, 8) * 35}ms` }}
+                >
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <TokenNama nama={p.nama} redup={!p.terhubung} />
+                    <span
+                      className={
+                        p.terhubung
+                          ? "truncate text-[15px] font-semibold text-kertas"
+                          : "truncate text-[15px] font-medium text-kelabu"
+                      }
+                    >
+                      {p.nama}
+                    </span>
+                    {p.id === view.playerId && (
+                      <span className="lencana lencana-kertas shrink-0">Kamu</span>
+                    )}
+                  </div>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <span
+                      className="tabular font-mono text-xs text-kelabu"
+                      aria-label={`Skor ${p.skor}`}
+                    >
+                      {p.skor}
+                    </span>
+                    {!p.terhubung && (
+                      <span className="lencana lencana-merah">Terputus</span>
+                    )}
+                    {p.host && (
+                      <span className="lencana lencana-emas">
+                        <Crown size={11} aria-hidden />
+                        Host
+                      </span>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+
             {kurang > 0 && (
-              <p className="text-center text-sm text-kelabu" role="status">
-                Butuh {kurang} pemain lagi
+              <p className="mt-4 flex items-start gap-2 border-t border-kuningan/10 pt-3 text-sm leading-relaxed text-kelabu">
+                <span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-kuningan/70" />
+                Butuh minimal {MIN_PEMAIN} pemain. Ajak {kurang} orang lagi, ya.
               </p>
             )}
-          </>
-        ) : (
-          <p className="rounded-xl border border-beludru bg-latar-2 px-4 py-3 text-center text-sm text-kelabu">
-            Menunggu host memulai…
-          </p>
-        )}
+            {hostTerputus && (
+              <p className="animate-naik mt-3 border border-kuningan/30 bg-kuningan/10 px-3 py-2 text-sm leading-relaxed text-kuningan-2 [border-radius:4px_10px_4px_4px]">
+                Host sedang terputus. Kalau tidak kembali dalam 30 detik, host pindah ke pemain
+                terhubung paling lama.
+              </p>
+            )}
+          </section>
 
-        <button
-          type="button"
-          onClick={keluar}
-          className="mx-auto flex min-h-11 items-center gap-1.5 px-3 py-2 text-sm text-kelabu transition hover:text-kertas"
-        >
-          <LogOut size={15} aria-hidden />
-          Keluar room
-        </button>
-      </section>
+          {galat && (
+            <p
+              role="alert"
+              data-testid="galat"
+              className="animate-getar border border-segel/55 bg-segel/15 px-3 py-2.5 text-sm text-kertas [border-radius:4px_10px_4px_4px]"
+            >
+              {galat.pesan}
+            </p>
+          )}
+
+          <section className="animate-masuk space-y-3" style={{ animationDelay: "120ms" }}>
+            {host ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => kirim({ t: "mulai" })}
+                  disabled={kurang > 0 || status !== "terhubung"}
+                  className="tombol tombol-segel min-h-13 w-full text-base"
+                >
+                  <Play size={18} aria-hidden />
+                  Mulai permainan
+                </button>
+                {kurang > 0 && (
+                  <p className="text-center text-sm text-kelabu" role="status">
+                    Butuh {kurang} pemain lagi
+                  </p>
+                )}
+              </>
+            ) : (
+              <p
+                className="berkas-garis flex items-center justify-center gap-2.5 px-4 py-3.5 text-center text-sm text-kelabu"
+                role="status"
+              >
+                <span className="titik-menunggu text-kuningan" aria-hidden>
+                  <span />
+                  <span />
+                  <span />
+                </span>
+                Menunggu host memulai…
+              </p>
+            )}
+
+            <button
+              type="button"
+              onClick={keluar}
+              className="tombol tombol-hantu mx-auto min-h-10 px-3 py-2 text-sm font-medium"
+            >
+              <LogOut size={15} aria-hidden />
+              Keluar room
+            </button>
+          </section>
+        </div>
+      </div>
     </main>
   );
 }

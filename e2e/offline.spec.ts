@@ -11,7 +11,7 @@ test("manifest PWA: nama, warna, mode standalone, tiga ikon", async ({ page }) =
     icons?: Array<{ src: string; sizes: string; type: string; purpose?: string }>;
   };
   expect(manifest.name).toBe("Bisik");
-  expect(manifest.theme_color).toBe("#0B1714");
+  expect(manifest.theme_color).toBe("#081310");
   expect(manifest.display).toBe("standalone");
   expect(manifest.icons).toHaveLength(3);
   expect(manifest.icons!.map((x) => x.sizes)).toEqual(["192x192", "512x512", "512x512"]);

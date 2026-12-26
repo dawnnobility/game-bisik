@@ -20,6 +20,8 @@ const LABEL_FASE: Record<Fase, string> = {
   hasil: "Hasil",
 };
 
+const URUTAN: Fase[] = ["petunjuk", "voting", "hasil"];
+
 interface Detik {
   identitas: string;
   teks: string;
@@ -70,44 +72,72 @@ export function PitaFase({ babak, fase, batasWaktu, sekarang }: Props): ReactEle
   const persen =
     sisaTampil === null ? 0 : Math.min(100, Math.max(0, (sisaTampil / totalMs) * 100));
   const mendesak = sisaTampil !== null && sisaTampil <= 10_000;
+  const indeksFase = URUTAN.indexOf(fase);
 
   return (
-    <section
-      data-testid="pita-fase"
-      className="rounded-2xl border border-beludru bg-latar-2/85 px-4 py-3 shadow-lg shadow-black/20 backdrop-blur-sm"
-    >
+    <section data-testid="pita-fase" className="pita-fase px-4 py-3.5 sm:px-5">
       <div className="flex items-center justify-between gap-3">
-        <p
-          aria-live="polite"
-          aria-atomic="true"
-          className="font-judul text-lg font-semibold text-kertas sm:text-xl"
-        >
-          {`Babak ${babak} · ${LABEL_FASE[fase]}`}
-        </p>
+        <div className="min-w-0">
+          <p className="label-mono text-kelabu/75">Fase sekarang</p>
+          <p
+            aria-live="polite"
+            aria-atomic="true"
+            className="mt-0.5 truncate font-judul text-xl font-semibold leading-tight text-kertas sm:text-2xl"
+          >
+            {`Babak ${babak} · ${LABEL_FASE[fase]}`}
+          </p>
+        </div>
+
         {batasWaktu !== null && (
           <span
             role="timer"
             aria-label="Sisa waktu"
             className={[
-              "tabular min-w-[3.2rem] text-right font-mono text-base font-semibold sm:text-lg",
-              mendesak ? "text-segel" : "text-kuningan",
+              "tabular inline-flex min-w-[4.2rem] items-center justify-center border px-2.5 py-1.5 font-mono text-base font-bold leading-none [border-radius:4px_10px_4px_4px] sm:text-lg",
+              mendesak
+                ? "mendesak border-segel/60 bg-segel/20 text-[#ffc4b8]"
+                : "border-kuningan/30 bg-kuningan/10 text-kuningan-2",
             ].join(" ")}
           >
             {sisaTampil !== null && sisaTampil > 0 ? teksTampil : "menunggu…"}
           </span>
         )}
       </div>
+
       {batasWaktu !== null && (
-        <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-beludru" aria-hidden>
+        <div
+          className="mt-3 h-1.5 overflow-hidden rounded-full bg-black/35 ring-1 ring-inset ring-white/5"
+          aria-hidden
+        >
           <div
             className={[
               "h-full rounded-full transition-[width] duration-300 ease-linear",
-              mendesak ? "bg-segel" : "bg-kuningan",
+              mendesak ? "garis-waktu bg-segel" : "bg-gradient-to-r from-kuningan to-kuningan-2",
             ].join(" ")}
             style={{ width: `${persen}%` }}
           />
         </div>
       )}
+
+      <div className="langkah-fase mt-3" aria-hidden>
+        {URUTAN.map((f, i) => (
+          <div key={f} className="flex flex-1 flex-col gap-1.5">
+            <span
+              className="langkah-titik"
+              data-aktif={f === fase ? "true" : "false"}
+              data-lewat={indeksFase > i ? "true" : "false"}
+            />
+            <span
+              className={[
+                "font-mono text-[9px] font-semibold uppercase tracking-[0.16em]",
+                f === fase ? "text-kuningan-2" : "text-kelabu/50",
+              ].join(" ")}
+            >
+              {String(i + 1).padStart(2, "0")}
+            </span>
+          </div>
+        ))}
+      </div>
     </section>
   );
 }

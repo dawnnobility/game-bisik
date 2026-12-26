@@ -125,7 +125,11 @@ export async function petunjukSemua(halaman: Page[], prefix: string): Promise<vo
         .filter({ hasText: teks })
         .count()
         .catch(() => 0);
-      if (pita.includes("Voting") || teksTampil > 0) break;
+      const formMasih = await pengirim
+        .getByTestId("form-petunjuk")
+        .isVisible()
+        .catch(() => false);
+      if (pita.includes("Voting") || (teksTampil > 0 && !formMasih)) break;
       if (Date.now() > batasKirim) throw new Error(`Petunjuk ${teks} tidak terkirim.`);
       await tunggu(50);
     }

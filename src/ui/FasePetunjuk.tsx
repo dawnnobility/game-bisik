@@ -2,6 +2,7 @@ import { useState, type FormEvent, type ReactElement } from "react";
 import { MessageCircle, Send } from "lucide-react";
 import { PETUNJUK_MAKS, type RoomView } from "../../shared/protocol";
 import { useRoom } from "../store/useRoom";
+import { TokenNama } from "./Token";
 
 /** Fase petunjuk: daftar giliran, petunjuk yang sudah masuk, dan form giliran sendiri. */
 export function FasePetunjuk({ view }: { view: RoomView }): ReactElement | null {
@@ -18,6 +19,8 @@ export function FasePetunjuk({ view }: { view: RoomView }): ReactElement | null 
   const giliran = p.giliranSekarang;
   const giliranSaya = giliran === view.playerId && saya?.terhubung === true;
   const petaPetunjuk = new Map(p.petunjuk.map((x) => [x.playerId, x.teks]));
+  const sudah = p.petunjuk.length;
+  const total = p.urutanGiliran.length;
 
   function kirimPetunjuk(e: FormEvent) {
     e.preventDefault();
@@ -35,24 +38,47 @@ export function FasePetunjuk({ view }: { view: RoomView }): ReactElement | null 
   return (
     <section
       data-testid="fase-petunjuk"
-      className="animate-naik space-y-4 rounded-2xl border border-beludru bg-latar-2 p-4 shadow-xl shadow-black/25 sm:p-5"
+      className="berkas animate-naik space-y-4 p-4 sm:p-5"
       aria-label="Fase petunjuk"
     >
-      <div aria-live="polite" role="status">
-        {giliranSaya ? (
-          <p className="font-medium text-kuningan">
-            Giliranmu. Tulis satu kata petunjuk untuk pemain lain.
-          </p>
-        ) : giliran ? (
-          <p className="text-kelabu">
-            Menunggu <span className="font-medium text-kertas">{nama(giliran)}</span>…
-          </p>
-        ) : (
-          <p className="text-kelabu">Menyiapkan giliran…</p>
-        )}
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="label-mono text-kuningan">Urutan bisikan</p>
+          <div aria-live="polite" role="status" className="mt-1.5">
+            {giliranSaya ? (
+              <p className="flex items-start gap-2.5 font-judul text-[22px] font-semibold leading-tight text-kuningan-2">
+                <span aria-hidden className="titik-giliran mt-2 size-2.5 shrink-0 rounded-full bg-kuningan" />
+                <span>Giliranmu. Tulis satu kata petunjuk untuk pemain lain.</span>
+              </p>
+            ) : giliran ? (
+              <p className="flex items-baseline gap-2 text-[15px] leading-snug text-kelabu">
+                <span className="titik-menunggu translate-y-[-1px] text-kuningan" aria-hidden>
+                  <span />
+                  <span />
+                  <span />
+                </span>
+                <span>
+                  Menunggu{" "}
+                  <span className="font-judul text-xl font-semibold text-kertas">
+                    {nama(giliran)}
+                  </span>
+                  …
+                </span>
+              </p>
+            ) : (
+              <p className="text-[15px] text-kelabu">Menyiapkan giliran…</p>
+            )}
+          </div>
+        </div>
+        <span
+          className="tabular shrink-0 border border-kuningan/20 bg-black/20 px-2.5 py-1.5 font-mono text-xs font-semibold text-kuningan-2 [border-radius:4px_10px_4px_4px]"
+          aria-label={`${sudah} dari ${total} petunjuk masuk`}
+        >
+          {sudah}/{total}
+        </span>
       </div>
 
-      <ol className="space-y-2">
+      <ol className="space-y-1.5">
         {p.urutanGiliran.map((id, i) => {
           const adaPetunjuk = petaPetunjuk.has(id);
           const teksnya = petaPetunjuk.get(id) ?? null;
@@ -62,43 +88,54 @@ export function FasePetunjuk({ view }: { view: RoomView }): ReactElement | null 
             <li
               key={id}
               data-testid="baris-giliran"
-              className={[
-                "flex items-center gap-3 rounded-xl border px-3 py-2",
-                sekarang
-                  ? "border-kuningan/50 bg-kuningan/10"
-                  : "border-beludru/70 bg-beludru/20",
-              ].join(" ")}
+              data-sekarang={sekarang ? "true" : "false"}
+              data-selesai={adaPetunjuk ? "true" : "false"}
+              className="baris-giliran animate-kiri flex min-h-[50px] items-center gap-2.5 px-3 py-2"
+              style={{ animationDelay: `${Math.min(i, 9) * 35}ms` }}
             >
               <span
-                className="tabular w-5 shrink-0 text-center font-mono text-xs text-kelabu"
+                className={[
+                  "tabular w-5 shrink-0 text-center font-mono text-[11px] font-semibold",
+                  sekarang ? "text-kuningan-2" : "text-kelabu/70",
+                ].join(" ")}
                 aria-hidden
               >
-                {i + 1}
+                {String(i + 1).padStart(2, "0")}
               </span>
+              <TokenNama nama={namaPemain} kecil redup={!sekarang && adaPetunjuk} />
               <span
                 className={[
-                  "min-w-0 flex-1 truncate text-sm font-medium",
-                  id === view.playerId ? "text-kuningan" : "text-kertas",
+                  "min-w-0 flex-1 truncate text-sm font-semibold",
+                  id === view.playerId ? "text-kuningan-2" : "text-kertas",
                 ].join(" ")}
               >
                 {namaPemain}
                 {id === view.playerId ? " (Kamu)" : ""}
               </span>
+
               {adaPetunjuk ? (
                 teksnya === null ? (
-                  <span className="shrink-0 text-xs italic text-kelabu">lewat</span>
+                  <span className="petunjuk-kertas shrink-0" data-lewat="true">
+                    lewat
+                  </span>
                 ) : (
                   <span
                     data-testid="teks-petunjuk"
-                    className="max-w-[55%] truncate rounded-lg bg-latar/70 px-2.5 py-1 font-mono text-sm text-kertas"
+                    className="petunjuk-kertas max-w-[52%] truncate"
+                    title={teksnya}
                   >
                     {teksnya}
                   </span>
                 )
               ) : sekarang ? (
-                <span className="shrink-0 text-xs font-medium text-kuningan">Giliran sekarang</span>
+                <span className="lencana lencana-emas shrink-0">
+                  <span aria-hidden className="titik-giliran size-1.5 rounded-full bg-kuningan" />
+                  Giliran sekarang
+                </span>
               ) : (
-                <span className="shrink-0 text-xs text-kelabu">Menunggu</span>
+                <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.14em] text-kelabu/60">
+                  Menunggu
+                </span>
               )}
             </li>
           );
@@ -109,13 +146,21 @@ export function FasePetunjuk({ view }: { view: RoomView }): ReactElement | null 
         <form
           data-testid="form-petunjuk"
           onSubmit={kirimPetunjuk}
-          className="animate-naik space-y-2 rounded-xl border border-kuningan/40 bg-latar p-3"
+          className="animate-masuk relative border border-kuningan/35 bg-black/30 p-3.5 [border-radius:4px_14px_4px_4px] sm:p-4"
           noValidate
         >
-          <label htmlFor="petunjuk" className="flex items-center gap-1.5 text-sm font-medium text-kertas">
-            <MessageCircle size={15} aria-hidden className="text-kuningan" />
-            Petunjukmu
-          </label>
+          <div className="mb-2.5 flex items-center justify-between gap-2">
+            <label
+              htmlFor="petunjuk"
+              className="flex items-center gap-1.5 text-sm font-semibold text-kertas"
+            >
+              <MessageCircle size={15} aria-hidden className="text-kuningan" />
+              Petunjukmu
+            </label>
+            <span className="tabular font-mono text-[10px] text-kelabu/70">
+              {teks.length}/{PETUNJUK_MAKS}
+            </span>
+          </div>
           <div className="flex gap-2">
             <input
               id="petunjuk"
@@ -134,23 +179,23 @@ export function FasePetunjuk({ view }: { view: RoomView }): ReactElement | null 
               enterKeyHint="send"
               placeholder="Satu kata…"
               disabled={nonaktif}
-              className="min-h-11 min-w-0 flex-1 rounded-xl border border-beludru bg-latar-2 px-3 py-2 font-mono text-base text-kertas placeholder:text-kelabu/50 disabled:opacity-60"
+              className="masukan min-w-0 flex-1 font-mono"
             />
             <button
               type="submit"
               disabled={nonaktif}
-              className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl bg-segel px-3.5 py-2 text-sm font-semibold text-kertas transition hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+              className="tombol tombol-segel shrink-0 px-3.5 text-sm"
             >
               <Send size={15} aria-hidden />
               Kirim petunjuk
             </button>
           </div>
           {galatLokal && (
-            <p role="alert" className="text-sm text-kertas">
+            <p role="alert" className="animate-getar mt-2 text-sm font-medium text-[#ffc4b8]">
               {galatLokal}
             </p>
           )}
-          <p className="text-xs leading-relaxed text-kelabu">
+          <p className="mt-2.5 text-xs leading-relaxed text-kelabu">
             Satu kata, 1–20 karakter: huruf, angka, atau tanda hubung. Jangan pakai kata di
             kartumu.
           </p>

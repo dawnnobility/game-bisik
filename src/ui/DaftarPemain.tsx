@@ -1,24 +1,38 @@
 import { Crown, Users } from "lucide-react";
 import type { ReactElement } from "react";
 import type { RoomView } from "../../shared/protocol";
+import { TokenNama } from "./Token";
 
 /** Daftar semua pemain beserta skor dan statusnya. */
 export function DaftarPemain({ view }: { view: RoomView }): ReactElement {
   const p = view.permainan;
   const sudahBersuara = new Set(p?.sudahBersuara ?? []);
   const giliran = view.fase === "petunjuk" ? p?.giliranSekarang : null;
+  const terhubung = view.pemain.filter((x) => x.terhubung).length;
 
   return (
     <section
       data-testid="daftar-pemain"
-      className="rounded-2xl border border-beludru bg-latar-2/85 p-4"
+      className="berkas p-4 sm:p-5"
       aria-label="Daftar pemain"
     >
-      <h2 className="flex items-center gap-2 font-judul text-xl font-semibold text-kertas">
-        <Users size={18} aria-hidden className="text-kuningan" />
-        Pemain
-      </h2>
-      <ul className="mt-3 space-y-1.5">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="label-mono text-kuningan">Berkas peserta</p>
+          <h2 className="mt-1 flex items-center gap-2 font-judul text-[22px] font-semibold leading-none text-kertas">
+            <Users size={17} aria-hidden className="text-kuningan" />
+            Pemain
+          </h2>
+        </div>
+        <span
+          className="tabular font-mono text-xs text-kelabu"
+          aria-label={`${terhubung} dari ${view.pemain.length} pemain terhubung`}
+        >
+          {terhubung}/{view.pemain.length}
+        </span>
+      </div>
+
+      <ul className="mt-4 space-y-1.5">
         {view.pemain.map((x) => {
           const saya = x.id === view.playerId;
           const dapatGiliran = giliran === x.id;
@@ -29,78 +43,63 @@ export function DaftarPemain({ view }: { view: RoomView }): ReactElement {
               data-testid="pemain-game"
               data-player-id={x.id}
               className={[
-                "rounded-xl border px-3 py-2 transition-colors",
-                dapatGiliran
-                  ? "giliran-bernapas border-kuningan/60 bg-kuningan/10"
-                  : "border-beludru/70 bg-beludru/20",
-                !x.terhubung ? "opacity-70" : "",
+                "baris-pemain px-3 py-2.5",
+                dapatGiliran ? "giliran-bernapas" : "",
               ].join(" ")}
+              data-saya={saya ? "true" : "false"}
+              data-giliran={dapatGiliran ? "true" : "false"}
+              data-redup={!x.terhubung ? "true" : "false"}
             >
               <div className="flex items-center justify-between gap-2">
-                <div className="flex min-w-0 items-center gap-1.5">
+                <div className="flex min-w-0 items-center gap-2">
                   {dapatGiliran && (
                     <span
                       className="titik-giliran size-2 shrink-0 rounded-full bg-kuningan"
                       aria-hidden
                     />
                   )}
+                  <TokenNama nama={x.nama} kecil redup={!x.terhubung} />
                   <span
                     data-testid="nama-pemain"
                     className={[
-                      "truncate text-sm font-medium",
+                      "truncate text-sm font-semibold",
                       x.terhubung ? "text-kertas" : "text-kelabu",
                       x.tereliminasi ? "line-through decoration-kelabu/60" : "",
                     ].join(" ")}
                   >
                     {x.nama}
                   </span>
-                  {saya && (
-                    <span className="shrink-0 rounded-full bg-kertas/10 px-1.5 py-0.5 text-[10px] font-medium text-kertas">
-                      Kamu
-                    </span>
-                  )}
+                  {saya && <span className="lencana lencana-kertas shrink-0">Kamu</span>}
                 </div>
                 <span
+                  key={x.skor}
                   data-testid="skor-pemain"
-                  className="tabular shrink-0 font-mono text-sm font-semibold text-kuningan"
+                  className="tabular animate-pop shrink-0 font-mono text-base font-bold text-kuningan-2"
                   aria-label={`Skor ${x.skor}`}
                 >
                   {x.skor}
                 </span>
               </div>
-              <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px]">
+
+              <div className="mt-1.5 flex flex-wrap items-center gap-1.5 pl-[36px]">
                 {x.host && (
-                  <span className="flex items-center gap-1 rounded-full bg-kuningan/15 px-1.5 py-0.5 font-semibold text-kuningan">
+                  <span className="lencana lencana-emas">
                     <Crown size={10} aria-hidden />
                     Host
                   </span>
                 )}
-                {!x.terhubung && (
-                  <span className="rounded-full bg-latar/70 px-1.5 py-0.5 text-kelabu">
-                    Terputus
-                  </span>
-                )}
-                {x.tereliminasi && (
-                  <span className="rounded-full bg-segel/20 px-1.5 py-0.5 font-medium text-kertas">
-                    Tereliminasi
-                  </span>
-                )}
-                {dapatGiliran && (
-                  <span className="rounded-full bg-kuningan/20 px-1.5 py-0.5 font-medium text-kuningan">
-                    Giliran sekarang
-                  </span>
-                )}
-                {view.fase === "voting" && x.peserta && !x.tereliminasi && (
+                {dapatGiliran && <span className="lencana lencana-emas">Giliran sekarang</span>}
+                {view.fase === "voting" && !x.tereliminasi && (
                   <span
                     className={
-                      sudahMemilih
-                        ? "rounded-full bg-kuningan/15 px-1.5 py-0.5 font-medium text-kuningan"
-                        : "rounded-full bg-beludru/60 px-1.5 py-0.5 text-kelabu"
+                      sudahMemilih ? "lencana lencana-emas" : "lencana"
                     }
                   >
                     {sudahMemilih ? "sudah memilih" : "belum memilih"}
                   </span>
                 )}
+                {x.tereliminasi && <span className="lencana lencana-merah">Tereliminasi</span>}
+                {!x.terhubung && <span className="lencana lencana-merah">Terputus</span>}
               </div>
             </li>
           );

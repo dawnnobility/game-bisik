@@ -137,15 +137,21 @@ Room punya satu fase saat ini: `lobby`, `petunjuk`, `voting`, atau `hasil`. Satu
 
 ## Identitas visual & interaksi
 
-- Arah: **"kartu rahasia di bawah meja"** — menghindari klise detektif (fedora, kaca pembesar, koran) dan klise hacker neon. Meja beludru hijau tua dengan sorot lampu hangat, kartu kertas krem tebal, aksen segel lilin merah.
-- Palet: latar `#0B1714` / `#12261F`, beludru `#17352B`, kertas `#F4ECD9`, tinta `#231F1A`, segel `#C43D2B`, kuningan `#D8A84B`, kabut `#A9B8AE`. Kontras teks memenuhi WCAG AA.
-- Tipografi (Fontsource variable): **Fraunces Variable** untuk judul, angka besar, dan kata di kartu; **Instrument Sans Variable** untuk UI; **JetBrains Mono Variable** untuk kode room, timer, dan petunjuk. Angka memakai `tabular-nums`.
-- Kartu kata: kertas krem, sudut membulat tipis, bayangan lembut, kata di tengah dalam Fraunces; tertutup = punggung kartu bermotif segel; ditekan = terangkat dan kata tersingkap; dilepas = tertutup lagi. Saat permainan selesai, kartu terbuka dan tetap.
-- Gerak: transisi fase 200–300 ms (fade + angkat halus), bar waktu tipis, sorotan giliran bernapas pelan; tidak ada animasi yang menutupi teks. `prefers-reduced-motion` mematikan semua gerak non-esensial.
+Disempurnakan 26 Desember 2026: arah "berkas rahasia" menggantikan tumpukan kartu membulat polos. Aturan main, peran server, dan teks tombol tidak berubah.
+
+- Arah: **"kartu rahasia di bawah meja"** — tiap layar terasa seperti berkas arsip: lembar kertas krem bergaris untuk undangan, kartu kata, dan papan pengumuman; map beludru hijau tua dengan garis halus; segel lilin merah sebagai penanda merek; stempel karet miring untuk status. Klise detektif dan neon tetap dihindari.
+- Palet: latar `#081310` / `#0F211B`, beludru `#17352B`, kertas `#F4ECD9`, tinta `#231F1A`, segel `#C43D2B`, kuningan `#D8A84B`, kabut `#A9B8AE`. Kontras teks memenuhi WCAG AA.
+- Tipografi (Fontsource variable): **Fraunces Variable** (tegak dan miring) untuk judul, angka besar, pengumuman, dan kata di kartu; **Instrument Sans Variable** untuk UI; **JetBrains Mono Variable** untuk kode room, label bagian, timer, dan petunjuk. Angka memakai `tabular-nums`.
+- Beranda: judul besar "Bisik" dengan stempel "Rahasia", tiga langkah singkat bernomor, ilustrasi kartu dan segel di layar lebar, lalu formulir "Buat room" dan "Sudah punya kode?" sebagai dua panel terpisah. Indikator koneksi hanya tampil di layar room dan layar gabung.
+- Lobby: kiri kartu undangan kertas krem berisi kode room besar, tombol "Salin kode" dan "Salin link" (berubah menjadi "Tersalin!" dengan cek memantul), serta tautan undangan; kanan berkas peserta dengan hitungan `n/10`, garis kemajuan slot, dan lencana Kamu/Host/Terputus.
+- Kartu kata: kertas krem bergaris; tertutup menampilkan punggung kartu merah kecokelatan bermotif wajik dan segel lilin "B"; ditekan = terangkat dan kata tersingkap dalam Fraunces; dilepas = tertutup lagi. Saat hasil final, kartu terbuka permanen dan tetap terlihat di semua layar hasil.
+- Layar permainan: header ringkas (stempel "Bisik", kode room, status koneksi), pita fase berisi judul `Babak n · Fase`, timer, bar waktu, dan tiga langkah `01–03` yang menyala sesuai fase. Di bawahnya kartu kata dan isi fase. Daftar pemain pindah ke kolom kanan yang menempel saat menggulir di desktop dan turun ke bawah isi fase di ponsel. Papan suara, kata rahasia, dan peringkat memakai lembar kertas atau panel bergaris yang sama agar satu bahasa visual.
+- Gerak dan umpan balik: timer berdenyut merah saat sisa ≤ 10 detik; giliran aktif berdenyut kuningan; angka skor memantul saat berubah; stempel "Tersingkir" menghantam di pengumuman hasil dan pemenang masuk dengan hentakan; galat bergetar singkat; tombol dan pilihan mengecil saat ditekan; pilihan suara yang terkirim menampilkan lencana "suaramu" dan centang. Durasi tiap animasi di bawah 500 ms dengan kurva khusus, tidak pernah memblokir input, dan tidak memasang animasi masuk pada wadah sekaligus anaknya.
+- `prefers-reduced-motion: reduce` memangkas durasi gerak dan jeda menjadi hampir nol, menyisakan perubahan warna dan opacity supaya hasil tetap terbaca.
 - Tidak ada audio di versi 1.
-- Tata letak: mobile 360–430 px satu kolom (pita fase → kartu → isi fase); desktop ≥ 1024 px dua kolom (kiri: kartu, giliran, input; kanan: daftar pemain, petunjuk, papan suara). Target sentuh ≥ 44 px, aman untuk safe-area iOS.
+- Tata letak: mobile 360–430 px satu kolom (pita fase → kartu → isi fase → daftar pemain); desktop ≥ 1024 px dua kolom (kiri: kartu dan isi fase; kanan: daftar pemain yang menempel). Target sentuh ≥ 44 px, aman untuk safe-area iOS.
 - Aksesibilitas: fokus terlihat, kartu bisa ditahan lewat keyboard, `aria-live="polite"` untuk perubahan fase, giliran, dan pengumuman hasil, label ARIA berbahasa Indonesia, tidak mengandalkan warna saja (peran dan pemenang selalu berlabel teks).
-- PWA: manifest (nama Bisik, tema `#0B1714`, standalone), ikon, shell offline lewat `vite-plugin-pwa`; halaman yang sudah pernah dibuka tetap tampil saat offline dengan pesan, permainan sendiri butuh koneksi.
+- PWA: manifest (nama Bisik, tema `#081310`, standalone), ikon, shell offline lewat `vite-plugin-pwa`; halaman yang sudah pernah dibuka tetap tampil saat offline dengan pesan, permainan sendiri butuh koneksi.
 
 ## Arsitektur
 

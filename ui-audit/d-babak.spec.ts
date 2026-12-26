@@ -162,7 +162,8 @@ test("D. Babak lanjut: warga tereliminasi, lalu mata-mata menang, lalu main lagi
       deskripsi: `${namaKorban2} tereliminasi sebagai Warga, tersisa dua pemain, dan mata-mata ${id.namaSpy} menang. Peringkat memberi mata-mata +5; warga tetap 0. Host mendapat tombol Main lagi.`,
     });
 
-    const tamuFinal = halaman[idxAktif1];
+    const idxTamuAktif = [1, 2, 3].find((i) => i !== idxKorban1)!;
+    const tamuFinal = halaman[idxTamuAktif];
     await expect(tamuFinal.getByText("Menunggu host memulai lagi…")).toBeVisible();
     await tangkap(tamuFinal, {
       grup: "D",

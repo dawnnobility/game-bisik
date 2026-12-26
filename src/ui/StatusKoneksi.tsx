@@ -8,11 +8,8 @@ export function StatusKoneksi() {
 
   if (status === "offline") {
     return (
-      <div
-        role="alert"
-        className="flex items-center gap-2 rounded-xl border border-segel/50 bg-segel/15 px-3 py-2 text-sm font-medium text-kertas"
-      >
-        <WifiOff size={16} aria-hidden className="shrink-0 text-segel" />
+      <div role="alert" className="pita-koneksi" data-jenis="offline">
+        <WifiOff size={15} aria-hidden className="shrink-0 text-[#f08b79]" />
         <span>Kamu sedang offline — sambungkan lagi untuk lanjut main</span>
       </div>
     );
@@ -22,14 +19,8 @@ export function StatusKoneksi() {
 
   if (status === "terputus" || (status === "menyambung" && pernah)) {
     return (
-      <div
-        role="status"
-        className="flex items-center gap-2 rounded-xl border border-kuningan/40 bg-kuningan/10 px-3 py-2 text-sm font-medium text-kuningan"
-      >
-        <span
-          aria-hidden
-          className="size-2 animate-pulse rounded-full bg-kuningan motion-reduce:animate-none"
-        />
+      <div role="status" className="pita-koneksi" data-jenis="sambung">
+        <span className="titik-koneksi" data-jenis="sambung" aria-hidden />
         <span>Menyambung ulang…</span>
       </div>
     );
@@ -37,11 +28,8 @@ export function StatusKoneksi() {
 
   if (status === "menyambung") {
     return (
-      <div role="status" className="flex items-center gap-2 text-sm text-kelabu">
-        <span
-          aria-hidden
-          className="size-2 animate-pulse rounded-full bg-kelabu motion-reduce:animate-none"
-        />
+      <div role="status" className="pita-koneksi" data-jenis="sambung">
+        <span className="titik-koneksi" data-jenis="sambung" aria-hidden />
         <span>Menyambung…</span>
       </div>
     );
@@ -49,7 +37,8 @@ export function StatusKoneksi() {
 
   return (
     <div
-      className="flex items-center gap-1.5 text-xs text-kelabu"
+      className="pita-koneksi"
+      data-jenis="terhubung"
       aria-label="Status koneksi: terhubung"
       title="Terhubung"
     >

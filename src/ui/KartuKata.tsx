@@ -67,30 +67,46 @@ export function KartuKata({ kata, selaluTerbuka }: Props): ReactElement | null {
       onContextMenu={(e) => e.preventDefault()}
     >
       {terbuka ? (
-        <div className="kartu-depan flex h-full min-h-[190px] flex-col items-center justify-center gap-2 px-5 py-8 text-tinta sm:min-h-[230px]">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.28em] text-tinta/55">
+        <div className="kartu-depan flex h-full min-h-[204px] flex-col items-center justify-center gap-2.5 px-6 py-8 text-tinta sm:min-h-[236px]">
+          <span className="flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.28em] text-tinta/50">
+            <span aria-hidden className="h-px w-5 bg-tinta/25" />
             Kata rahasiamu
+            <span aria-hidden className="h-px w-5 bg-tinta/25" />
           </span>
           <strong
             data-testid="kata"
-            className="break-words text-center font-judul text-5xl font-semibold leading-tight tracking-tight sm:text-6xl"
+            className="break-words text-center font-judul text-[clamp(2.9rem,13vw,4.4rem)] font-semibold leading-[0.95] tracking-tight"
           >
             {kata}
           </strong>
-          <span className="text-xs text-tinta/60">
+          <span className="mt-1 font-mono text-[10px] uppercase tracking-[0.18em] text-tinta/45">
             {selaluTerbuka ? "Permainan selesai — kartu terbuka" : "Tahan terus untuk mengintip"}
           </span>
         </div>
       ) : (
-        <div className="kartu-belakang flex h-full min-h-[190px] flex-col items-center justify-center gap-3 px-5 py-8 sm:min-h-[230px]">
-          <span className="segel-merk font-judul text-3xl font-semibold" aria-hidden>
+        <div className="kartu-belakang flex h-full min-h-[204px] flex-col items-center justify-center gap-3 px-6 py-8 sm:min-h-[236px]">
+          <span className="segel-merk" aria-hidden>
             B
           </span>
-          <span className="font-judul text-lg font-medium text-kertas/90">Kartu rahasia</span>
-          <span className="flex items-center gap-2 text-sm text-kertas/65">
-            <span className="inline-block h-px w-6 bg-kuningan/50" aria-hidden />
+          <span className="mt-1 font-judul text-xl font-semibold tracking-tight text-kertas/95">
+            Kartu rahasia
+          </span>
+          <span className="flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-kertas/60">
+            <span className="inline-block h-px w-5 bg-kuningan/50" aria-hidden />
             Tahan untuk mengintip
-            <span className="inline-block h-px w-6 bg-kuningan/50" aria-hidden />
+            <span className="inline-block h-px w-5 bg-kuningan/50" aria-hidden />
+          </span>
+          <span
+            aria-hidden
+            className="pointer-events-none absolute bottom-4 left-5 font-mono text-[9px] uppercase tracking-[0.2em] text-kertas/30"
+          >
+            Jangan diperlihatkan
+          </span>
+          <span
+            aria-hidden
+            className="pointer-events-none absolute bottom-4 right-5 font-mono text-[9px] uppercase tracking-[0.2em] text-kertas/30"
+          >
+            Bisik
           </span>
         </div>
       )}
