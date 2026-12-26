@@ -12,6 +12,7 @@
     "test": "vitest run --config vitest.config.ts",
     "test:workers": "vite build && vitest run --config vitest.workers.config.ts",
     "test:e2e": "playwright test",
+    "audit:ui": "node ui-audit/jalankan.mjs",
     "ikon": "node scripts/buat-ikon.mjs"
   },
   "dependencies": {

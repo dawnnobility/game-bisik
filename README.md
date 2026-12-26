@@ -34,6 +34,7 @@ Perintah lain:
 - `npm test` — unit test Vitest.
 - `npm run test:workers` — tes integrasi Worker + Durable Object.
 - `npm run test:e2e` — Playwright terhadap server lokal.
+- `npm run audit:ui` — mengambil screenshot tiap keadaan UI lewat Playwright lalu menyusun galeri di `ui-audit/output/index.html` untuk audit tampilan manual. Hasilnya tidak ikut git.
 - `npm run typecheck` — TypeScript untuk klien dan Worker.
 - `npm run build` — bundel produksi ke `dist/` lalu memeriksa tidak ada kata dari bank kata yang bocor ke bundel klien.
 - `python -I _tools/links.py` — memeriksa tautan dan input dokumen.
@@ -64,6 +65,7 @@ Server: satu Cloudflare Worker dengan satu Durable Object per room, WebSocket Hi
 | `GLOSSARY.md` | istilah domain yang dipakai di UI, kode, dan dokumen |
 | `AGENTS.md` | rute kecil untuk agen: mulai dari mana, berhenti di mana |
 | `_tools/links.py` | pemeriksa tautan dan input; jalankan dengan `python -I _tools/links.py` |
+| `ui-audit/` | harness screenshot audit UI; hasil dan galeri masuk ke `ui-audit/output/` yang diabaikan git |
 
 ## Bahasa
 
