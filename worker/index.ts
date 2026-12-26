@@ -98,6 +98,12 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
 
+    if (url.pathname.startsWith("/api/")) {
+      const ip = request.headers.get("cf-connecting-ip") ?? "lokal";
+      const { success } = await env.PEMBATAS.limit({ key: ip });
+      if (!success) return jsonGalat("NOT_ALLOWED_NOW", 429);
+    }
+
     if (url.pathname === "/api/rooms" && request.method === "POST") {
       return buatRoom(request, env);
     }

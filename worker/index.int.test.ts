@@ -84,6 +84,22 @@ describe("POST /api/rooms", () => {
     expect(res.status).toBe(200);
   });
 
+  it("permintaan /api dari satu alamat melewati 120 kali per menit ditolak 429", async () => {
+    const ip = "203.0.113.77";
+    const kirim = () =>
+      SELF.fetch(`${BASIS}/api/tidak-ada`, { headers: { "cf-connecting-ip": ip } });
+    for (let i = 0; i < 120; i++) {
+      const res = await kirim();
+      expect(res.status).toBe(404);
+    }
+    const lebih = await kirim();
+    expect(lebih.status).toBe(429);
+    expect(await json(lebih)).toEqual({
+      kode: "NOT_ALLOWED_NOW",
+      pesan: PESAN_GALAT.NOT_ALLOWED_NOW,
+    });
+  });
+
   it("POST kedua ke /init untuk kode yang sama ditolak 409", async () => {
     const res = await SELF.fetch(`${BASIS}/api/rooms`, {
       method: "POST",
