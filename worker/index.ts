@@ -2,6 +2,7 @@ import {
   KODE_ALPHABET,
   KODE_PANJANG,
   KODE_POLA,
+  MAKS_PESAN_BYTE,
   PESAN_GALAT,
   type KodeGalat,
 } from "../shared/protocol";
@@ -26,13 +27,41 @@ function buatKode(): string {
   return kode;
 }
 
-async function buatRoom(request: Request, env: Env): Promise<Response> {
-  let body: unknown;
+/** Baca body JSON maksimal `maksByte`; kembalikan null bila kepanjangan atau bukan JSON. */
+async function bacaJson(request: Request, maksByte: number): Promise<unknown> {
+  const reader = request.body?.getReader();
+  if (!reader) return null;
+  const potongan: Uint8Array[] = [];
+  let total = 0;
   try {
-    body = await request.json();
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maksByte) {
+        await reader.cancel();
+        return null;
+      }
+      potongan.push(value);
+    }
   } catch {
-    return jsonGalat("INVALID_MESSAGE", 400);
+    return null;
   }
+  const bytes = new Uint8Array(total);
+  let posisi = 0;
+  for (const bagian of potongan) {
+    bytes.set(bagian, posisi);
+    posisi += bagian.byteLength;
+  }
+  try {
+    return JSON.parse(new TextDecoder().decode(bytes)) as unknown;
+  } catch {
+    return null;
+  }
+}
+
+async function buatRoom(request: Request, env: Env): Promise<Response> {
+  const body = await bacaJson(request, MAKS_PESAN_BYTE);
   if (typeof body !== "object" || body === null || Array.isArray(body)) {
     return jsonGalat("INVALID_MESSAGE", 400);
   }

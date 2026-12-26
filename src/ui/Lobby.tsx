@@ -21,6 +21,7 @@ export default function Lobby({ view }: { view: RoomView }) {
   const kirim = useRoom((s) => s.kirim);
   const keluar = useRoom((s) => s.keluar);
   const galat = useRoom((s) => s.galat);
+  const status = useRoom((s) => s.status);
   const [tersalin, setTersalin] = useState<JenisSalin | null>(null);
   const timerSalin = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -156,10 +157,9 @@ export default function Lobby({ view }: { view: RoomView }) {
           ))}
         </ul>
 
-        {view.pemain.length < MIN_PEMAIN && (
+        {kurang > 0 && (
           <p className="mt-4 text-sm text-kelabu">
-            Butuh minimal {MIN_PEMAIN} pemain. Ajak {MIN_PEMAIN - view.pemain.length} orang lagi,
-            ya.
+            Butuh minimal {MIN_PEMAIN} pemain. Ajak {kurang} orang lagi, ya.
           </p>
         )}
         {hostTerputus && (
@@ -186,7 +186,7 @@ export default function Lobby({ view }: { view: RoomView }) {
             <button
               type="button"
               onClick={() => kirim({ t: "mulai" })}
-              disabled={kurang > 0}
+              disabled={kurang > 0 || status !== "terhubung"}
               className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-segel px-4 py-3.5 text-base font-semibold text-kertas transition hover:brightness-110 active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-beludru disabled:text-kelabu"
             >
               <Play size={18} aria-hidden />

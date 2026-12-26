@@ -88,10 +88,13 @@ export class SocketRoom {
 
   private buka(): void {
     if (this.dihentikan) return;
-    if (this.timerSambung !== null) {
-      clearTimeout(this.timerSambung);
-      this.timerSambung = null;
+    if (
+      this.ws &&
+      (this.ws.readyState === WebSocket.OPEN || this.ws.readyState === WebSocket.CONNECTING)
+    ) {
+      return;
     }
+    this.bersihkanTimer();
     let ws: WebSocket;
     try {
       ws = new WebSocket(this.url);
@@ -190,7 +193,11 @@ export class SocketRoom {
 
   private saatOnline = (): void => {
     if (this.dihentikan || !this.bolehSambungUlang) return;
-    if (this.ws && this.ws.readyState === WebSocket.OPEN) return;
+    if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+      this.penangan.saatStatus("terhubung");
+      return;
+    }
+    if (this.ws && this.ws.readyState === WebSocket.CONNECTING) return;
     this.percobaan = 0;
     this.buka();
   };

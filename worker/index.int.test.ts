@@ -60,6 +60,30 @@ describe("POST /api/rooms", () => {
     }
   });
 
+  it("menolak body lebih dari 2 KB dengan 400 INVALID_MESSAGE", async () => {
+    const res = await SELF.fetch(`${BASIS}/api/rooms`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ nama: "Ani", sampah: "x".repeat(5000) }),
+    });
+    expect(res.status).toBe(400);
+    expect(await json(res)).toEqual({
+      kode: "INVALID_MESSAGE",
+      pesan: PESAN_GALAT.INVALID_MESSAGE,
+    });
+  });
+
+  it("menerima body sah yang mendekati batas 2 KB", async () => {
+    const body = JSON.stringify({ nama: "Ani", catatan: "x".repeat(1900) });
+    expect(body.length).toBeLessThanOrEqual(2048);
+    const res = await SELF.fetch(`${BASIS}/api/rooms`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body,
+    });
+    expect(res.status).toBe(200);
+  });
+
   it("POST kedua ke /init untuk kode yang sama ditolak 409", async () => {
     const res = await SELF.fetch(`${BASIS}/api/rooms`, {
       method: "POST",

@@ -105,6 +105,36 @@ test("kode tak dikenal: pesan Room tidak ditemukan tampil dan form gabung tetap 
   await expect(page.getByLabel("Kode room")).toHaveValue("ZZZZ");
   await expect(page.getByLabel("Nama")).toBeVisible();
   await expect(page.getByRole("button", { name: "Gabung", exact: true })).toBeVisible();
+
+  // Menekan Gabung di room yang tidak ada tidak boleh menahan pemain di layar menunggu.
+  await page.getByLabel("Nama").fill("Budi");
+  await page.getByRole("button", { name: "Gabung", exact: true }).click();
+  await expect(page.getByLabel("Nama")).toHaveValue("Budi");
+  await expect(page.getByRole("button", { name: "Gabung", exact: true })).toBeEnabled();
+  await expect(page.getByText("Room tidak ditemukan.")).toBeVisible();
+});
+
+test("dua kali submit cepat hanya membuat satu room", async ({ page }) => {
+  let jumlah = 0;
+  page.on("request", (req) => {
+    if (req.method() === "POST" && new URL(req.url()).pathname === "/api/rooms") jumlah += 1;
+  });
+  await page.route("**/api/rooms", async (route) => {
+    await new Promise((r) => setTimeout(r, 500));
+    await route.continue();
+  });
+
+  await page.goto("/");
+  await page.getByLabel("Nama").fill("Ani");
+  await page.getByRole("button", { name: "Buat room" }).evaluate((tombol) => {
+    const form = tombol.closest("form") as HTMLFormElement | null;
+    form?.requestSubmit();
+    form?.requestSubmit();
+  });
+  await expect(page.getByRole("button", { name: "Membuat room…" })).toBeDisabled();
+  await page.waitForURL(/\/r\/[A-Z]{4}$/);
+  await expect(page.getByTestId("kode-room")).toBeVisible();
+  expect(jumlah).toBe(1);
 });
 
 test("sesi basi: resume gagal, sesi dihapus, form gabung muncul terisi kode, lalu bisa gabung", async ({

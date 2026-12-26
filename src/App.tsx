@@ -29,7 +29,6 @@ function LayarGabung({ kode }: { kode: string }) {
   const galat = useRoom((s) => s.galat);
   const tutupGalat = useRoom((s) => s.tutupGalat);
   const status = useRoom((s) => s.status);
-  const keluar = useRoom((s) => s.keluar);
 
   useEffect(() => {
     if (!menunggu) inputNama.current?.focus();
@@ -53,9 +52,16 @@ function LayarGabung({ kode }: { kode: string }) {
         <StatusKoneksi />
         <section className="space-y-2 rounded-2xl border border-beludru bg-latar-2 p-5 text-center">
           <p className="font-mono text-xs uppercase tracking-[0.28em] text-kuningan">Room {kode}</p>
-          <h1 className="font-judul text-3xl font-semibold text-kertas">Kembali ke room</h1>
-          <p className="text-sm text-kelabu">Menyambungkan sesi lamamu…</p>
+          <h1 className="font-judul text-3xl font-semibold text-kertas">Menyambung ke room</h1>
+          <p className="text-sm text-kelabu">Sebentar, ya.</p>
         </section>
+        <button
+          type="button"
+          onClick={() => ke("/")}
+          className="mx-auto text-sm text-kelabu underline decoration-kelabu/40 underline-offset-4 hover:text-kertas"
+        >
+          Batal
+        </button>
       </main>
     );
   }
@@ -186,7 +192,7 @@ export default function App() {
   }, [kode]);
 
   if (!kode) {
-    return <Beranda kodeAwal={null} kodeTidakValid={rute.kodeTidakValid} />;
+    return <Beranda kodeTidakValid={rute.kodeTidakValid} />;
   }
 
   if (kodeStore !== kode) {

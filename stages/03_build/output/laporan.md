@@ -8,17 +8,17 @@ Repo: [github.com/dawnnobility/game-bisik](https://github.com/dawnnobility/game-
 
 | Tugas | Hasil | Commit |
 |---|---|---|
-| 0–1 | scaffold Vite + React + TypeScript + Tailwind CSS 4, protokol bersama (`shared/protocol.ts`), konfigurasi Wrangler dan Vitest | `54361ac` |
-| 2 | bank kata 132 pasang (264 kata unik) + aturan anggota room: nama, kursi, host, kode room | `4ee2d81` |
-| 3 | aturan inti engine: bagi peran, petunjuk bergiliran 45 detik, voting 60 detik, eliminasi dan pemenang, skor | `91ce0de` |
-| 4 | babak berikutnya dan "Main lagi" | `43f9f72` |
-| 5 | `roomView`: satu-satunya gerbang rahasia keluar server, snapshot pribadi per pemain | `f6c1c69` |
-| 6 | Durable Object `Room`: storage SQLite, WebSocket hibernasi, resume, heartbeat, host pindah, pembersihan room | `542ce25` |
-| 7 | semua aksi permainan lewat Durable Object, pemrosesan tenggat sebelum aksi | `beecbaa` |
-| 8 | sesi browser, koneksi WebSocket dengan sambung ulang, beranda, lobby, form gabung lewat tautan | `398d568` |
-| 9 | layar permainan: kartu tahan-untuk-mengintip, pita fase dengan hitung mundur, petunjuk, voting, hasil | `5f20ff9` |
-| 10 | PWA: manifest, ikon 192/512/maskable, service worker, offline lalu pulih | `90e7b54` |
-| 11 | verifikasi penuh, laporan ini, README jalan lokal, status tahap | commit dokumen ini |
+| 0–1 | scaffold Vite + React + TypeScript + Tailwind CSS 4, protokol bersama (`shared/protocol.ts`), konfigurasi Wrangler dan Vitest | `877579a` |
+| 2 | bank kata 132 pasang (264 kata unik) + aturan anggota room: nama, kursi, host, kode room | `fdbce8a` |
+| 3 | aturan inti engine: bagi peran, petunjuk bergiliran 45 detik, voting 60 detik, eliminasi dan pemenang, skor | `c407b92` |
+| 4 | babak berikutnya dan "Main lagi" | `cfa1566` |
+| 5 | `roomView`: satu-satunya gerbang rahasia keluar server, snapshot pribadi per pemain | `88aae6b` |
+| 6 | Durable Object `Room`: storage SQLite, WebSocket hibernasi, resume, heartbeat, host pindah, pembersihan room | `b1340ed` |
+| 7 | semua aksi permainan lewat Durable Object, pemrosesan tenggat sebelum aksi | `c63ee04` |
+| 8 | sesi browser, koneksi WebSocket dengan sambung ulang, beranda, lobby, form gabung lewat tautan | `91f5e09` |
+| 9 | layar permainan: kartu tahan-untuk-mengintip, pita fase dengan hitung mundur, petunjuk, voting, hasil | `4062e31` |
+| 10 | PWA: manifest, ikon 192/512/maskable, service worker, offline lalu pulih | `73a5f49` |
+| 11 | verifikasi penuh, laporan ini, README jalan lokal, status tahap | `03c5bc3` |
 
 ## Hasil verifikasi
 

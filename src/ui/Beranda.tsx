@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { ArrowRight, KeyRound, Plus } from "lucide-react";
 import { KODE_PANJANG, KODE_POLA } from "../../shared/protocol";
 import { ke } from "../lib/rute";
@@ -33,12 +33,11 @@ function Judul() {
 }
 
 interface Props {
-  kodeAwal: string | null;
   kodeTidakValid?: boolean;
 }
 
-/** Layar depan: buat room, atau gabung lewat tautan /r/<KODE>. */
-export default function Beranda({ kodeAwal, kodeTidakValid = false }: Props) {
+/** Layar depan: buat room atau masuk lewat kode room. */
+export default function Beranda({ kodeTidakValid = false }: Props) {
   const [nama, setNama] = useState("");
   const [kode, setKode] = useState("");
   const [galatLokal, setGalatLokal] = useState<string | null>(null);
@@ -46,14 +45,9 @@ export default function Beranda({ kodeAwal, kodeTidakValid = false }: Props) {
   const inputNama = useRef<HTMLInputElement>(null);
 
   const buatRoom = useRoom((s) => s.buatRoom);
-  const gabungRoom = useRoom((s) => s.gabungRoom);
   const menunggu = useRoom((s) => s.menunggu);
   const galat = useRoom((s) => s.galat);
   const tutupGalat = useRoom((s) => s.tutupGalat);
-
-  useEffect(() => {
-    if (kodeAwal) inputNama.current?.focus();
-  }, [kodeAwal]);
 
   function kirimBuat(e: FormEvent) {
     e.preventDefault();
@@ -67,18 +61,6 @@ export default function Beranda({ kodeAwal, kodeTidakValid = false }: Props) {
     void buatRoom(nama);
   }
 
-  function kirimGabungTautan(e: FormEvent) {
-    e.preventDefault();
-    setGalatLokal(null);
-    tutupGalat();
-    if (!nama.trim()) {
-      setGalatLokal("Isi nama dulu, ya.");
-      inputNama.current?.focus();
-      return;
-    }
-    void gabungRoom(kodeAwal!, nama);
-  }
-
   function cariRoom(e: FormEvent) {
     e.preventDefault();
     setGalatCari(null);
@@ -88,66 +70,6 @@ export default function Beranda({ kodeAwal, kodeTidakValid = false }: Props) {
       return;
     }
     ke(`/r/${rapi}`);
-  }
-
-  if (kodeAwal) {
-    return (
-      <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-6 px-5 py-10">
-        <Judul />
-        <section className="space-y-4 rounded-2xl border border-beludru bg-latar-2 p-5 shadow-xl shadow-black/30">
-          <h2 className="font-judul text-2xl font-semibold text-kertas">Gabung ke room</h2>
-          <div className="space-y-1.5">
-            <label htmlFor="kode-room" className="block text-sm font-medium text-kelabu">
-              Kode room
-            </label>
-            <input
-              id="kode-room"
-              type="text"
-              readOnly
-              value={kodeAwal}
-              className="w-full rounded-xl border border-beludru bg-beludru/50 px-3 py-2.5 font-mono text-xl font-semibold uppercase tracking-[0.35em] text-kuningan"
-            />
-          </div>
-          <form onSubmit={kirimGabungTautan} className="space-y-4" noValidate>
-            <div className="space-y-1.5">
-              <label htmlFor="nama" className="block text-sm font-medium text-kelabu">
-                Nama
-              </label>
-              <input
-                ref={inputNama}
-                id="nama"
-                name="nama"
-                type="text"
-                autoComplete="nickname"
-                autoCapitalize="words"
-                enterKeyHint="go"
-                placeholder="Misalnya Ani"
-                value={nama}
-                onChange={(e) => setNama(e.target.value)}
-                className="w-full rounded-xl border border-beludru bg-latar px-3 py-2.5 text-base text-kertas placeholder:text-kelabu/50"
-              />
-              <p className="text-xs text-kelabu">2–16 karakter, cukup satu nama panggilan.</p>
-            </div>
-            <PeringatanGalat pesan={galatLokal ?? galat?.pesan ?? null} />
-            <button
-              type="submit"
-              disabled={menunggu}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-segel px-4 py-3 text-base font-semibold text-kertas transition hover:brightness-110 active:scale-[0.99] disabled:cursor-wait disabled:opacity-60"
-            >
-              {menunggu ? "Menyambung…" : "Gabung"}
-              {!menunggu && <ArrowRight size={18} aria-hidden />}
-            </button>
-          </form>
-        </section>
-        <button
-          type="button"
-          onClick={() => ke("/")}
-          className="mx-auto text-sm text-kelabu underline decoration-kelabu/40 underline-offset-4 hover:text-kertas"
-        >
-          Buat room baru
-        </button>
-      </main>
-    );
   }
 
   return (

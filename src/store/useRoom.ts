@@ -29,7 +29,6 @@ interface RoomState {
   masuk(kode: string): void;
   buatRoom(nama: string): Promise<void>;
   gabung(nama: string): void;
-  gabungRoom(kode: string, nama: string): void;
   kirim(pesan: ClientMessage): void;
   keluar(): void;
   sambungLagi(): void;
@@ -79,13 +78,17 @@ export const useRoom = create<RoomState>()((set, get) => {
         return;
       }
       if (alasan === "keluar") return;
-      // sesiTidakDikenal: pemain sudah tidak ada di room. Buang sesi basi; bila sebelumnya
-      // ada sesi, buka socket baru yang siap menerima form gabung.
+      // sesiTidakDikenal: pemain sudah tidak ada di room, atau room-nya memang tidak ada.
+      // Bila ada sesi basi, buang lalu buka socket baru yang siap menerima form gabung.
       if (bacaSesi(kode)) {
         hapusSesi(kode);
         set({ view: null, menunggu: false });
         bukaSocket(kode);
+        return;
       }
+      // Tanpa sesi, socket sudah tidak akan tersambung lagi. Kembalikan form gabung
+      // dengan status terputus supaya pemain tidak tertahan di layar menunggu.
+      set({ view: null, menunggu: false, status: "terputus" });
     };
 
     const sock = new SocketRoom(kode, {
@@ -120,6 +123,8 @@ export const useRoom = create<RoomState>()((set, get) => {
   }
 
   async function buatRoom(nama: string): Promise<void> {
+    if (get().menunggu) return;
+    set({ menunggu: true, galat: null });
     let res: Response;
     try {
       res = await fetch("/api/rooms", {
@@ -177,16 +182,13 @@ export const useRoom = create<RoomState>()((set, get) => {
     buatRoom,
 
     gabung(nama) {
-      set({ menunggu: true, galat: null });
+      const kode = get().kode;
+      if (!kode) return;
+      // Selalu buka socket baru: socket lama bisa saja sudah ditutup server (mis. room
+      // tidak ada) tetapi event close-nya belum tiba di browser.
+      set({ menunggu: true, galat: null, status: "menyambung" });
+      bukaSocket(kode);
       get().kirim({ t: "join", nama });
-    },
-
-    gabungRoom(kode, nama) {
-      const rapi = kode.trim().toUpperCase();
-      hapusSesi(rapi);
-      get().masuk(rapi);
-      get().gabung(nama);
-      ke(`/r/${rapi}`);
     },
 
     kirim(pesan) {
