@@ -1,0 +1,31 @@
+# Laporan rilis Bisik
+
+Bisik live di [game-bisik.pcfajar01.workers.dev](https://game-bisik.pcfajar01.workers.dev) sejak 26 Desember 2026 pukul 07.23 WIB. Deploy memakai paket gratis Cloudflare Workers + Durable Objects (SQLite), tanpa kartu kredit.
+
+- Deploy pertama 07.20 WIB (versi `82923aa0-eda0-4b56-913d-a1e2ff6179d4`).
+- Versi aktif `38c6fcb4-7734-4567-92f9-ad36168de0fa`, deploy 07.23 WIB. Versi ini membawa perbaikan audit, perbaikan hasil review, dan pembatas laju `/api/*`, lalu dipakai untuk asap uji dan E2E produksi.
+
+## Asap uji produksi
+
+- `GET /` membalas 200 `text/html`.
+- `POST /api/rooms` dengan `{"nama":"Uji"}` membalas 200 berisi kode 4 huruf, `playerId`, dan `token`.
+- `GET /manifest.webmanifest` membalas 200.
+- `POST /api/rooms` dengan body lebih dari 2 KB membalas 400.
+- `GET /r/ZZZZ` membalas 200 dari shell PWA; pesan "Room tidak ditemukan." muncul setelah aplikasi tersambung.
+
+## E2E terhadap produksi
+
+`PLAYWRIGHT_BASE_URL=https://game-bisik.pcfajar01.workers.dev npm run test:e2e` lulus 12 dari 12 tes: lobby, refresh, kode tak dikenal, submit ganda, sesi basi, manifest PWA, offline lalu pulih, offline sebentar di lobby, alur warga menang, alur mata-mata menang sampai "Main lagi", kartu dengan keyboard, dan refresh di tengah permainan.
+
+Sebelum rilis, verifikasi lokal juga hijau: 96 unit test, 39 tes integrasi Worker, 12 tes E2E lokal, typecheck, build dengan pemindai rahasia bersih (`Bersih: 0 dari 264 kata muncul di dist.`), dan `python -I _tools/links.py` 0 broken.
+
+## Audit dan review
+
+Audit `@ponytail-audit` menemukan delapan hal, semuanya sudah ditutup dan diuji di commit `5e8af64`, `46f9815`, dan `57ab51b`. Isinya: join ke room yang tidak ada, submit ganda pembuat room, batas body `/api/rooms`, status offline yang macet, tombol mulai saat offline, batas laju `/api/*`, laporan build yang menunjuk commit lama, dan layar join lama yang tidak terpakai. Batas laju dikerjakan lewat binding Rate Limiting Worker (120 permintaan per menit per alamat) karena aturan WAF dasbor tidak menempel ke subdomain `workers.dev`.
+
+`@ponytail-review` atas perubahan audit menemukan satu hal: form join sempat menampilkan "Menyambung ulang…" padahal socket sudah berhenti permanen. Sudah diperbaiki di commit `46f9815` dan diuji.
+
+## Catatan
+
+- Pembatas laju dihitung per alamat IP dan per lokasi Cloudflare. Peserta yang berbagi satu WiFi publik juga berbagi kuota 120 permintaan per menit, jadi room yang penuh tetap muat.
+- Belum diuji di HP fisik, Safari, Firefox, atau dengan uji beban.

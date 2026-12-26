@@ -6,7 +6,16 @@ Satu orang membuka room dan mendapat kode empat huruf; yang lain gabung lewat ko
 
 ## Status
 
-Desain dan [rencana implementasi](stages/02_plan/output/plan.md) sudah disetujui 25 Desember 2026. Aplikasi selesai dibangun dan lolos semua verifikasi lokal; lihat [laporan build](stages/03_build/output/laporan.md). Belum ada tautan main publik: deploy ke Cloudflare menunggu login pengguna. Aturan main, arsitektur, dan tampilan lengkapnya ada di [design doc](stages/01_design/output/2026-12-25-bisik-design.md).
+Bisik live di [game-bisik.pcfajar01.workers.dev](https://game-bisik.pcfajar01.workers.dev), jalan di paket gratis Cloudflare Workers + Durable Objects SQLite. [Design doc](stages/01_design/output/2026-12-25-bisik-design.md) dan [rencana implementasi](stages/02_plan/output/plan.md) sudah disetujui 25 Desember 2026. Hasil build ada di [laporan build](stages/03_build/output/laporan.md), catatan rilis di [laporan rilis](stages/04_release/output/laporan.md). Aturan main, arsitektur, dan tampilan lengkapnya ada di design doc.
+
+## Cara main
+
+1. Buka [game-bisik.pcfajar01.workers.dev](https://game-bisik.pcfajar01.workers.dev) di HP masing-masing, 4–10 orang. Isi nama, lalu tekan "Buat room".
+2. Bagikan kode empat huruf atau link room. Pemain lain membuka link itu, mengisi nama, lalu menekan "Gabung".
+3. Setelah minimal 4 pemain terhubung, host menekan "Mulai permainan". Pemain bisa memasang Bisik ke layar utama lewat menu browser.
+4. Tahan kartu untuk mengintip kata rahasia. Saat giliran, kirim satu kata petunjuk; setelah semua dapat giliran, voting siapa mata-matanya.
+
+Diskusi tetap lisan, entah tatap muka atau voice call.
 
 ## Jalan lokal
 
@@ -29,7 +38,7 @@ Perintah lain:
 - `npm run build` — bundel produksi ke `dist/` lalu memeriksa tidak ada kata dari bank kata yang bocor ke bundel klien.
 - `python -I _tools/links.py` — memeriksa tautan dan input dokumen.
 
-Rilis ke Cloudflare memakai paket gratis Workers + Durable Objects (SQLite) sehingga tidak butuh kartu kredit. Jalankan `npx wrangler login` sekali, lalu `npm run deploy` dari folder ini.
+Rilis ke Cloudflare memakai paket gratis Workers + Durable Objects (SQLite) sehingga tidak butuh kartu kredit. Jalankan `npx wrangler login` sekali, lalu `npm run deploy` dari folder ini. `npm run deploy` membangun ulang `dist/`, mengunggah Worker beserta asetnya, dan memasang binding pembatas laju `/api/*`.
 
 ## Aturan singkat
 
