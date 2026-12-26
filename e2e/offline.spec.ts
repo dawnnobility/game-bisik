@@ -75,6 +75,14 @@ test("offline sebentar di lobby: tombol mulai terkunci lalu pulih setelah online
     await konteks[0].setOffline(false);
     await expect(peringatanOffline).toHaveCount(0);
     await expect(mulai).toBeEnabled();
+
+    // Sinyal putus sebentar tanpa menutup WebSocket: status harus ikut pulih saat online.
+    await host.evaluate(() => window.dispatchEvent(new Event("offline")));
+    await expect(peringatanOffline).toBeVisible();
+    await expect(mulai).toBeDisabled();
+    await host.evaluate(() => window.dispatchEvent(new Event("online")));
+    await expect(peringatanOffline).toHaveCount(0);
+    await expect(mulai).toBeEnabled();
   } finally {
     for (const ctx of konteks) await ctx.close();
   }

@@ -5,7 +5,12 @@ import {
   type ServerMessage,
 } from "../../shared/protocol";
 
-export type StatusKoneksi = "menyambung" | "terhubung" | "terputus" | "offline";
+export type StatusKoneksi =
+  | "menyambung"
+  | "terhubung"
+  | "terputus"
+  | "offline"
+  | "berhenti";
 export type AlasanTutup = "digantikan" | "sesiTidakDikenal" | "keluar";
 
 export interface PenanganKoneksi {

@@ -112,6 +112,7 @@ test("kode tak dikenal: pesan Room tidak ditemukan tampil dan form gabung tetap 
   await expect(page.getByLabel("Nama")).toHaveValue("Budi");
   await expect(page.getByRole("button", { name: "Gabung", exact: true })).toBeEnabled();
   await expect(page.getByText("Room tidak ditemukan.")).toBeVisible();
+  await expect(page.getByText("Menyambung ulang…")).toHaveCount(0);
 });
 
 test("dua kali submit cepat hanya membuat satu room", async ({ page }) => {

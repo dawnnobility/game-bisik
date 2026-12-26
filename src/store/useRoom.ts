@@ -87,8 +87,8 @@ export const useRoom = create<RoomState>()((set, get) => {
         return;
       }
       // Tanpa sesi, socket sudah tidak akan tersambung lagi. Kembalikan form gabung
-      // dengan status terputus supaya pemain tidak tertahan di layar menunggu.
-      set({ view: null, menunggu: false, status: "terputus" });
+      // tanpa indikator menyambung ulang supaya pemain tidak menunggu koneksi yang tidak ada.
+      set({ view: null, menunggu: false, status: "berhenti" });
     };
 
     const sock = new SocketRoom(kode, {

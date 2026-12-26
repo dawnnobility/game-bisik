@@ -18,6 +18,8 @@ export function StatusKoneksi() {
     );
   }
 
+  if (status === "berhenti") return null;
+
   if (status === "terputus" || (status === "menyambung" && pernah)) {
     return (
       <div
