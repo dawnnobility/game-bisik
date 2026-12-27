@@ -118,3 +118,13 @@ Dua commit sudah ada di `origin/main`: `fdcdd3d` memperbesar bank kata dari 132 
 - Asap uji produksi: `GET /` 200 `text/html` memuat `index-CqFYT95S.js` dan `index-BlxO9ede.css`; bundel JS memuat teks pilihan Lanjut dan `hasil-lanjut`; empat berkas WOFF2 membalas 200 `font/woff2`; `GET /manifest.webmanifest` 200; `POST /api/rooms` dengan `{"nama":"Uji"}` membalas 200 berisi kode, `playerId`, dan token; body lebih dari 2 KB ditolak 400; `GET /r/ZZZZ` membalas 200.
 - E2E Playwright penuh terhadap produksi lulus 15 dari 15 tes, termasuk tes baru "lanjut: semua pilih Lanjut, tidak ada eliminasi, babak 2 dengan kata sama".
 - Audit UI dan tangkapan layar dijalankan terhadap build lokal lewat preview, bukan terhadap produksi.
+
+## Pembaruan 27 Desember 2026 — tombol Keluar room di hasil final
+
+Commit `00d8dfe` di `origin/main` menambah tombol "Keluar room" di hasil final, termasuk setelah main melawan AI.
+
+- Deploy produksi 27 Desember 2026 sekitar pukul 23.54 WIB, versi `34b74040-32e9-4767-a369-b34e8ef8e62f`, URL <https://game-bisik.pcfajar01.workers.dev>.
+- Pemeriksaan sebelum deploy di lokal: typecheck bersih; 9 berkas/122 unit test lulus; 4 berkas/48 tes integrasi Worker lulus; 16 tes E2E lokal lulus; build lolos dengan `Bersih: 0 dari 500 kata muncul di dist.`; audit UI 11 tes lulus dengan 71 tangkapan layar; `python -I _tools/links.py` 0 rusak.
+- Asap uji produksi: `GET /` 200 `text/html` memuat `index-B593SUAO.js` dan `index-BlxO9ede.css`; empat berkas WOFF2 membalas 200 `font/woff2`; `GET /manifest.webmanifest` 200; `POST /api/rooms` dengan `{"nama":"Uji"}` membalas 200 berisi kode, `playerId`, dan token; body lebih dari 2 KB ditolak 400; `GET /r/ZZZZ` membalas 200.
+- E2E Playwright penuh terhadap produksi: percobaan pertama 15 dari 16 lulus, tes lobby pertama timeout saat pemuatan dingin. Tes itu diulang lulus, lalu seluruh suite diulang dan lulus 16 dari 16 tes, termasuk tes baru "Coba vs AI: Keluar room dari hasil akhir kembali ke beranda dan menghapus sesi" dan pemeriksaan tombol keluar room di tes multiplayer.
+- Audit UI dan tangkapan layar dijalankan terhadap build lokal lewat preview, bukan terhadap produksi.

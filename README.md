@@ -17,6 +17,7 @@ Bisik live di [game-bisik.pcfajar01.workers.dev](https://game-bisik.pcfajar01.wo
 3. Setelah minimal 4 pemain terhubung, host menekan "Mulai permainan". Pemain bisa memasang Bisik ke layar utama lewat menu browser.
 4. Tahan kartu untuk mengintip kata rahasia. Saat giliran, kirim satu kata petunjuk; setelah semua dapat giliran, voting siapa mata-matanya.
 5. Saat voting, panel "Petunjuk tiap pemain" menampilkan ulang petunjuk semua pemain aktif, termasuk AI. Petunjuk yang sama juga muncul di tiap kartu pilihan. Tekan kartu yang dicurigai atau kartu "Lanjut" bila ingin satu putaran petunjuk lagi, lalu "Kirim suara"; suara masih bisa diganti selama waktu voting belum habis.
+6. Setelah permainan selesai, host bisa menekan "Main lagi" untuk memulai babak baru dengan skor terbawa. Semua pemain bisa menekan "Keluar room" untuk kembali ke beranda.
 
 Diskusi tetap lisan, entah tatap muka atau voice call.
 
