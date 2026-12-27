@@ -162,13 +162,14 @@ describe("POST /init di Durable Object", () => {
 });
 
 describe("upgrade WebSocket dan resume", () => {
-  it("socket baru belum terikat: snapshot baru terkirim setelah resume, host kembali terhubung", async () => {
+  it("socket belum terikat tidak membersihkan sepiSejak; setelah resume snapshot terkirim dan host kembali terhubung", async () => {
     const K = kodeBaru();
     const dibuat = await initRoom(K, "Ani");
-    expect((await bacaState(K))!.sepiSejak).not.toBeNull();
+    const sepi = (await bacaState(K))!.sepiSejak;
+    expect(sepi).not.toBeNull();
 
     const ws = await bukaSocket(K);
-    expect((await bacaState(K))!.sepiSejak).toBeNull();
+    expect((await bacaState(K))!.sepiSejak).toBe(sepi);
 
     ws.kirim({ t: "resume", playerId: dibuat.playerId!, token: dibuat.token! });
     const snap = await ws.tunggu((m) => m.t === "snapshot");
@@ -188,6 +189,7 @@ describe("upgrade WebSocket dan resume", () => {
     expect(s.pemain[0].terputusPada).toBeNull();
     expect(s.pemain[0].hapusPada).toBeNull();
     expect(s.hostPindahPada).toBeNull();
+    expect(s.sepiSejak).toBeNull();
 
     const alarm = await bacaAlarm(K);
     expect(alarm).not.toBeNull();
@@ -451,15 +453,14 @@ describe("pesan rusak, ping, dan heartbeat", () => {
 
     // 1 ms sebelum 30 dtk: belum ada yang ditutup (segarkan host dulu agar tidak ikut basi)
     await segarkan(host, hostId, lastSeenBudi);
+    const jumlahSnapshot = host.pesan.filter((m) => m.t === "snapshot").length;
     await runInDurableObject(stubRoom(kode), async (inst) => {
       await inst.proses(lastSeenBudi + BATAS_TANPA_PESAN_MS - 1);
     });
+    await new Promise((r) => setTimeout(r, 20));
+    expect(host.pesan.filter((m) => m.t === "snapshot")).toHaveLength(jumlahSnapshot);
     expect((await bacaState(kode))!.pemain.every((p) => p.terhubung)).toBe(true);
     expect(budi.klien.kodeTutup).toBeNull();
-    // proses() selalu menyiarkan snapshot terbaru; habiskan snapshot sebelum tenggat
-    const snapSebelum = await host.tunggu((m) => m.t === "snapshot");
-    if (snapSebelum.t !== "snapshot") throw new Error("bukan snapshot");
-    expect(snapSebelum.view.pemain.every((p) => p.terhubung)).toBe(true);
 
     // tepat 30 dtk: socket budi ditutup, host menerima snapshot budi terputus
     await runInDurableObject(stubRoom(kode), async (inst) => {
@@ -529,14 +530,26 @@ describe("pesan rusak, ping, dan heartbeat", () => {
     expect(s.hostPindahPada).toBeNull();
   });
 
-  it("room sepi: penutupan socket terakhir menyetel sepiSejak; koneksi baru membersihkannya; alarm 24 jam menghapus room", async () => {
-    const { kode, host } = await roomDenganHost();
+  it("room sepi: socket anonim tidak mengubah sepiSejak; resume membersihkannya; alarm 24 jam menghapus room", async () => {
+    const { kode, host, playerId, token } = await roomDenganHost();
     host.tutup();
     const s = await tungguState(kode, (x) => x.sepiSejak !== null);
     const sepi = s.sepiSejak!;
+    const alarm = await bacaAlarm(kode);
 
-    // koneksi baru sebelum 24 jam → sepiSejak dibersihkan
+    // socket anonim dibuka lalu ditutup: sepiSejak dan alarm tidak berubah
+    const anonim = await bukaSocket(kode);
+    expect((await bacaState(kode))!.sepiSejak).toBe(sepi);
+    expect(await bacaAlarm(kode)).toBe(alarm);
+    anonim.tutup();
+    await new Promise((r) => setTimeout(r, 40));
+    expect((await bacaState(kode))!.sepiSejak).toBe(sepi);
+    expect(await bacaAlarm(kode)).toBe(alarm);
+
+    // resume pemain sebelum 24 jam → sepiSejak dibersihkan
     const lagi = await bukaSocket(kode);
+    lagi.kirim({ t: "resume", playerId, token });
+    await lagi.tunggu((m) => m.t === "snapshot");
     expect((await bacaState(kode))!.sepiSejak).toBeNull();
     lagi.tutup();
     const s2 = await tungguState(kode, (x) => x.sepiSejak !== null && x.sepiSejak !== sepi);

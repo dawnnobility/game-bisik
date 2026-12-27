@@ -111,7 +111,7 @@ Room punya satu fase saat ini: `lobby`, `petunjuk`, `voting`, atau `hasil`. Satu
 - Identitas pemain adalah `playerId` (publik) dan token rahasia yang disimpan browser di `localStorage` dengan kunci per room. Token dikirim lewat pesan `resume` saat WebSocket terbuka; server mencocokkan token ke kursi lalu mengirim snapshot pribadi terbaru.
 - Server menyimpan token hanya sebagai hash; snapshot pemain lain tidak pernah memuat token siapa pun.
 - Satu kursi satu koneksi: resume yang sah menggantikan koneksi lama kursi itu dan koneksi lama ditutup.
-- **Deteksi koneksi mati (heartbeat).** HP yang tidur atau sinyal hilang tidak mengirim close frame, jadi klien mengirim `{ t: "ping" }` setiap 10 detik selama WebSocket terbuka; pesan klien apa pun dihitung sebagai tanda hidup. Server mencatat waktu terakhir terlihat tiap pemain dan menganggap pemain **terputus** bila 30 detik tanpa pesan: socket ditutup dan aturan tenggang di bawah berjalan sama seperti close biasa. Klien juga mengirim ping segera saat tab kembali terlihat, karena browser menunda timer di tab latar; klien yang socket-nya ditutup karena heartbeat menyambung ulang lalu resume seperti biasa. Ping tidak memicu siaran snapshot.
+- **Deteksi koneksi mati (heartbeat).** HP yang tidur atau sinyal hilang tidak mengirim close frame, jadi klien mengirim `{ t: "ping" }` setiap 10 detik selama WebSocket terbuka; pesan klien apa pun dihitung sebagai tanda hidup. Server mencatat waktu terakhir terlihat tiap pemain dan menganggap pemain **terputus** bila 30 detik tanpa pesan: socket ditutup dan aturan tenggang di bawah berjalan sama seperti close biasa. Hanya socket yang sudah terikat ke pemain yang dihitung untuk heartbeat dan alarm; socket yang belum join/resume tidak dijadwalkan alarm dan tidak disiarkan snapshot. Klien juga mengirim ping segera saat tab kembali terlihat, karena browser menunda timer di tab latar; klien yang socket-nya ditutup karena heartbeat menyambung ulang lalu resume seperti biasa. Ping tidak memicu siaran snapshot.
 - Selama permainan, pemain terputus tetap memegang kursinya. Tenggat giliran dan voting tetap berjalan: giliran yang terlewat dicatat lewat, suara yang belum masuk dihitung tidak memilih.
 - Di lobby, pemain terputus (karena close atau heartbeat) dihapus dari room setelah 60 detik. Penonton yang bergabung di hasil final dan terputus juga dihapus setelah 60 detik.
 - Host selalu pemain terhubung selama ada minimal satu pemain terhubung. Kalau host terputus, setelah 30 detik host berpindah ke pemain terhubung yang paling lama bergabung; host lama yang kembali menjadi pemain biasa. Kalau saat 30 detik itu tidak ada pemain terhubung, pemain terhubung pertama yang datang kemudian langsung menjadi host.
@@ -119,7 +119,7 @@ Room punya satu fase saat ini: `lobby`, `petunjuk`, `voting`, atau `hasil`. Satu
 
 ### Umur room
 
-- Room tanpa koneksi selama 24 jam dibersihkan: state dan token dihapus, kode room boleh dipakai lagi.
+- Room tanpa pemain terhubung selama 24 jam dibersihkan: state dan token dihapus, kode room boleh dipakai lagi. Koneksi yang belum terikat ke pemain (mis. layar gabung) atau gagal resume tidak dihitung: membuka atau menutupnya tidak menghapus maupun mengulang hitungan 24 jam. Hitungan mulai atau diulang hanya saat join/resume berhasil, dan alarm `proses()` hanya menyimpan serta menyiarkan snapshot bila state berubah.
 
 ## Alur layar
 

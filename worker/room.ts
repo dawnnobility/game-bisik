@@ -178,7 +178,9 @@ export class Room extends DurableObject<Env> {
     if (state.sepiSejak !== null) kandidat.push(state.sepiSejak + BATAS_SEPI_ROOM_MS);
     for (const ws of this.ctx.getWebSockets()) {
       if (ws.readyState !== SIAP) continue;
-      kandidat.push(this.lampiran(ws).lastSeen + BATAS_TANPA_PESAN_MS);
+      const { playerId, lastSeen } = this.lampiran(ws);
+      if (playerId === null) continue;
+      kandidat.push(lastSeen + BATAS_TANPA_PESAN_MS);
     }
     if (kandidat.length === 0) {
       await this.ctx.storage.deleteAlarm();
@@ -271,10 +273,6 @@ export class Room extends DurableObject<Env> {
       return new Response(null, { status: 101, webSocket: klien });
     }
 
-    if (state.sepiSejak !== null) {
-      await this.simpan({ ...state, sepiSejak: null });
-    }
-    await this.jadwalkanAlarm();
     return new Response(null, { status: 101, webSocket: klien });
   }
 
@@ -410,7 +408,7 @@ export class Room extends DurableObject<Env> {
     }
     this.setLampiran(ws, { playerId, lastSeen: sekarang });
     this.kirim(ws, { t: "sesi", playerId, token });
-    await this.commit(h.state);
+    await this.commit({ ...h.state, sepiSejak: null });
   }
 
   private async tanganiResume(
@@ -450,7 +448,7 @@ export class Room extends DurableObject<Env> {
       this.kirimGalat(ws, h.kode);
       return;
     }
-    await this.commit(h.state);
+    await this.commit({ ...h.state, sepiSejak: null });
   }
 
   private async tanganiPutus(ws: WebSocket, sekarang: number): Promise<void> {
@@ -461,7 +459,7 @@ export class Room extends DurableObject<Env> {
     const playerId = lampiran.playerId;
     const socketLain = this.ctx
       .getWebSockets()
-      .filter((s) => s !== ws && s.readyState === SIAP);
+      .filter((s) => s !== ws && s.readyState === SIAP && this.lampiran(s).playerId !== null);
 
     let state = state0;
     if (playerId !== null) {
@@ -524,6 +522,7 @@ export class Room extends DurableObject<Env> {
       await this.ctx.storage.deleteAlarm();
       return;
     }
+    const stateAwal = state;
 
     const basi: WebSocket[] = [];
     for (const ws of this.ctx.getWebSockets()) {
@@ -551,7 +550,14 @@ export class Room extends DurableObject<Env> {
     }
 
     const hidup = () =>
-      this.ctx.getWebSockets().filter((s) => !basiSet.has(s) && s.readyState === SIAP);
+      this.ctx
+        .getWebSockets()
+        .filter(
+          (s) =>
+            !basiSet.has(s) &&
+            s.readyState === SIAP &&
+            this.lampiran(s).playerId !== null,
+        );
 
     for (const playerId of terdampak) {
       if (hidup().some((s) => this.lampiran(s).playerId === playerId)) continue;
@@ -577,8 +583,10 @@ export class Room extends DurableObject<Env> {
       return;
     }
 
-    await this.simpan(state);
-    await this.siarkan(state);
+    if (JSON.stringify(state) !== JSON.stringify(stateAwal)) {
+      await this.simpan(state);
+      await this.siarkan(state);
+    }
 
     // Kursi yang sudah tidak ada (mis. terhapus karena terputus di lobby) ditutup
     // setelah snapshot terakhir terkirim.

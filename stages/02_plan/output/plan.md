@@ -722,3 +722,11 @@ export function DaftarPemain(props: { view: RoomView }): ReactElement;
 - Bila sebuah tes terbukti salah tulis (bukan salah implementasi), perbaiki tesnya di commit yang sama dan catat alasannya di laporan build.
 - Bila ada keputusan yang tampaknya harus mengubah aturan main, batas keamanan, atau keputusan kunci design doc, berhenti dan tanyakan pengguna; jangan mengubahnya diam-diam.
 
+## Revisi 27 Desember 2026 (audit ponytail)
+
+Disetujui pengguna lewat "apply all finds and fix it" setelah audit dan review audit. Menggantikan aturan lama di atas:
+
+- Heartbeat, `sepiSejak`, dan `jadwalkanAlarm` hanya menghitung socket yang sudah terikat ke pemain; socket anonim tidak dijadwalkan alarm dan tidak menghapus atau mengulang hitungan 24 jam. `sepiSejak` dikosongkan hanya saat join/resume berhasil.
+- `proses()` hanya menyimpan dan menyiarkan snapshot bila state berubah; `jadwalkanAlarm()` tetap dipanggil. Perhitungan kuota: satu siklus alarm tetap memakai 1 request dan 1 baris tulis `setAlarm`, jadi perbaikan ini menghemat 1 baris tulis dan snapshot per siklus, bukan seluruh kuota 30 detik.
+- Skrip `ikon`, `scripts/buat-ikon.mjs`, dependency langsung `sharp`, varian `TokenNama` (`besar`, `kertas`), dan prop `Segel` (`besar`) dihapus; PNG ikon tetap di `public/`.
+

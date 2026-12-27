@@ -142,7 +142,6 @@ body {
 }
 
 .paper {
-  position: relative;
   color: var(--color-tinta);
   border: 1px solid color-mix(in srgb, var(--color-tinta) 12%, transparent);
   border-radius: 18px 18px 18px 4px;
@@ -186,17 +185,6 @@ body {
     inset 0 0 0 3px color-mix(in srgb, var(--color-kertas-teks) 22%, transparent),
     0 4px 10px color-mix(in srgb, var(--color-hitam) 35%, transparent);
   transform: rotate(-6deg);
-}
-
-.segel-besar {
-  width: 5.2rem;
-  height: 5.2rem;
-  font-size: 2.6rem;
-  border-width: 3px;
-  box-shadow:
-    inset 0 0 0 6px color-mix(in srgb, var(--color-kertas-teks) 20%, transparent),
-    inset 0 0 0 8px color-mix(in srgb, var(--color-segel-3) 35%, transparent),
-    0 8px 18px color-mix(in srgb, var(--color-hitam) 40%, transparent);
 }
 
 .stempel {
@@ -454,12 +442,6 @@ body {
   border-radius: 7px 7px 7px 2px;
 }
 
-.token-besar {
-  width: 3.4rem;
-  height: 3.4rem;
-  font-size: 1.6rem;
-}
-
 .token[data-redup="true"] {
   opacity: 0.45;
   filter: grayscale(0.5);
@@ -472,18 +454,6 @@ body {
   box-shadow:
     0 3px 0 var(--color-kuningan-4),
     inset 0 1px 0 color-mix(in srgb, var(--color-putih) 50%, transparent);
-}
-
-.token-kertas {
-  border-color: color-mix(in srgb, var(--color-tinta) 35%, transparent);
-  background: linear-gradient(160deg, var(--color-kertas-terang) 0%, var(--color-kertas-2) 100%);
-  color: var(--color-tinta);
-  box-shadow: 2px 2px 0 color-mix(in srgb, var(--color-tinta) 16%, transparent);
-}
-
-.token-kertas[data-bot="true"] {
-  border-color: color-mix(in srgb, var(--color-tinta) 45%, transparent);
-  box-shadow: 2px 2px 0 color-mix(in srgb, var(--color-kuningan-4) 55%, transparent);
 }
 
 .tag {

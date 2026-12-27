@@ -2,9 +2,9 @@ import type { ReactElement, ReactNode } from "react";
 import { Hash } from "lucide-react";
 
 /** Segel lilin merah dengan huruf B, ikon merek Bisik. */
-export function Segel({ besar = false }: { besar?: boolean }): ReactElement {
+export function Segel(): ReactElement {
   return (
-    <span className={`segel-merk ${besar ? "segel-besar" : ""}`} aria-hidden>
+    <span className="segel-merk" aria-hidden>
       B
     </span>
   );
