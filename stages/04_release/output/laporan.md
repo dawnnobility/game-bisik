@@ -65,3 +65,17 @@ Commit `50ac06c` di `origin/main` membawa arah visual baru ("berkas rahasia" den
 - Audit UI kini juga memeriksa bahwa fase voting menampilkan petunjuk keempat pemain aktif dan bahwa petunjuk manusia serta tiga bot terbaca di kartu voting saat melawan AI.
 
 Catatan: audit UI (64 tangkapan layar) dijalankan terhadap build lokal, bukan terhadap produksi; verifikasi produksi memakai E2E di atas.
+
+## Pembaruan 27 Desember 2026 — polish tampilan tanpa ganti arah
+
+Commit `218a511` di `origin/main` merapikan eksekusi tampilan "berkas rahasia" tanpa mengganti palet, tipografi, segel, kertas, atau stempel yang sudah jadi arah brief.
+
+- Spasi CSS dan kelas Tailwind diselaraskan ke ritme 4 px; ukuran label mikro dinaikkan sampai minimal 12 px dengan tracking lebih pendek.
+- Kontras teks redup dinaikkan (eyebrow, petunjuk terlewat, tag, placeholder, tombol nonaktif), dan pesan galat di atas kertas kini memakai tinta merah tua dengan latar merah muda tipis agar terbaca.
+- Animasi loop dekoratif, denyut emas, dan pantulan berlebih dihapus; bar progres waktu memakai `transform: scaleX()` alih-alih menganimasikan `width`, dengan easing tunggal dan durasi di bawah 500 ms. Sisa animasi loop hanya titik tunggu saat benar-benar memuat.
+- Baris giliran aktif dan bayangan tab samping dirapikan; ikon diseragamkan ke ukuran 12/16/24 px. Teks tombol salin menjadi "Tersalin" tanpa tanda seru, dan assertion `ui-audit/b-lobby.spec.ts` serta catatan brief desain ikut disesuaikan.
+- Deploy produksi 27 Desember 2026 pagi WIB, versi `96496f23-843b-4f3c-af2c-83429b41f4fa`, URL <https://game-bisik.pcfajar01.workers.dev>.
+- Pemeriksaan sebelum deploy: typecheck bersih; 9 berkas/111 unit test lulus; 4 berkas/44 tes integrasi Worker lulus; 14 tes E2E lokal lulus; build lolos dengan `Bersih: 0 dari 264 kata muncul di dist.`; `python -I _tools/links.py` memeriksa 16 berkas, 32 tautan dan input, 0 rusak; audit UI 10 tes lulus dengan 64 tangkapan layar yang diperiksa ulang.
+- E2E Playwright penuh terhadap produksi lulus 14 dari 14 tes. Asap uji setelah deploy: `GET /` 200 `text/html`, `GET /manifest.webmanifest` 200, dan `POST /api/rooms` membalas 200 berisi kode, `playerId`, dan token.
+
+Catatan: audit UI (64 tangkapan layar) dijalankan terhadap build lokal, bukan terhadap produksi; verifikasi produksi memakai E2E di atas.
