@@ -108,3 +108,13 @@ Commit `939c11a` di `origin/main` menerapkan temuan audit ponytail beserta revie
 - Pemeriksaan produksi: `GET /` 200 memuat `index--ti4eMLd.js` dan `index-M7zEvat4.css`; beranda 1280×860 punya `scrollHeight` 860 dan kedua kartu berposisi `absolute`; E2E Playwright 14 dari 14 tes lulus terhadap produksi.
 
 Catatan: audit UI dan uji beban 10 room × 10 pemain dijalankan di lokal, bukan di produksi.
+
+## Pembaruan 27 Desember 2026 — bank kata 250 pasang dan pilihan Lanjut
+
+Dua commit sudah ada di `origin/main`: `fdcdd3d` memperbesar bank kata dari 132 menjadi 250 pasang (500 kata unik) dan `13b8dea` menambah pilihan **Lanjut** di fase voting.
+
+- Deploy produksi 27 Desember 2026 sekitar pukul 20.15 WIB, versi `d9b73445-d5d5-495d-ba9d-9aed0972261d`, URL <https://game-bisik.pcfajar01.workers.dev>.
+- Pemeriksaan sebelum deploy di lokal: typecheck bersih; 9 berkas/120 unit test lulus; 4 berkas/45 tes integrasi Worker lulus; 15 tes E2E lokal lulus; build lolos dengan `Bersih: 0 dari 500 kata muncul di dist.`; audit UI 11 tes lulus dengan 71 tangkapan layar (7 di antaranya untuk pilihan Lanjut); `python -I _tools/links.py` 0 rusak.
+- Asap uji produksi: `GET /` 200 `text/html` memuat `index-CqFYT95S.js` dan `index-BlxO9ede.css`; bundel JS memuat teks pilihan Lanjut dan `hasil-lanjut`; empat berkas WOFF2 membalas 200 `font/woff2`; `GET /manifest.webmanifest` 200; `POST /api/rooms` dengan `{"nama":"Uji"}` membalas 200 berisi kode, `playerId`, dan token; body lebih dari 2 KB ditolak 400; `GET /r/ZZZZ` membalas 200.
+- E2E Playwright penuh terhadap produksi lulus 15 dari 15 tes, termasuk tes baru "lanjut: semua pilih Lanjut, tidak ada eliminasi, babak 2 dengan kata sama".
+- Audit UI dan tangkapan layar dijalankan terhadap build lokal lewat preview, bukan terhadap produksi.
