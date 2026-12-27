@@ -79,3 +79,19 @@ Commit `218a511` di `origin/main` merapikan eksekusi tampilan "berkas rahasia" t
 - E2E Playwright penuh terhadap produksi lulus 14 dari 14 tes. Asap uji setelah deploy: `GET /` 200 `text/html`, `GET /manifest.webmanifest` 200, dan `POST /api/rooms` membalas 200 berisi kode, `playerId`, dan token.
 
 Catatan: audit UI (64 tangkapan layar) dijalankan terhadap build lokal, bukan terhadap produksi; verifikasi produksi memakai E2E di atas.
+
+## Pembaruan 27 Desember 2026 — tutup sembilan temuan audit (20/20)
+
+Commit `52308e0` di `origin/main` menutup seluruh sembilan temuan audit teknis (1 P1, 6 P2, 2 P3) dan menaikkan skor audit ulang dari 14/20 ke **20/20**. Arah visual "berkas rahasia" dan perilaku permainan tidak berubah.
+
+- Kontras panel hasil "Kata mata-mata" kini 5,71–6,60:1; seluruh warna pindah ke 30 token `@theme` (0 literal warna di TSX dan di CSS luar `@theme`), termasuk gradient, bayangan, dan `color-mix()`.
+- Error form beranda, gabung, dan petunjuk terhubung ke input lewat `aria-invalid`/`aria-describedby`, fokus otomatis, dan pembersihan saat mengetik; setiap fase punya satu H1; tombol sekunder dan "Tutup pesan" minimal 44 px; ketujuh `<main>` memakai `env(safe-area-inset-*)`.
+- Font dibatasi ke 4 berkas Latin lewat `src/fonts.css`; precache PWA turun dari 27 entri / 1.252,9 KiB menjadi 21 entri / 858,65 KiB, dan CSS gzip turun dari 18,2 KB menjadi 14,33 KB.
+- CSS mati (38 baris) dan kelas `segel-kecil` yang tak terdefinisi dibersihkan.
+- Deploy produksi 27 Desember 2026 pukul 12.33 WIB, versi `157f91eb-61b1-4a2b-baf9-b3aa30c0d86b`, URL <https://game-bisik.pcfajar01.workers.dev>.
+- Pemeriksaan sebelum deploy: typecheck bersih; 9 berkas/111 unit test lulus; 4 berkas/44 tes integrasi Worker lulus; 14 tes E2E lokal lulus; build lolos dengan `Bersih: 0 dari 264 kata muncul di dist.`; audit UI 10 tes lulus dengan 64 tangkapan layar; axe-core 0 pelanggaran di semua layar dan fase; `python -I _tools/links.py` 0 rusak.
+- Asap uji produksi: `GET /` 200 `text/html` memuat `index-BZrskSnN.js` dan `index-pZXn6mah.css`, keempat berkas WOFF2 200 `font/woff2`, `GET /manifest.webmanifest` 200, dan `POST /api/rooms` membalas 200 berisi kode, `playerId`, dan token.
+- E2E Playwright penuh terhadap produksi lulus 14 dari 14 tes. Percobaan pertama sempat timeout pada tes lobby pertama saat pemuatan dingin; tes lobby diulang lulus 5 dari 5, lalu seluruh suite diulang lulus 14 dari 14.
+- Laporan audit ulang tersimpan lokal di `.impeccable/audit/2026-12-27T05-32-08Z__bisik.md` (gitignored).
+
+Catatan: audit UI (64 tangkapan layar) dan axe-core dijalankan terhadap build lokal lewat preview 8787, bukan terhadap produksi; verifikasi produksi memakai asap uji dan E2E di atas. Safe-area diverifikasi lewat inspeksi sumber dan emulasi viewport, belum di iPhone fisik; Safari dan Firefox belum diuji ulang.
