@@ -2,8 +2,8 @@ import { describe, it, expect } from "vitest";
 import { BANK_KATA } from "./kata";
 
 describe("bank kata", () => {
-  it("berisi minimal 60 pasang", () => {
-    expect(BANK_KATA.length).toBeGreaterThanOrEqual(60);
+  it("berisi minimal 250 pasang", () => {
+    expect(BANK_KATA.length).toBeGreaterThanOrEqual(250);
   });
 
   it("setiap kata huruf kecil 4–12 karakter", () => {

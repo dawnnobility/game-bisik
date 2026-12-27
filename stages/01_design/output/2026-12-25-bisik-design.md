@@ -182,10 +182,10 @@ Worker juga melayani aset statis hasil build Vite, dengan fallback SPA untuk /r/
 
 - `worker/game/engine.ts` — modul aturan murni: menerima state, aksi, `sekarang`, dan sumber acak; mengembalikan state baru atau kode galat. Tahu semua transisi fase, validasi petunjuk dan suara, eliminasi, pemenang, skor, main lagi, dan penerapan tenggat. Tidak tahu WebSocket, storage, atau HTTP.
 - `worker/game/view.ts` — `roomView(state, playerId)`: satu-satunya fungsi yang mengubah state server menjadi `RoomView` untuk satu pemain; memilih apa yang boleh dilihat berdasarkan siapa yang bertanya dan fase apa.
-- `worker/game/kata.ts` — bank pasangan kata Indonesia (minimal 60 pasang, dikurasi; contoh: kucing–harimau, bakso–soto, kopi–teh, payung–jas hujan, sepeda–motor, dokter–perawat). Pasangan adalah dua benda sehari-hari dari kategori yang sama: mirip, bukan sinonim, tidak menyinggung, dan bisa diberi petunjuk tanpa menyebut katanya. Hanya hidup di worker.
+- `worker/game/kata.ts` — bank pasangan kata Indonesia (minimal 250 pasang, dikurasi; contoh: kucing–harimau, bakso–soto, kopi–teh, payung–jas hujan, sepeda–motor, dokter–perawat). Pasangan adalah dua benda sehari-hari dari kategori yang sama: mirip, bukan sinonim, tidak menyinggung, dan bisa diberi petunjuk tanpa menyebut katanya. Hanya hidup di worker.
 - `worker/game/rng.ts` — pembungkus keacakan: `crypto.getRandomValues` di produksi, sumber deterministik di tes.
 - `worker/game/bot.ts` — penjadwal dan heuristik pemain AI yang murni: memilih petunjuk dari kamus kata sendiri, menilai kecurigaan tiap pemain dari petunjuk publik, menyimpan rencana suara per bot per babak, dan menjalankan bot yang sudah jatuh tempo lewat aksi `engine` yang sama dengan manusia. Tidak tahu WebSocket atau storage.
-- `worker/game/kamus-bot.ts` — kamus petunjuk 264 kata × 4 petunjuk; hanya hidup di worker.
+- `worker/game/kamus-bot.ts` — kamus petunjuk 500 kata × 4 petunjuk; hanya hidup di worker.
 - `worker/room.ts` — kelas `Room` (Durable Object): menerima pesan WebSocket, menerapkan tenggat yang lewat lalu aksi lewat `engine`, menyimpan state, mengatur alarm, dan menyiarkan `roomView` yang dipersonalisasi ke tiap koneksi. Satu-satunya tempat efek samping.
 - `worker/index.ts` — Worker: aset statis, `POST /api/rooms`, penerusan WebSocket ke DO room.
 - `shared/protocol.ts` — tipe `ClientMessage`, `ServerMessage`, `RoomView`, `PlayerView`, kode galat, dan konstanta bersama (batas nama, panjang petunjuk, batas waktu, alfabet kode). Tanpa rahasia.
@@ -299,7 +299,7 @@ bisik/
 
 ## Yang diserahkan ke builder
 
-Detail yang tidak mengubah aturan, keamanan, atau bahasa visual: salinan mikro persis, ikon, durasi dan easing animasi, susunan breakpoint, nama fungsi dan berkas internal, skema field internal state server, isi lengkap 60 pasang kata (dikurasi dengan kriteria di atas), dan pilihan pustaka pendukung kecil.
+Detail yang tidak mengubah aturan, keamanan, atau bahasa visual: salinan mikro persis, ikon, durasi dan easing animasi, susunan breakpoint, nama fungsi dan berkas internal, skema field internal state server, isi lengkap 250 pasang kata (dikurasi dengan kriteria di atas), dan pilihan pustaka pendukung kecil.
 
 ## Tambahan 27 Desember 2026 — lawan AI
 
@@ -315,7 +315,7 @@ Pengguna menyetujui opsi 1: pemain AI hidup di room Durable Object yang sama den
 
 ### Perilaku bot
 
-- Petunjuk: `worker/game/kamus-bot.ts` memuat 4 petunjuk untuk setiap 264 kata bank. Dalam satu pasangan, petunjuk kedua kata tidak tumpang tindih dan tidak memuat kata sendiri atau kata pasangannya. Bot memilih petunjuk yang belum dipakai di babak itu secara deterministik dari benih `kode|babak|playerId|jumlah petunjuk`. Kalau keempatnya sudah terpakai, bot memilih salah satu dari empat itu lagi; kalau kata tidak dikenal, bot memakai "rahasia".
+- Petunjuk: `worker/game/kamus-bot.ts` memuat 4 petunjuk untuk setiap 500 kata bank. Dalam satu pasangan, petunjuk kedua kata tidak tumpang tindih dan tidak memuat kata sendiri atau kata pasangannya. Bot memilih petunjuk yang belum dipakai di babak itu secara deterministik dari benih `kode|babak|playerId|jumlah petunjuk`. Kalau keempatnya sudah terpakai, bot memilih salah satu dari empat itu lagi; kalau kata tidak dikenal, bot memakai "rahasia".
 - Suara: bot hanya membaca kartunya sendiri dan petunjuk publik. Petunjuk yang cocok dengan kamus kata sendiri tanpa cocok kamus lawan berbobot 0, yang cocok dengan kamus lawan tanpa cocok kamus sendiri berbobot 2, sisanya 0,25, lalu ditambah derau deterministik 0–1,1. Bot memilih skor tertinggi selain dirinya dan menyimpan targetnya di `rencanaSuaraBot` supaya pilihannya tidak berubah selama babak.
 - Waktu: bot tidak menyimpan jadwal tambahan. Jadwal diturunkan dari `batasWaktu`: petunjuk bot jatuh tempo `batasWaktu - 45 dtk + 1,6 dtk`; suara bot ke-n jatuh tempo `batasWaktu - 60 dtk + 4,2 dtk × (n + 1)`. `jadwalkanAlarm` ikut menghitung jadwal bot terdekat, dan `Room.proses` menjalankan `terapkanTenggat` lalu `jalankanBot`.
 - Simulasi internal saat perancangan memperkirakan mata-mata manusia menang sekitar 29% di permainan 4 pemain, dan bot mata-mata tertangkap sekitar 89%. Angka itu bukan janji keseimbangan; kamus dan bobot bisa disetel tanpa mengubah protokol.
@@ -337,4 +337,11 @@ Pengguna menyetujui opsi 1: pemain AI hidup di room Durable Object yang sama den
 
 - `src/` tidak pernah mengimpor `worker/`; bank kata, kamus bot, dan heuristik tetap di `worker/`.
 - Bot tidak pernah menerima kata pemain lain, peran, token, atau rencana bot lain; `roomView` tetap menyaring rahasia yang sama seperti untuk manusia.
-- Pemeriksa rahasia tetap menyatakan 0 dari 264 kata muncul di `dist/`.
+- Pemeriksa rahasia tetap menyatakan 0 dari 500 kata muncul di `dist/`.
+
+## Tambahan 27 Desember 2026 — bank kata 250 pasang
+
+- `worker/game/kata.json` berisi 250 pasang (500 kata unik): 132 pasang lama ditambah 118 pasang baru dari kategori hewan, buah/sayur/bumbu, makanan/minuman, barang rumah tangga, pakaian, tubuh, tempat, profesi, transportasi, sekolah/teknologi, dan hobi/olahraga.
+- `worker/game/kata.test.ts` mengunci minimal 250 pasang; tiap kata tetap 4–12 huruf a–z, unik lintas bank, tanpa pasangan ganda atau terbalik.
+- `worker/game/kamus-bot.ts` memuat 4 petunjuk untuk tiap 500 kata (2.000 petunjuk); tiap pasangan tetap bebas petunjuk yang sama dan tidak menyebut kata sendiri atau kata pasangannya.
+- Pemeriksa rahasia tetap melaporkan 0 dari 500 kata muncul di `dist/`.

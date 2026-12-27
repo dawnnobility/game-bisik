@@ -730,3 +730,11 @@ Disetujui pengguna lewat "apply all finds and fix it" setelah audit dan review a
 - `proses()` hanya menyimpan dan menyiarkan snapshot bila state berubah; `jadwalkanAlarm()` tetap dipanggil. Perhitungan kuota: satu siklus alarm tetap memakai 1 request dan 1 baris tulis `setAlarm`, jadi perbaikan ini menghemat 1 baris tulis dan snapshot per siklus, bukan seluruh kuota 30 detik.
 - Skrip `ikon`, `scripts/buat-ikon.mjs`, dependency langsung `sharp`, varian `TokenNama` (`besar`, `kertas`), dan prop `Segel` (`besar`) dihapus; PNG ikon tetap di `public/`.
 
+## Revisi 27 Desember 2026 (bank kata)
+
+Pengguna meminta bank kata dipastikan banyak. Ketentuan baru menggantikan batas minimal lama:
+
+- `worker/game/kata.json` berisi 250 pasang (500 kata unik); `kata.test.ts` mengunci minimal 250 pasang. Kriteria kata dan pasangan tidak berubah.
+- `worker/game/kamus-bot.ts` mencakup semua 500 kata dengan 4 petunjuk per kata; larangan petunjuk tumpang tindih dalam pasangan dan larangan menyebut kata sendiri atau pasangannya tetap diuji `bot.test.ts`.
+- Batas impor tidak berubah: bank kata dan kamus bot hanya hidup di `worker/`.
+

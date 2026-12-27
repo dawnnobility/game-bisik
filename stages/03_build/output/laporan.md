@@ -40,3 +40,9 @@ Catatan: `npm run test:workers` mencetak peringatan penggantian nama `@cloudflar
 ## Yang belum selesai
 
 Deploy ke Cloudflare belum dijalankan karena `npx wrangler whoami` menunjukkan belum ada akun yang login. Tahap `04_release` menunggu pengguna menjalankan `npx wrangler login`, lalu `npm run deploy`, asap uji produksi, dan pembaruan README dengan tautan main.
+
+## Pembaruan 27 Desember 2026 — bank kata diperluas
+
+- `worker/game/kata.json`: 132 pasang (264 kata) menjadi 250 pasang (500 kata unik); pasangan lama tidak diubah.
+- `worker/game/kamus-bot.ts`: 500 entri dengan 4 petunjuk per kata (2.000 petunjuk); `kata.test.ts` mengunci minimal 250 pasang.
+- Verifikasi lokal: `npm run typecheck` lulus; `npm test` 9 berkas/111 tes lulus; `npm run test:workers` 4 berkas/44 tes lulus; `npm run build` lulus dengan `Bersih: 0 dari 500 kata muncul di dist.`; `python -I _tools/links.py` 0 rusak.
