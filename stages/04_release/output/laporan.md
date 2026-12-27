@@ -29,3 +29,27 @@ Audit `@ponytail-audit` menemukan delapan hal, semuanya sudah ditutup dan diuji 
 
 - Pembatas laju dihitung per alamat IP dan per lokasi Cloudflare. Peserta yang berbagi satu WiFi publik juga berbagi kuota 120 permintaan per menit, jadi room yang penuh tetap muat.
 - Belum diuji di HP fisik, Safari, Firefox, atau dengan uji beban.
+
+## Pembaruan 27 Desember 2026 — lawan AI
+
+Commit `49897eb` menambahkan pemain AI ke room yang sama: tombol "Coba vs AI" di beranda membuat room berisi host dan tiga bot, atau host bisa menekan "Tambah AI" dan "Hapus" di lobby. Deploy 27 Desember 2026 memakai versi `7492ec5f-e587-47cf-990a-8b5b1eae13e8` di alamat yang sama, tetap di paket gratis.
+
+Verifikasi lokal sebelum deploy semuanya hijau:
+
+- typecheck klien dan worker;
+- 111 unit test, termasuk kamus bot dan permainan multi-babak yang digerakkan bot;
+- 44 tes integrasi Worker, termasuk pembuatan room dengan bot dan satu putaran penuh melawan tiga bot;
+- 14 tes E2E lokal, termasuk dua tes baru `e2e/vs-ai.spec.ts`;
+- build dengan pemindai rahasia bersih (`Bersih: 0 dari 264 kata muncul di dist.`);
+- `python -I _tools/links.py` 0 broken;
+- audit UI 10 tes lulus, galeri berisi 64 tangkapan layar setelah grup G "Lawan AI" ditambahkan.
+
+Asap uji produksi setelah deploy:
+
+- `GET /` dan `GET /manifest.webmanifest` membalas 200.
+- `POST /api/rooms` dengan `{"nama":"Uji","bot":4}` ditolak 400 `INVALID_MESSAGE`.
+- `POST /api/rooms` dengan `{"nama":"Uji","bot":3}` membalas 200; setelah resume WebSocket, snapshot lobby berisi host dan AI-1 sampai AI-3.
+- Perintah `tambahBot` menambah AI-4, `hapusBot` mengembalikan daftar ke empat pemain, dan `mulai` masuk fase petunjuk dengan empat giliran.
+- Bot pertama di produksi mengirim petunjuk sekitar 1,6 detik setelah permainan dimulai, jadi alarm dan penjadwal bot bekerja di runtime Cloudflare.
+
+Catatan: E2E Playwright penuh belum dijalankan ulang terhadap produksi untuk pembaruan ini; yang dijalankan adalah asap uji WebSocket di atas.
