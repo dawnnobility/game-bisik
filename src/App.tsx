@@ -49,7 +49,7 @@ function LayarGabung({ kode }: { kode: string }) {
 
   if (menunggu) {
     return (
-      <main className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-4 px-5 py-10">
+      <main className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-4 px-5 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-[max(2.5rem,env(safe-area-inset-top))]">
         <StatusKoneksi />
         <section className="panel animate-masuk relative space-y-3 overflow-hidden p-6 text-center">
           <span
@@ -85,7 +85,7 @@ function LayarGabung({ kode }: { kode: string }) {
   }
 
   return (
-    <main className="relative mx-auto flex min-h-dvh w-full max-w-[31rem] flex-col justify-center gap-3 px-5 py-8">
+    <main className="relative mx-auto flex min-h-dvh w-full max-w-[31rem] flex-col justify-center gap-3 px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(2rem,env(safe-area-inset-top))]">
       <StatusKoneksi />
 
       <section className="paper animate-masuk relative overflow-hidden p-5 pb-24 sm:p-7 sm:pb-24">
@@ -117,10 +117,10 @@ function LayarGabung({ kode }: { kode: string }) {
             className="kode-room mt-2 block w-full border-0 bg-transparent p-0 text-[clamp(2.8rem,14vw,4.1rem)] outline-none"
           />
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-            <span className="font-mono text-xs font-bold uppercase tracking-[0.08em] text-tinta/70">
+            <span className="font-mono text-xs font-bold uppercase tracking-[0.08em] text-tinta">
               Sudah terisi dari tautan
             </span>
-            <span aria-hidden className="stempel text-segel-2">
+            <span aria-hidden className="stempel text-segel-3">
               Khusus tamu
             </span>
           </div>
@@ -147,6 +147,9 @@ function LayarGabung({ kode }: { kode: string }) {
             autoCapitalize="words"
             enterKeyHint="go"
             placeholder="Misalnya Ani"
+            required
+            aria-invalid={galatLokal ? true : undefined}
+            aria-describedby={galatLokal ? "galat-gabung" : undefined}
             value={nama}
             onChange={(e) => {
               setNama(e.target.value);
@@ -161,11 +164,12 @@ function LayarGabung({ kode }: { kode: string }) {
 
         {(galatLokal ?? galat?.pesan ?? null) && (
           <p
+            id="galat-gabung"
             role="alert"
             data-testid="galat"
             className="animate-getar flex items-start gap-2 rounded-[11px_11px_11px_3px] border border-segel/55 bg-segel/15 px-4 py-3 text-sm leading-snug text-kertas"
           >
-            <span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-[#ff8b74]" />
+            <span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-segel-lembut" />
             <span>{galatLokal ?? galat?.pesan}</span>
           </p>
         )}
@@ -196,7 +200,7 @@ function LayarDigantikan({ kode }: { kode: string }) {
   const sambungLagi = useRoom((s) => s.sambungLagi);
   const lupakan = useRoom((s) => s.lupakan);
   return (
-    <main className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-4 px-5 py-10">
+    <main className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-4 px-5 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-[max(2.5rem,env(safe-area-inset-top))]">
       <section className="paper animate-masuk relative overflow-hidden p-6 text-center">
         <span
           aria-hidden
@@ -209,11 +213,11 @@ function LayarDigantikan({ kode }: { kode: string }) {
         <h1 className="relative mt-2 font-judul text-[2rem] font-black leading-[1.02] tracking-tight text-tinta">
           Sesi ini dipakai di tab atau perangkat lain.
         </h1>
-        <p className="relative mx-auto mt-3 max-w-xs text-sm leading-relaxed text-tinta/70">
+        <p className="relative mx-auto mt-3 max-w-xs text-sm leading-relaxed text-tinta">
           Satu pemain cuma bisa memakai satu layar. Sambung lagi di sini kalau mau lanjut dari
           perangkat ini.
         </p>
-        <span aria-hidden className="stempel relative mt-5 inline-flex text-segel-2">
+        <span aria-hidden className="stempel relative mt-5 inline-flex text-segel-3">
           Sesi ganda
         </span>
       </section>
@@ -268,7 +272,7 @@ export default function App() {
   if (kodeStore !== kode) {
     // Transisi rute: socket untuk kode baru belum dimulai.
     return (
-      <main className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-4 px-5 py-10">
+      <main className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-4 px-5 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-[max(2.5rem,env(safe-area-inset-top))]">
         <StatusKoneksi />
         <section className="panel animate-pudar space-y-2 p-6 text-center">
           <div className="flex justify-center">

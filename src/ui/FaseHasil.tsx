@@ -50,7 +50,7 @@ export function FaseHasil({ view }: { view: RoomView }): ReactElement | null {
               aria-hidden
               className={[
                 "stempel absolute left-4 top-4 sm:left-5 sm:top-5",
-                menangSpy ? "text-[#ffc4b8]" : "text-kuningan-2",
+                menangSpy ? "text-segel-pucat" : "text-kuningan-2",
               ].join(" ")}
             >
               Selesai
@@ -58,7 +58,7 @@ export function FaseHasil({ view }: { view: RoomView }): ReactElement | null {
             <p
               className={[
                 "eyebrow mt-6",
-                menangSpy ? "text-[#ffb3a4]" : "text-kuningan",
+                menangSpy ? "text-segel-pucat" : "text-kuningan",
               ].join(" ")}
             >
               Pengumuman akhir
@@ -72,7 +72,7 @@ export function FaseHasil({ view }: { view: RoomView }): ReactElement | null {
             {namaMataMata && (
               <p
                 data-testid="nama-mata-mata"
-                className="relative mt-4 inline-flex items-center gap-2 rounded-full border border-kertas/20 bg-black/25 px-4 py-2 text-sm text-kertas/90"
+                className="relative mt-4 inline-flex items-center gap-2 rounded-full border border-kertas/20 bg-hitam/25 px-4 py-2 text-sm text-kertas/90"
               >
                 <span
                   aria-hidden
@@ -88,12 +88,12 @@ export function FaseHasil({ view }: { view: RoomView }): ReactElement | null {
         )}
 
         {h.seri ? (
-          <div className="flex items-start gap-3 rounded-[14px_14px_14px_4px] border border-kuningan/25 bg-black/25 px-4 py-4">
-            <span className="segel-merk segel-kecil mt-0.5" aria-hidden>
+          <div className="flex items-start gap-3 rounded-[14px_14px_14px_4px] border border-kuningan/25 bg-hitam/25 px-4 py-4">
+            <span className="segel-merk mt-0.5" aria-hidden>
               =
             </span>
             <div>
-              <p className="eyebrow text-kuningan">Hasil putaran</p>
+              <h2 className="eyebrow text-kuningan">Hasil putaran</h2>
               <p className="mt-2 font-judul text-[23px] font-black leading-[1.08] text-kertas">
                 Seri — tidak ada yang tereliminasi.
               </p>
@@ -105,17 +105,17 @@ export function FaseHasil({ view }: { view: RoomView }): ReactElement | null {
         ) : namaTereliminasi ? (
           <div
             className={[
-              "animate-hempas relative overflow-hidden rounded-[16px_16px_16px_4px] border border-segel/35 bg-gradient-to-br from-[#3b1712] via-[#261411] to-black/40",
+              "animate-hempas relative overflow-hidden rounded-[16px_16px_16px_4px] border border-segel/35 bg-gradient-to-br from-segel-arang via-latar-4 to-hitam/40",
               h.final ? "px-4 py-4" : "px-4 py-4 sm:px-5 sm:py-5",
             ].join(" ")}
           >
             <span
               aria-hidden
-              className="stempel absolute right-3 top-3 border-segel/70 text-[#f08b79] sm:right-4 sm:top-4"
+              className="stempel absolute right-3 top-3 border-segel/70 text-segel-lembut sm:right-4 sm:top-4"
             >
               Tersingkir
             </span>
-            <p className="eyebrow text-[#f0a394]">Hasil putaran</p>
+            <h2 className="eyebrow text-segel-lembut">Hasil putaran</h2>
             <div className="mt-2 flex flex-wrap items-center gap-2 pr-24 sm:pr-28">
               <p
                 data-testid="eliminasi"
@@ -197,10 +197,10 @@ export function FaseHasil({ view }: { view: RoomView }): ReactElement | null {
                 </p>
               </div>
               <div className="papan-kata papan-kata-spy">
-                <p className="eyebrow text-[#ffe0d8]/75">Kata mata-mata</p>
+                <p className="eyebrow text-kertas-teks">Kata mata-mata</p>
                 <p
                   data-testid="kata-mata-mata"
-                  className="display mt-2 break-words text-[2.35rem] text-[#fff6e4]"
+                  className="display mt-2 break-words text-[2.35rem] text-kertas-teks"
                 >
                   {h.kataMataMata}
                 </p>

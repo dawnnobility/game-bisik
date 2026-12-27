@@ -121,7 +121,7 @@ export function FaseVoting({ view }: { view: RoomView }): ReactElement | null {
             </span>{" "}
             dari <span className="tabular font-mono">{aktif.length}</span> pemain sudah memilih.
           </p>
-          <div className="mt-2 h-1 overflow-hidden rounded-full bg-black/35" aria-hidden>
+          <div className="mt-2 h-1 overflow-hidden rounded-full bg-hitam/35" aria-hidden>
             <div
               className="h-full origin-left rounded-full bg-gradient-to-r from-kuningan to-kuningan-2 transition-transform duration-500"
               style={{ transform: `scaleX(${sudahPersen / 100})` }}
@@ -155,7 +155,7 @@ export function FaseVoting({ view }: { view: RoomView }): ReactElement | null {
           {namaSuaraSaya && (
             <span
               aria-hidden
-              className="mt-2 size-1.5 shrink-0 rounded-full bg-kuningan shadow-[0_0_0_3px_rgba(233,174,68,0.18)]"
+              className="mt-2 size-1.5 shrink-0 rounded-full bg-kuningan shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-kuningan)_18%,transparent)]"
             />
           )}
           <span>
@@ -266,7 +266,7 @@ export function FaseVoting({ view }: { view: RoomView }): ReactElement | null {
                     ) : (
                       <span
                         aria-hidden
-                        className="size-6 rounded-full border-2 border-kertas/20 bg-black/20"
+                        className="size-6 rounded-full border-2 border-kertas/20 bg-hitam/20"
                       />
                     )}
                   </span>
@@ -294,7 +294,7 @@ export function FaseVoting({ view }: { view: RoomView }): ReactElement | null {
             {p.sudahBersuara.length} dari {aktif.length}
           </span>
         </div>
-        <div className="h-1 overflow-hidden rounded-full bg-black/35" aria-hidden>
+        <div className="h-1 overflow-hidden rounded-full bg-hitam/35" aria-hidden>
           <div
             className="h-full origin-left rounded-full bg-gradient-to-r from-kuningan to-kuningan-2 transition-transform duration-500"
             style={{ transform: `scaleX(${sudahPersen / 100})` }}

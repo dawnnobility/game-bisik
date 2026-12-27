@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactElement } from "react";
+import { useRef, useState, type FormEvent, type ReactElement } from "react";
 import { Bot, MessageCircle, Send } from "lucide-react";
 import { PETUNJUK_MAKS, type RoomView } from "../../shared/protocol";
 import { useRoom } from "../store/useRoom";
@@ -10,6 +10,7 @@ export function FasePetunjuk({ view }: { view: RoomView }): ReactElement | null 
   const nonaktif = useRoom((s) => s.status !== "terhubung");
   const [teks, setTeks] = useState("");
   const [galatLokal, setGalatLokal] = useState<string | null>(null);
+  const inputPetunjuk = useRef<HTMLInputElement>(null);
 
   const p = view.permainan;
   if (!p) return null;
@@ -30,6 +31,7 @@ export function FasePetunjuk({ view }: { view: RoomView }): ReactElement | null 
     const bersih = teks.trim();
     if (!bersih) {
       setGalatLokal("Tulis satu kata dulu.");
+      inputPetunjuk.current?.focus();
       return;
     }
     setGalatLokal(null);
@@ -84,7 +86,7 @@ export function FasePetunjuk({ view }: { view: RoomView }): ReactElement | null 
           </div>
         </div>
         <span
-          className="tabular shrink-0 rounded-[10px_10px_10px_3px] border border-kuningan/25 bg-black/25 px-3 py-2 font-mono text-xs font-bold text-kuningan-2"
+          className="tabular shrink-0 rounded-[10px_10px_10px_3px] border border-kuningan/25 bg-hitam/25 px-3 py-2 font-mono text-xs font-bold text-kuningan-2"
           aria-label={`${sudah} dari ${total} petunjuk masuk`}
         >
           {sudah}/{total}
@@ -176,7 +178,7 @@ export function FasePetunjuk({ view }: { view: RoomView }): ReactElement | null 
         <form
           data-testid="form-petunjuk"
           onSubmit={kirimPetunjuk}
-          className="animate-masuk relative overflow-hidden rounded-[14px_14px_14px_4px] border border-kuningan/35 bg-black/30 p-3 sm:p-4"
+          className="animate-masuk relative overflow-hidden rounded-[14px_14px_14px_4px] border border-kuningan/35 bg-hitam/30 p-3 sm:p-4"
           noValidate
         >
           <div className="mb-3 flex items-center justify-between gap-2">
@@ -193,6 +195,7 @@ export function FasePetunjuk({ view }: { view: RoomView }): ReactElement | null 
           </div>
           <div className="flex gap-2">
             <input
+              ref={inputPetunjuk}
               id="petunjuk"
               name="petunjuk"
               type="text"
@@ -201,6 +204,9 @@ export function FasePetunjuk({ view }: { view: RoomView }): ReactElement | null 
                 setTeks(e.target.value);
                 if (galatLokal) setGalatLokal(null);
               }}
+              required
+              aria-invalid={galatLokal ? true : undefined}
+              aria-describedby={galatLokal ? "galat-petunjuk" : undefined}
               maxLength={PETUNJUK_MAKS}
               autoComplete="off"
               autoCapitalize="none"
@@ -221,7 +227,11 @@ export function FasePetunjuk({ view }: { view: RoomView }): ReactElement | null 
             </button>
           </div>
           {galatLokal && (
-            <p role="alert" className="animate-getar mt-2 text-sm font-medium text-[#ffc4b8]">
+            <p
+              id="galat-petunjuk"
+              role="alert"
+              className="animate-getar mt-2 text-sm font-medium text-segel-pucat"
+            >
               {galatLokal}
             </p>
           )}

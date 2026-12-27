@@ -83,13 +83,13 @@ export function PitaFase({ babak, fase, batasWaktu, sekarang }: Props): ReactEle
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <p className="eyebrow text-kelabu/75">Fase sekarang</p>
-          <p
+          <h1
             aria-live="polite"
             aria-atomic="true"
             className="mt-1 truncate font-judul text-[24px] font-black leading-none tracking-tight text-kertas sm:text-[27px]"
           >
             {`Babak ${babak} · ${LABEL_FASE[fase]}`}
-          </p>
+          </h1>
         </div>
 
         {batasWaktu !== null && (
@@ -99,7 +99,7 @@ export function PitaFase({ babak, fase, batasWaktu, sekarang }: Props): ReactEle
             className={[
               "tabular inline-flex min-w-[4.6rem] shrink-0 items-center justify-center rounded-[10px_10px_10px_3px] border px-3 py-2 font-mono text-base font-extrabold leading-none sm:text-lg",
               mendesak
-                ? "border-segel/60 bg-segel/20 text-[#ffc4b8]"
+                ? "border-segel/60 bg-segel/20 text-segel-pucat"
                 : "border-kuningan/35 bg-kuningan/12 text-kuningan-2",
             ].join(" ")}
           >
@@ -110,7 +110,7 @@ export function PitaFase({ babak, fase, batasWaktu, sekarang }: Props): ReactEle
 
       {batasWaktu !== null && (
         <div
-          className="mt-3 h-1.5 overflow-hidden rounded-full bg-black/35 ring-1 ring-inset ring-white/5"
+          className="mt-3 h-1.5 overflow-hidden rounded-full bg-hitam/35 ring-1 ring-inset ring-putih/5"
           aria-hidden
         >
           <div

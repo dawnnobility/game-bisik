@@ -62,7 +62,7 @@ export default function Permainan(): ReactElement | null {
             type="button"
             onClick={tutupGalat}
             aria-label="Tutup pesan"
-            className="grid size-7 shrink-0 place-items-center rounded-md text-kertas/80 transition hover:bg-segel/25 hover:text-kertas"
+            className="grid size-11 shrink-0 place-items-center rounded-lg text-kertas/80 transition hover:bg-segel/25 hover:text-kertas"
           >
             <X size={16} aria-hidden />
           </button>

@@ -55,7 +55,7 @@ export default function Lobby({ view }: { view: RoomView }) {
   const tautan = urlUndangan(view.kode, typeof window === "undefined" ? "" : window.location.origin);
 
   return (
-    <main className="relative mx-auto flex min-h-dvh w-full max-w-5xl flex-col gap-5 px-4 pb-10 pt-5 sm:px-7 lg:py-10">
+    <main className="relative mx-auto flex min-h-dvh w-full max-w-5xl flex-col gap-5 px-4 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))] sm:px-7 lg:pb-[max(2.5rem,env(safe-area-inset-bottom))] lg:pt-[max(2.5rem,env(safe-area-inset-top))]">
       <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <Merek kode={view.kode}>
           <span className="tag tag-emas hidden shrink-0 sm:inline-flex">
@@ -138,18 +138,18 @@ export default function Lobby({ view }: { view: RoomView }) {
 
             <div className="relative mt-4">
               <p className="eyebrow eyebrow-kertas">Tautan undangan</p>
-              <p className="mt-2 break-all font-mono text-xs leading-relaxed text-tinta/75">
+              <p className="mt-2 break-all font-mono text-xs leading-relaxed text-tinta">
                 {tautan}
               </p>
             </div>
 
             <div className="relative mt-5 flex items-center justify-between gap-3">
-              <span className="font-mono text-xs font-bold uppercase tracking-[0.08em] text-tinta/70">
+              <span className="font-mono text-xs font-bold uppercase tracking-[0.08em] text-tinta">
                 4–10 pemain · satu layar
               </span>
               <span
                 aria-hidden
-                className="stempel shrink-0 text-segel-2"
+                className="stempel shrink-0 text-segel-3"
               >
                 {kurang > 0 ? "Menunggu tamu" : "Siap dimulai"}
               </span>
@@ -188,7 +188,7 @@ export default function Lobby({ view }: { view: RoomView }) {
                           ? i < terhubung
                             ? "bg-kuningan"
                             : "bg-kuningan/35"
-                          : "bg-white/10",
+                          : "bg-putih/10",
                       ].join(" ")}
                     />
                   ))}
@@ -263,7 +263,7 @@ export default function Lobby({ view }: { view: RoomView }) {
                           disabled={status !== "terhubung"}
                           aria-label={`Hapus ${p.nama}`}
                           title="Hapus AI"
-                          className="inline-flex min-h-8 items-center gap-1 rounded-full border border-kelabu/20 px-3 font-mono text-xs font-bold uppercase tracking-[0.08em] text-kelabu transition-colors hover:border-segel/60 hover:bg-segel/20 hover:text-kertas disabled:cursor-not-allowed disabled:opacity-40"
+                          className="inline-flex min-h-11 items-center gap-1 rounded-full border border-kelabu/20 px-3 font-mono text-xs font-bold uppercase tracking-[0.08em] text-kelabu transition-colors hover:border-segel/60 hover:bg-segel/20 hover:text-kertas disabled:cursor-not-allowed disabled:opacity-40"
                         >
                           <X size={12} aria-hidden />
                           Hapus
@@ -317,7 +317,7 @@ export default function Lobby({ view }: { view: RoomView }) {
               data-testid="galat"
               className="animate-getar flex items-start gap-2 rounded-[12px_12px_12px_3px] border border-segel/55 bg-segel/15 px-4 py-3 text-sm leading-snug text-kertas"
             >
-              <span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-[#ff8b74]" />
+              <span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-segel-lembut" />
               <span>{galat.pesan}</span>
             </p>
           )}

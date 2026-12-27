@@ -44,7 +44,7 @@ export function KartuKata({ kata, selaluTerbuka }: Props): ReactElement | null {
       data-testid="kartu-kata"
       data-terbuka={terbuka ? "true" : "false"}
       data-tetap={selaluTerbuka ? "true" : "false"}
-      tabIndex={0}
+      tabIndex={selaluTerbuka ? -1 : 0}
       role={selaluTerbuka ? "group" : "button"}
       aria-pressed={selaluTerbuka ? undefined : terbuka}
       aria-label={
@@ -71,7 +71,7 @@ export function KartuKata({ kata, selaluTerbuka }: Props): ReactElement | null {
         <div className="kartu-depan relative flex h-full min-h-[214px] flex-col justify-between px-5 py-5 sm:px-7 sm:py-6">
           <div className="flex items-center justify-between gap-3">
             <span className="eyebrow eyebrow-kertas">Kata rahasiamu</span>
-            <span className="stempel text-segel-2" aria-hidden>
+            <span className="stempel text-segel-3" aria-hidden>
               {selaluTerbuka ? "Terbuka" : "Terlihat"}
             </span>
           </div>
@@ -85,7 +85,7 @@ export function KartuKata({ kata, selaluTerbuka }: Props): ReactElement | null {
             </p>
           </div>
 
-          <p className="text-center text-[13px] leading-snug text-tinta/72">
+          <p className="text-center text-[13px] leading-snug text-tinta">
             {selaluTerbuka
               ? "Kata rahasiamu terbuka setelah permainan selesai."
               : "Tahan terus untuk mengintip. Lepas untuk menutup lagi."}

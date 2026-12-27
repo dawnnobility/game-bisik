@@ -20,7 +20,10 @@ export function Merek({
 }): ReactElement {
   return (
     <div className="flex min-w-0 items-center gap-2">
-      <span className="grid size-8 shrink-0 place-items-center rounded-[9px_9px_9px_2px] border border-kuningan/50 bg-segel text-[15px] font-black leading-none text-[#fff6e4] shadow-[0_2px_0_#8e2415]">
+      <span
+        aria-hidden
+        className="grid size-8 shrink-0 place-items-center rounded-[9px_9px_9px_2px] border border-kuningan/50 bg-segel-2 text-[15px] font-black leading-none text-kertas-teks shadow-[0_2px_0_var(--color-segel-tua)]"
+      >
         B
       </span>
       <span className="font-judul text-[20px] font-black italic leading-none tracking-tight text-kertas">

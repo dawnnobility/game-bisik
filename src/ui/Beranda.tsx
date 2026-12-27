@@ -5,22 +5,31 @@ import { ke } from "../lib/rute";
 import { useRoom } from "../store/useRoom";
 import { Merek, Segel } from "./Merek";
 
-function PeringatanGalat({ pesan, kertas = false }: { pesan: string | null; kertas?: boolean }) {
+function PeringatanGalat({
+  pesan,
+  kertas = false,
+  id,
+}: {
+  pesan: string | null;
+  kertas?: boolean;
+  id?: string;
+}) {
   if (!pesan) return null;
   return (
     <p
+      id={id}
       role="alert"
       data-testid="galat"
       className={[
         "animate-getar flex items-start gap-2 rounded-[10px_10px_10px_3px] border px-4 py-3 text-sm font-medium leading-snug",
         kertas
-          ? "border-segel-2/50 bg-segel/10 text-[#8b2415]"
-          : "border-segel/60 bg-segel/15 text-[#ffe1d9]",
+          ? "border-segel-2/50 bg-segel/10 text-segel-3"
+          : "border-segel/60 bg-segel/15 text-segel-pucat",
       ].join(" ")}
     >
       <span
         aria-hidden
-        className={`mt-2 size-1.5 shrink-0 rounded-full ${kertas ? "bg-segel-2" : "bg-[#ff8b74]"}`}
+        className={`mt-2 size-1.5 shrink-0 rounded-full ${kertas ? "bg-segel-2" : "bg-segel-lembut"}`}
       />
       <span>{pesan}</span>
     </p>
@@ -47,7 +56,7 @@ function Judul() {
         </h1>
         <span
           aria-hidden
-          className="absolute -right-5 bottom-2 size-4 rounded-full bg-segel shadow-[0_0_0_5px_rgba(232,71,47,0.22)] sm:size-5"
+          className="absolute -right-5 bottom-2 size-4 rounded-full bg-segel shadow-[0_0_0_5px_color-mix(in_srgb,var(--color-segel)_22%,transparent)] sm:size-5"
         />
         <span
           aria-hidden
@@ -87,12 +96,12 @@ function Judul() {
             rahasia
           </p>
           <div className="garis-putus mt-3" />
-          <p className="mt-2 font-mono text-xs font-bold uppercase tracking-[0.08em] text-tinta/70">
+          <p className="mt-2 font-mono text-xs font-bold uppercase tracking-[0.08em] text-tinta">
             Jangan diperlihatkan
           </p>
         </div>
         <div className="paper absolute left-[15.5rem] top-6 h-[8.2rem] w-[11.5rem] rotate-[4deg] p-5">
-          <span className="stempel ml-auto flex w-fit text-segel-2">Rahasia</span>
+          <span className="stempel ml-auto flex w-fit text-segel-3">Rahasia</span>
           <p className="mt-4 font-judul text-[1.5rem] font-black leading-[0.95] text-tinta">
             Ada satu
             <br />
@@ -116,6 +125,7 @@ export default function Beranda({ kodeTidakValid = false }: Props) {
   const [galatCari, setGalatCari] = useState<string | null>(null);
   const [sibukAi, setSibukAi] = useState(false);
   const inputNama = useRef<HTMLInputElement>(null);
+  const inputKode = useRef<HTMLInputElement>(null);
 
   const buatRoom = useRoom((s) => s.buatRoom);
   const menunggu = useRoom((s) => s.menunggu);
@@ -155,13 +165,14 @@ export default function Beranda({ kodeTidakValid = false }: Props) {
     const rapi = kode.trim().toUpperCase();
     if (!KODE_POLA.test(rapi)) {
       setGalatCari(`Kode room harus ${KODE_PANJANG} huruf, tanpa angka.`);
+      inputKode.current?.focus();
       return;
     }
     ke(`/r/${rapi}`);
   }
 
   return (
-    <main className="relative mx-auto flex min-h-dvh w-full max-w-6xl flex-col px-4 pb-12 pt-5 sm:px-7 lg:justify-center lg:py-12">
+    <main className="relative mx-auto flex min-h-dvh w-full max-w-6xl flex-col px-4 pb-[max(3rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))] sm:px-7 lg:justify-center lg:pb-[max(3rem,env(safe-area-inset-bottom))] lg:pt-[max(3rem,env(safe-area-inset-top))]">
       <div className="mb-6 flex items-center justify-between lg:hidden">
         <Merek />
         <span className="tag tag-emas">4–10 pemain</span>
@@ -208,13 +219,13 @@ export default function Beranda({ kodeTidakValid = false }: Props) {
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <h2 className="display text-[2rem] text-tinta">Buat room</h2>
-                  <p className="mt-2 text-sm leading-relaxed text-tinta/70">
+                  <p className="mt-2 text-sm leading-relaxed text-tinta">
                     Kamu jadi host. Bagikan tautannya ke teman-teman.
                   </p>
                 </div>
                 <span
                   aria-hidden
-                  className="grid size-11 shrink-0 place-items-center rounded-[11px_11px_11px_3px] border border-tinta/20 bg-tinta/5 text-segel-2 shadow-[2px_2px_0_rgba(27,24,19,0.12)]"
+                  className="grid size-11 shrink-0 place-items-center rounded-[11px_11px_11px_3px] border border-tinta/20 bg-tinta/5 text-segel-2 shadow-[2px_2px_0_color-mix(in_srgb,var(--color-tinta)_12%,transparent)]"
                 >
                   <ShieldCheck size={24} />
                 </span>
@@ -233,6 +244,9 @@ export default function Beranda({ kodeTidakValid = false }: Props) {
                   autoCapitalize="words"
                   enterKeyHint="go"
                   placeholder="Misalnya Ani"
+                  required
+                  aria-invalid={galatLokal ? true : undefined}
+                  aria-describedby={galatLokal ? "galat-buat" : undefined}
                   value={nama}
                   onChange={(e) => {
                     setNama(e.target.value);
@@ -242,7 +256,7 @@ export default function Beranda({ kodeTidakValid = false }: Props) {
                 />
               </div>
 
-              <PeringatanGalat pesan={galatLokal} kertas />
+              <PeringatanGalat pesan={galatLokal} kertas id="galat-buat" />
 
               <button type="submit" disabled={menunggu} className="btn btn-segel w-full">
                 {menunggu && !sibukAi ? "Membuat room…" : "Buat room"}
@@ -268,7 +282,7 @@ export default function Beranda({ kodeTidakValid = false }: Props) {
                     <span className="tag tag-kertas tag-emas ml-1">3 AI</span>
                   )}
                 </button>
-                <p className="text-center text-xs leading-relaxed text-tinta/70">
+                <p className="text-center text-xs leading-relaxed text-tinta">
                   Langsung dapat {BOT_BAWAAN} pemain AI. Jumlahnya masih bisa diatur di lobby.
                 </p>
               </div>
@@ -292,6 +306,7 @@ export default function Beranda({ kodeTidakValid = false }: Props) {
                     Kode room
                   </label>
                   <input
+                    ref={inputKode}
                     id="kode"
                     name="kode"
                     type="text"
@@ -301,6 +316,9 @@ export default function Beranda({ kodeTidakValid = false }: Props) {
                     spellCheck={false}
                     placeholder="ABCD"
                     maxLength={KODE_PANJANG}
+                    required
+                    aria-invalid={galatCari ? true : undefined}
+                    aria-describedby={galatCari ? "galat-cari" : undefined}
                     value={kode}
                     onChange={(e) => {
                       setKode(e.target.value.toUpperCase().replace(/[^A-Z]/g, ""));
@@ -313,7 +331,7 @@ export default function Beranda({ kodeTidakValid = false }: Props) {
                   Gabung
                 </button>
               </div>
-              <PeringatanGalat pesan={galatCari} />
+              <PeringatanGalat pesan={galatCari} id="galat-cari" />
             </form>
           </div>
         </section>
