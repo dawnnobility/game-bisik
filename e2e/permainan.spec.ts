@@ -72,6 +72,30 @@ test("warga menang: kartu rahasia, petunjuk, voting, pengumuman final", async ({
       await expect(page.getByRole("button", { name: "Main lagi" })).toHaveCount(0);
       await expect(page.getByText("Menunggu host memulai lagi…")).toBeVisible();
     }
+    for (const page of halaman) {
+      await expect(page.getByRole("button", { name: "Keluar room" })).toBeEnabled();
+    }
+
+    // Pemain non-host keluar dari hasil final: kembali ke beranda, namanya tetap
+    // diarsipkan di papan peringkat, dan host butuh pemain terhubung lagi untuk main lagi.
+    await halaman[1].getByRole("button", { name: "Keluar room" }).click();
+    await halaman[1].waitForURL((url) => url.pathname === "/");
+    await expect(halaman[1].getByRole("button", { name: "Buat room" })).toBeVisible();
+    expect(
+      await halaman[1].evaluate((k) => localStorage.getItem(`bisik:sesi:${k}`), kode),
+    ).toBeNull();
+
+    for (const page of [halaman[0], halaman[2], halaman[3]]) {
+      await expect(page.getByTestId("peringkat")).toHaveCount(4);
+      await expect(page.getByTestId("peringkat").filter({ hasText: NAMA[1] })).toHaveCount(1);
+      await expect(page.getByTestId("pemain-game").filter({ hasText: NAMA[1] })).toContainText(
+        "Terputus",
+      );
+    }
+    await expect(halaman[0].getByRole("button", { name: "Main lagi" })).toBeDisabled();
+    await expect(
+      halaman[0].getByText("Butuh 1 pemain terhubung lagi untuk main lagi."),
+    ).toBeVisible();
   } finally {
     for (const c of konteks) await c.close();
   }

@@ -9,8 +9,10 @@ import {
   gabung,
   hubungkan,
   keluar,
+  mainLagi,
   normalisasiNama,
   putuskan,
+  tambahBot,
   terapkanTenggat,
   type State,
 } from "./engine";
@@ -182,6 +184,35 @@ describe("gabung", () => {
 });
 
 describe("keluar", () => {
+  function stateFinal(): State {
+    const s = roomDengan(4);
+    return {
+      ...s,
+      pemain: s.pemain.map((p) => ({ ...p, skor: p.id === "p2" ? 0 : 2 })),
+      fase: "hasil",
+      permainan: {
+        babak: 1,
+        peserta: ["p1", "p2", "p3", "p4"],
+        tereliminasi: ["p2"],
+        mataMataId: "p2",
+        kataWarga: "kucing",
+        kataMataMata: "harimau",
+        urutanGiliran: ["p1", "p2", "p3", "p4"],
+        indeksGiliran: 4,
+        petunjuk: [],
+        suara: {},
+        hasil: {
+          papan: [],
+          tereliminasiId: "p2",
+          seri: false,
+          lanjut: false,
+          peranTerbuka: null,
+          pemenang: "warga",
+        },
+      },
+    };
+  }
+
   it("pemain biasa keluar tidak mengubah host", () => {
     const s = roomDengan(3);
     const r = sukses(keluar(s, "p2"));
@@ -204,13 +235,71 @@ describe("keluar", () => {
     expect(r.hostId).toBeNull();
   });
 
-  it("keluar hanya boleh di lobby", () => {
-    const s: State = { ...roomDengan(2), fase: "petunjuk" };
-    expect(keluar(s, "p2")).toEqual({ ok: false, kode: "NOT_ALLOWED_NOW" });
+  it("peserta keluar di hasil final: kursinya diarsipkan, nama dan skor tetap, penonton dihapus", () => {
+    let s = stateFinal();
+    s = sukses(gabung(s, "Nonton", T + 50, identitas(5)));
+    const hasil = sukses(keluar(s, "p2"));
+    expect(hasil.pemain.map((p) => p.id)).toEqual(["p1", "p2", "p3", "p4", "p5"]);
+    expect(hasil.pemain.find((p) => p.id === "p2")).toMatchObject({
+      nama: "Pemain 2",
+      skor: 0,
+      terhubung: false,
+      hapusPada: null,
+    });
+    expect(hasil.pemain.filter((p) => p.terhubung).map((p) => p.id)).toEqual([
+      "p1",
+      "p3",
+      "p4",
+      "p5",
+    ]);
+    expect(hasil.pemain.find((p) => p.id === "p3")!.skor).toBe(2);
+    expect(hasil.hostId).toBe("p1");
+    expect(hasil.permainan!.hasil).toEqual(s.permainan!.hasil);
+
+    const tanpaPenonton = sukses(keluar(s, "p5"));
+    expect(tanpaPenonton.pemain.map((p) => p.id)).toEqual(["p1", "p2", "p3", "p4"]);
   });
 
-  it("id tak dikenal ditolak", () => {
+  it("host keluar di hasil final langsung memindahkan host; kursi arsip ikut terbuang saat main lagi", () => {
+    const s = stateFinal();
+    const h = sukses(keluar(s, "p1"));
+    expect(h.hostId).toBe("p2");
+    expect(h.hostPindahPada).toBeNull();
+    expect(h.pemain.find((p) => p.id === "p1")).toMatchObject({
+      terhubung: false,
+      hapusPada: null,
+    });
+
+    // Tiga pemain terhubung tersisa: main lagi ditolak.
+    expect(mainLagi(h, "p2", T + 100, () => 0)).toEqual({
+      ok: false,
+      kode: "NOT_ENOUGH_PLAYERS",
+    });
+
+    // Penonton baru bergabung di hasil final → cukup 4 pemain terhubung untuk main lagi.
+    const denganTamu = sukses(gabung(h, "Tamu", T + 110, identitas(5)));
+    expect(denganTamu.hostId).toBe("p2");
+    const baru = sukses(mainLagi(denganTamu, "p2", T + 120, () => 0));
+    expect(baru.fase).toBe("petunjuk");
+    expect(baru.pemain.map((p) => p.id)).toEqual(["p2", "p3", "p4", "p5"]);
+    expect(baru.pemain.map((p) => p.skor)).toEqual([0, 2, 2, 0]);
+    expect(baru.permainan!.peserta).toEqual(["p2", "p3", "p4", "p5"]);
+  });
+
+  it("keluar ditolak saat permainan berjalan dan di hasil non-final", () => {
+    const s = roomDengan(2);
+    expect(keluar({ ...s, fase: "petunjuk" }, "p2")).toEqual({ ok: false, kode: "NOT_ALLOWED_NOW" });
+    expect(keluar({ ...s, fase: "voting" }, "p2")).toEqual({ ok: false, kode: "NOT_ALLOWED_NOW" });
+    const nonFinal = stateFinal();
+    nonFinal.permainan!.hasil!.pemenang = null;
+    expect(keluar(nonFinal, "p2")).toEqual({ ok: false, kode: "NOT_ALLOWED_NOW" });
+  });
+
+  it("id tak dikenal dan bot ditolak UNKNOWN_SESSION", () => {
     expect(keluar(roomDengan(2), "hantu")).toEqual({ ok: false, kode: "UNKNOWN_SESSION" });
+    const s = sukses(tambahBot(roomDengan(2), "p1", T + 10, "b1"));
+    expect(keluar(s, "b1")).toEqual({ ok: false, kode: "UNKNOWN_SESSION" });
+    expect(keluar(stateFinal(), "hantu")).toEqual({ ok: false, kode: "UNKNOWN_SESSION" });
   });
 });
 

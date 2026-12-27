@@ -138,6 +138,11 @@ test("Coba vs AI: lobby terisi AI, hapus dan tambah AI, lalu main penuh melawan 
   await expect(page.getByTestId("pemain-game")).toHaveCount(4);
   await expect(page.locator('[data-testid="pemain-game"][data-bot="true"]')).toHaveCount(3);
 
+  // Tombol keluar room juga tersedia di hasil akhir
+  const keluar = page.getByRole("button", { name: "Keluar room" });
+  await expect(keluar).toBeVisible();
+  await expect(keluar).toBeEnabled();
+
   // Main lagi: bot tetap ikut, babak kembali ke 1
   const mainLagi = page.getByRole("button", { name: "Main lagi" });
   await expect(mainLagi).toBeEnabled();
@@ -145,6 +150,29 @@ test("Coba vs AI: lobby terisi AI, hapus dan tambah AI, lalu main penuh melawan 
   await expect(page.getByTestId("pita-fase")).toContainText("Babak 1 · Petunjuk");
   await expect(page.getByTestId("baris-giliran")).toHaveCount(4);
   await expect(page.getByTestId("fase-hasil")).toHaveCount(0);
+});
+
+test("Coba vs AI: Keluar room dari hasil akhir kembali ke beranda dan menghapus sesi", async ({
+  page,
+}) => {
+  test.setTimeout(150_000);
+
+  const kode = await buatRoomAi(page, "Ani");
+  await page.getByRole("button", { name: "Mulai permainan" }).click();
+  await expect(page.getByTestId("pita-fase")).toContainText("Babak 1 · Petunjuk");
+
+  await mainkanSampaiFinal(page);
+  await expect(page.getByTestId("pemenang")).toHaveText(/^(Warga|Mata-mata) menang$/);
+
+  const keluar = page.getByRole("button", { name: "Keluar room" });
+  await expect(keluar).toBeVisible();
+  await expect(keluar).toBeEnabled();
+  await keluar.click();
+
+  await page.waitForURL((url) => url.pathname === "/");
+  await expect(page.getByRole("button", { name: "Buat room" })).toBeVisible();
+  await expect(page.getByTestId("fase-hasil")).toHaveCount(0);
+  expect(await page.evaluate((k) => localStorage.getItem(`bisik:sesi:${k}`), kode)).toBeNull();
 });
 
 test("lobby campuran: hanya host yang melihat tombol tambah dan hapus AI", async ({ browser }) => {

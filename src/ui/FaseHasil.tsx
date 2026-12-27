@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { ArrowRight, Bot, Crown, RotateCcw, Trophy } from "lucide-react";
+import { ArrowRight, Bot, Crown, LogOut, RotateCcw, Trophy } from "lucide-react";
 import { MIN_PEMAIN, PILIHAN_LANJUT, type Peran, type RoomView } from "../../shared/protocol";
 import { useRoom } from "../store/useRoom";
 import { TokenNama } from "./Token";
@@ -11,6 +11,7 @@ function labelPeran(peran: Peran): string {
 /** Fase hasil: papan suara, eliminasi atau seri, pengumuman pemenang, peringkat, dan tombol host. */
 export function FaseHasil({ view }: { view: RoomView }): ReactElement | null {
   const kirim = useRoom((s) => s.kirim);
+  const keluar = useRoom((s) => s.keluar);
   const nonaktif = useRoom((s) => s.status !== "terhubung");
   const p = view.permainan;
   const h = p?.hasil;
@@ -350,6 +351,18 @@ export function FaseHasil({ view }: { view: RoomView }): ReactElement | null {
             </span>
             Menunggu host memulai lagi…
           </p>
+        )}
+        {h.final && (
+          <div className="flex justify-center pt-1">
+            <button
+              type="button"
+              onClick={keluar}
+              className="btn btn-garis btn-tipis text-kelabu hover:text-kertas"
+            >
+              <LogOut size={16} aria-hidden />
+              Keluar room
+            </button>
+          </div>
         )}
       </div>
     </section>

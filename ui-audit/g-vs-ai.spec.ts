@@ -231,7 +231,7 @@ test("G. Lawan AI: dari beranda sampai hasil akhir", async ({ browser }) => {
       nama: "vs-ai-hasil-final",
       judul: "Hasil akhir melawan AI",
       deskripsi:
-        "Pemenang diumumkan, papan suara dan peringkat menampilkan empat peserta dengan label AI pada bot. Host mendapat tombol Main lagi; bot ikut lagi di permainan berikutnya.",
+        "Pemenang diumumkan, papan suara dan peringkat menampilkan empat peserta dengan label AI pada bot. Host mendapat tombol Main lagi dan semua pemain melihat tombol Keluar room; bot ikut lagi di permainan berikutnya.",
     });
 
     await host.getByRole("button", { name: "Main lagi" }).click();

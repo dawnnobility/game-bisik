@@ -167,6 +167,21 @@ async function votingSampaiHasil(kode: string, semua: Pemain[], targetId: string
   await tungguState(kode, (x) => x.fase === "hasil");
 }
 
+/** Main satu babak penuh sampai final dengan mengeliminasi mata-mata di voting. */
+async function mainSampaiFinal(kode: string, semua: Pemain[]): Promise<void> {
+  await mulaiDanAmbilView(semua);
+  const s0 = await bacaState(kode);
+  const spy = s0.permainan!.mataMataId;
+  expect(spy).toBeTruthy();
+  const terakhir = await selesaikanPetunjuk(kode, semua);
+  await pastikanSnapshotVoting(semua, terakhir);
+  await votingSampaiHasil(kode, semua, spy);
+  for (const p of semua) {
+    const v = await tungguSnapshotFase(p.klien, "hasil");
+    expect(v.permainan!.hasil).toMatchObject({ final: true, pemenang: "warga" });
+  }
+}
+
 describe("mulai lewat Durable Object", () => {
   it("host memulai: semua menerima snapshot petunjuk, 3 kata sama 1 beda, tak ada kata kedua bocor", async () => {
     const kode = kodeBaru();
@@ -540,6 +555,161 @@ describe("lanjut, final, dan mainLagi lewat Durable Object", () => {
     const pasangan = (await bacaState(kode)).pasanganTerpakai;
     expect(pasangan).toHaveLength(2);
     expect(new Set(pasangan).size).toBe(2);
+  });
+});
+
+describe("keluar di hasil final lewat Durable Object", () => {
+  it("peserta non-host keluar: kursi diarsipkan, papan dan nama tetap, host tidak bisa main lagi karena kurang satu", async () => {
+    const kode = kodeBaru();
+    const semua = await empatPemain(kode);
+    await mainSampaiFinal(kode, semua);
+    const sFinal = await bacaState(kode);
+    const keluarPemain = semua[1];
+
+    const jumlahPesan = keluarPemain.klien.pesan.length;
+    keluarPemain.klien.kirim({ t: "keluar" });
+    expect((await keluarPemain.klien.tungguTutup()).kode).toBe(KODE_TUTUP.keluar);
+
+    const s = await tungguState(kode, (x) =>
+      x.pemain.some((p) => p.id === keluarPemain.playerId && !p.terhubung),
+    );
+    const arsip = s.pemain.find((p) => p.id === keluarPemain.playerId)!;
+    expect(arsip).toMatchObject({ nama: "Budi", terhubung: false, hapusPada: null });
+    expect(arsip.skor).toBe(sFinal.pemain.find((p) => p.id === keluarPemain.playerId)!.skor);
+    expect(s.pemain).toHaveLength(4);
+    expect(s.hostId).toBe(semua[0].playerId);
+
+    for (const p of [semua[0], semua[2], semua[3]]) {
+      const v = await tungguSnapshotFase(p.klien, "hasil");
+      expect(v.hostId).toBe(semua[0].playerId);
+      expect(v.pemain).toHaveLength(4);
+      expect(v.pemain.find((x) => x.id === keluarPemain.playerId)).toMatchObject({
+        nama: "Budi",
+        terhubung: false,
+        peserta: true,
+      });
+      expect(v.pemain.find((x) => x.id === p.playerId)?.terhubung).toBe(true);
+      expect(v.permainan!.hasil).toMatchObject({
+        final: true,
+        pemenang: "warga",
+        mataMataId: sFinal.permainan!.mataMataId,
+        kataWarga: sFinal.permainan!.kataWarga,
+        kataMataMata: sFinal.permainan!.kataMataMata,
+      });
+      expect(v.permainan!.hasil!.papan).toHaveLength(4);
+    }
+
+    // Yang keluar tidak menerima snapshot atau galat setelah pesan keluar.
+    await new Promise((r) => setTimeout(r, 40));
+    expect(
+      keluarPemain.klien.pesan
+        .slice(jumlahPesan)
+        .filter((m) => m.t === "snapshot" || m.t === "galat"),
+    ).toHaveLength(0);
+
+    // Tersisa 3 pemain terhubung: main lagi ditolak dan kursi arsip tetap ada.
+    const sebelumMainLagi = await bacaState(kode);
+    semua[0].klien.kirim({ t: "mainLagi" });
+    expect(await semua[0].klien.tunggu(galat("NOT_ENOUGH_PLAYERS"))).toEqual({
+      t: "galat",
+      kode: "NOT_ENOUGH_PLAYERS",
+      pesan: PESAN_GALAT.NOT_ENOUGH_PLAYERS,
+    });
+    expect(await bacaState(kode)).toEqual(sebelumMainLagi);
+  });
+
+  it("host keluar di final: host pindah langsung; tamu baru bergabung lalu host baru bisa main lagi tanpa kursi arsip", async () => {
+    const kode = kodeBaru();
+    const semua = await empatPemain(kode);
+    await mainSampaiFinal(kode, semua);
+
+    semua[0].klien.kirim({ t: "keluar" });
+    expect((await semua[0].klien.tungguTutup()).kode).toBe(KODE_TUTUP.keluar);
+
+    const s = await tungguState(kode, (x) => x.hostId === semua[1].playerId);
+    expect(s.hostPindahPada).toBeNull();
+    expect(s.pemain).toHaveLength(4);
+    expect(s.pemain.find((p) => p.id === semua[0].playerId)).toMatchObject({
+      nama: "Host",
+      terhubung: false,
+      hapusPada: null,
+    });
+
+    for (const p of [semua[1], semua[2], semua[3]]) {
+      const v = await tungguSnapshotFase(p.klien, "hasil");
+      expect(v.hostId).toBe(semua[1].playerId);
+      expect(v.pemain.find((x) => x.id === semua[1].playerId)?.host).toBe(true);
+      expect(v.pemain.find((x) => x.id === semua[0].playerId)).toMatchObject({
+        nama: "Host",
+        host: false,
+        terhubung: false,
+      });
+    }
+
+    // Tersisa 3 pemain terhubung: host baru belum bisa main lagi.
+    semua[1].klien.kirim({ t: "mainLagi" });
+    expect(await semua[1].klien.tunggu(galat("NOT_ENOUGH_PLAYERS"))).toEqual({
+      t: "galat",
+      kode: "NOT_ENOUGH_PLAYERS",
+      pesan: PESAN_GALAT.NOT_ENOUGH_PLAYERS,
+    });
+
+    // Tamu bergabung di final sebagai penonton; jumlah terhubung menjadi 4.
+    const tamu = await gabung(kode, "Tamu");
+    const sDenganTamu = await bacaState(kode);
+    expect(sDenganTamu.pemain).toHaveLength(5);
+    expect(sDenganTamu.pemain.find((p) => p.id === tamu.playerId)).toMatchObject({
+      nama: "Tamu",
+      terhubung: true,
+    });
+    expect(sDenganTamu.permainan!.peserta).not.toContain(tamu.playerId);
+
+    semua[1].klien.kirim({ t: "mainLagi" });
+    for (const p of [semua[1], semua[2], semua[3], tamu]) {
+      const v = await tungguSnapshotFase(p.klien, "petunjuk");
+      expect(v.hostId).toBe(semua[1].playerId);
+      expect(v.pemain.map((x) => x.id)).toEqual([
+        semua[1].playerId,
+        semua[2].playerId,
+        semua[3].playerId,
+        tamu.playerId,
+      ]);
+      expect(v.pemain.every((x) => x.terhubung && x.peserta)).toBe(true);
+    }
+    const sBaru = await bacaState(kode);
+    expect(sBaru.fase).toBe("petunjuk");
+    expect(sBaru.pemain.map((p) => p.id)).toEqual([
+      semua[1].playerId,
+      semua[2].playerId,
+      semua[3].playerId,
+      tamu.playerId,
+    ]);
+    expect(sBaru.permainan!.peserta).toEqual(sBaru.pemain.map((p) => p.id));
+    expect(sBaru.pemain.some((p) => p.id === semua[0].playerId)).toBe(false);
+  });
+
+  it("penonton keluar di hasil final: kursinya langsung dihapus dan snapshot tersiar", async () => {
+    const kode = kodeBaru();
+    const semua = await empatPemain(kode);
+    await mainSampaiFinal(kode, semua);
+
+    const tamu = await gabung(kode, "Nonton");
+    expect((await bacaState(kode)).pemain).toHaveLength(5);
+    for (const p of semua) {
+      const v = await tungguSnapshotFase(p.klien, "hasil");
+      expect(v.pemain).toHaveLength(5);
+      expect(v.pemain.find((x) => x.id === tamu.playerId)?.peserta).toBe(false);
+    }
+
+    tamu.klien.kirim({ t: "keluar" });
+    expect((await tamu.klien.tungguTutup()).kode).toBe(KODE_TUTUP.keluar);
+    const s = await tungguState(kode, (x) => !x.pemain.some((p) => p.id === tamu.playerId));
+    expect(s.pemain).toHaveLength(4);
+    for (const p of semua) {
+      const v = await tungguSnapshotFase(p.klien, "hasil");
+      expect(v.pemain).toHaveLength(4);
+      expect(v.pemain.some((x) => x.id === tamu.playerId)).toBe(false);
+    }
   });
 });
 

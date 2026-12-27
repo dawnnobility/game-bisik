@@ -203,11 +203,19 @@ export function putuskan(state: State, playerId: string, sekarang: number): Hasi
 }
 
 export function keluar(state: State, playerId: string): Hasil {
-  if (state.fase !== "lobby") return { ok: false, kode: "NOT_ALLOWED_NOW" };
+  const final = hasilFinal(state);
+  if (state.fase !== "lobby" && !final) return { ok: false, kode: "NOT_ALLOWED_NOW" };
   const salinan = structuredClone(state);
-  const ada = salinan.pemain.some((p) => p.id === playerId);
-  if (!ada) return { ok: false, kode: "UNKNOWN_SESSION" };
-  salinan.pemain = salinan.pemain.filter((p) => p.id !== playerId);
+  const pemain = salinan.pemain.find((p) => p.id === playerId);
+  if (!pemain || pemain.bot) return { ok: false, kode: "UNKNOWN_SESSION" };
+  if (final && salinan.permainan!.peserta.includes(playerId)) {
+    // Kursi peserta di hasil final tetap disimpan sebagai arsip supaya papan suara
+    // dan peringkat tidak kehilangan nama; ia terputus dan tidak ikut "Main lagi".
+    pemain.terhubung = false;
+    pemain.hapusPada = null;
+  } else {
+    salinan.pemain = salinan.pemain.filter((p) => p.id !== playerId);
+  }
   if (salinan.hostId === playerId) pindahkanHostKeTerhubung(salinan);
   return { ok: true, state: salinan };
 }

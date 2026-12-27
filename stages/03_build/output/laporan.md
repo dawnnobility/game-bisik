@@ -55,3 +55,10 @@ Deploy ke Cloudflare belum dijalankan karena `npx wrangler whoami` menunjukkan b
 - `src/ui/FaseVoting.tsx` dan `src/ui/FaseHasil.tsx`: kartu "Lanjut" (`pilihan-lanjut`) di voting, blok `hasil-lanjut` dan papan suara bertujuan "Lanjut" di hasil.
 - Bot tidak pernah memilih `lanjut`.
 - Verifikasi lokal: `npm run typecheck` lulus; `npm test` 9 berkas/120 tes lulus; `npm run test:workers` 4 berkas/45 tes lulus; `npm run test:e2e` 15 tes lulus; `npm run build` lulus dengan `Bersih: 0 dari 500 kata muncul di dist.`; `npm run audit:ui` 11 tes lulus dengan 71 tangkapan layar di galeri; `python -I _tools/links.py` 0 rusak.
+
+## Pembaruan 27 Desember 2026 — tombol Keluar room di hasil final
+
+- `worker/game/engine.ts`: `keluar` menerima fase `lobby` atau `hasil` final. Di hasil final kursi peserta diarsipkan (`terhubung=false`, `hapusPada=null`, nama dan skor tetap), penonton dihapus, bot dan id tak dikenal ditolak `UNKNOWN_SESSION`, dan host yang keluar langsung dipindahkan ke pemain manusia terhubung tertua atau `null`.
+- `src/ui/FaseHasil.tsx`: tombol "Keluar room" untuk host dan non-host di hasil final, memakai `keluar()` yang sama dengan lobby.
+- `ui-audit/g-vs-ai.spec.ts`: deskripsi tangkapan layar hasil akhir menyebut tombol "Keluar room".
+- Verifikasi lokal: `npm run typecheck` lulus; `npm test` 9 berkas/122 tes lulus; `npm run test:workers` 4 berkas/48 tes lulus; `npm run test:e2e` 16 tes lulus; `npm run build` lulus dengan `Bersih: 0 dari 500 kata muncul di dist.`; `npm run audit:ui` 11 tes lulus dengan 71 tangkapan layar di galeri; `python -I _tools/links.py` 0 rusak.

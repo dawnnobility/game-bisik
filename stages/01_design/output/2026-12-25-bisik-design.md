@@ -61,7 +61,7 @@ Yang harus terasa oleh pemain:
 - Gabung ditolak dengan alasan yang jelas saat: room tidak ada, kesepuluh kursi terisi, nama sudah dipakai, atau permainan sedang berjalan. Gabung baru hanya diterima saat fase `lobby`, atau saat fase `hasil` yang sudah final (permainan selesai) — di situ pendatang baru menjadi penonton sampai "Main lagi".
 - Host adalah satu-satunya yang bisa: mulai permainan dari lobby (butuh minimal 4 pemain terhubung), "Babak berikutnya" di hasil yang belum final, dan "Main lagi" di hasil final (butuh minimal 4 pemain terhubung). Host tidak memutuskan apakah babak ditambah; keputusan itu ada di suara pemain aktif, dan "Babak berikutnya" hanya menjalankan hasilnya.
 - Saat permainan dimulai atau "Main lagi", hanya pemain terhubung yang ikut; pemain yang terputus dikeluarkan dari room dan skornya hilang bersama kursinya.
-- Tombol "Keluar room" hanya ada di lobby dan bisa dipakai pemain mana pun; host yang sengaja keluar langsung memindahkan host ke pemain terhubung yang paling lama bergabung.
+- Tombol "Keluar room" ada di lobby dan di hasil final (permainan selesai), bisa dipakai pemain mana pun. Di lobby dan untuk penonton di hasil final, kursinya langsung dihapus. Di hasil final, kursi peserta yang keluar tetap diarsipkan dengan status terputus (nama dan skornya tetap tampil di papan suara dan peringkat) tetapi tidak ikut "Main lagi". Host yang sengaja keluar langsung memindahkan host ke pemain terhubung bukan AI yang paling lama bergabung; bila tidak ada, host menjadi kosong.
 - Sejak 27 Desember 2026 room juga bisa berisi **pemain AI** (lihat bagian Tambahan di akhir dokumen).
 
 ### Pembagian rahasia
@@ -98,7 +98,7 @@ Room punya satu fase saat ini: `lobby`, `petunjuk`, `voting`, atau `hasil`. Satu
   - mata-mata masih hidup dan pemain aktif tinggal 2 → **mata-mata** menang;
   - selain itu permainan lanjut.
 - Kalau permainan lanjut, host menekan "Babak berikutnya": pemain tereliminasi menjadi penonton, kata dan peran tetap, babak baru mulai di fase `petunjuk` dengan urutan giliran diacak ulang. Kalau babak tadi seri atau Lanjut menang atau seri di puncak, semua pemain aktif tetap dan kata tetap; Lanjut tidak pernah memilih pasangan kata baru.
-- Kalau permainan selesai, kedua kata dan identitas mata-mata diungkap. Host menekan "Main lagi" untuk memulai permainan baru dengan pemain terhubung (termasuk yang tadi tereliminasi dan penonton); skor dibawa. Tombol host nonaktif dengan keterangan kekurangan pemain bila pemain terhubung kurang dari 4.
+- Kalau permainan selesai, kedua kata dan identitas mata-mata diungkap. Host menekan "Main lagi" untuk memulai permainan baru dengan pemain terhubung (termasuk yang tadi tereliminasi dan penonton); skor dibawa. Tombol host nonaktif dengan keterangan kekurangan pemain bila pemain terhubung kurang dari 4. Semua pemain juga bisa menekan "Keluar room" di hasil final.
 - Room tidak pernah kembali ke `lobby` setelah permainan pertama; hasil final berperan sebagai ruang tunggu antarpermainan.
 
 ### Skor
@@ -132,7 +132,7 @@ Room punya satu fase saat ini: `lobby`, `petunjuk`, `voting`, atau `hasil`. Satu
   - isi fase:
     - `petunjuk`: daftar pemain aktif dan petunjuk yang sudah masuk, sorotan pada giliran sekarang. Saat giliranmu: isian satu kata dan tombol "Kirim petunjuk". Saat giliran orang lain: "Menunggu [nama]…";
     - `voting`: daftar pemain aktif sebagai pilihan (diri sendiri tidak bisa dipilih) ditambah kartu "Lanjut", tombol "Kirim suara". Setelah memilih, suara sendiri terlihat dan bisa diubah selama voting belum selesai; indikator siapa yang sudah bersuara; setelah voting selesai, menunggu sebentar sampai server mengirim hasil;
-    - `hasil`: papan suara lengkap (termasuk pilihan Lanjut), pengumuman eliminasi, seri, atau Lanjut, peran yang terbuka, dan pemenang bila selesai. Selama permainan lanjut, host melihat tombol "Babak berikutnya"; setelah selesai, host melihat "Main lagi" dan semua pemain melihat kedua kata, identitas mata-mata, serta peringkat skor.
+    - `hasil`: papan suara lengkap (termasuk pilihan Lanjut), pengumuman eliminasi, seri, atau Lanjut, peran yang terbuka, dan pemenang bila selesai. Selama permainan lanjut, host melihat tombol "Babak berikutnya"; setelah selesai, host melihat "Main lagi", semua pemain melihat tombol "Keluar room", kedua kata, identitas mata-mata, serta peringkat skor.
   - pemain tereliminasi dan penonton melihat isi fase yang sama (petunjuk, papan suara, hasil) tanpa tombol aksi.
 - **Status koneksi** — indikator kecil "Menyambung ulang…" dan lapisan redup saat koneksi putus; input dinonaktifkan sampai snapshot baru datang. Saat offline (PWA), tampil "Kamu sedang offline — sambungkan lagi untuk lanjut main".
 - **Galat** — kode room tidak ada, room penuh, nama sudah dipakai, permainan sedang berjalan, aksi bukan hakmu, input tidak valid. Pesan tampil di dekat aksi yang gagal, bukan alert browser.
@@ -211,7 +211,7 @@ Klien → server:
 - `{ t: "suara", targetId }` — pemain aktif di fase voting.
 - `{ t: "lanjut" }` — host, dari hasil non-final → babak berikutnya.
 - `{ t: "mainLagi" }` — host, dari hasil final → permainan baru.
-- `{ t: "keluar" }` — pemain di lobby keluar dari room.
+- `{ t: "keluar" }` — pemain di lobby atau di hasil final keluar dari room.
 - `{ t: "tambahBot" }` — host, di lobby: tambah satu pemain AI.
 - `{ t: "hapusBot", playerId }` — host, di lobby: hapus pemain AI dengan id itu; id non-bot ditolak `NOT_BOT`.
 - `{ t: "ping" }` — heartbeat tiap 10 detik; hanya menyegarkan waktu terakhir terlihat, tidak dibalas.
@@ -375,3 +375,28 @@ Pengguna mengusulkan voting untuk memilih lanjut satu putaran petunjuk atau lang
 - `worker/room-game.int.test.ts`: pesan WebSocket `{ t: "suara", targetId: "lanjut" }` diterima; `lanjut` menang tanpa eliminasi; host melanjutkan ke babak 2 dengan kata dan peran sama; non-host ditolak `NOT_HOST`.
 - `e2e/permainan.spec.ts`: semua pemain memilih Lanjut, hasil tanpa eliminasi, host menekan "Babak berikutnya", babak 2 memakai kata yang sama.
 - `ui-audit/c-permainan.spec.ts`: tangkapan layar kartu Lanjut dipilih dan terkirim, Lanjut menang, Lanjut seri dengan pemain, babak 2 setelah Lanjut, dan pemain yang mengalahkan Lanjut tetap tereliminasi.
+
+## Tambahan 27 Desember 2026 — tombol Keluar room di hasil final
+
+Pengguna melaporkan setelah main melawan AI tidak ada opsi keluar room saat permainan selesai. Sebelumnya tombol "Keluar room" hanya ada di lobby, dan pesan `keluar` ditolak di fase lain.
+
+### Aturan
+
+- Pesan `keluar` diterima di fase `lobby` atau di `hasil` final (`pemenang !== null`). Di fase `petunjuk`, `voting`, atau `hasil` non-final ditolak `NOT_ALLOWED_NOW`. Pemain AI dan id tak dikenal ditolak `UNKNOWN_SESSION`.
+- Di lobby, kursi yang keluar dihapus seperti sebelumnya. Di hasil final, kursi **peserta** yang keluar tidak dihapus: kursinya diarsipkan dengan `terhubung=false` dan `hapusPada=null`, sedangkan nama, skor, dan status pesertanya tetap. Dengan begitu papan suara, nama mata-mata, kata, dan peringkat tetap lengkap bagi pemain yang tinggal.
+- Penonton (bukan peserta) yang keluar di hasil final kursinya langsung dihapus.
+- Bila yang keluar adalah host, host langsung berpindah ke pemain terhubung bukan AI dengan `bergabungPada` terkecil, atau `hostId=null` bila tidak ada, dan `hostPindahPada=null`.
+- Peserta yang sudah keluar tidak ikut "Main lagi" dan dihitung sebagai pemain tidak terhubung. "Main lagi" tetap butuh minimal 4 pemain terhubung; kursi arsip baru terbuang saat "Main lagi" berhasil. Bila jumlah pemain terhubung kurang, `mainLagi` ditolak `NOT_ENOUGH_PLAYERS` dan kursi arsip tetap ada.
+- Host manusia yang sendirian melawan AI lalu keluar di hasil final membuat `hostId=null`; room tanpa socket terikat mengisi `sepiSejak` dan tetap dibersihkan setelah 24 jam. Pendatang baru yang bergabung di hasil final saat `hostId=null` menjadi host.
+- Klien memakai `keluar()` yang sama dengan lobby: mengirim `{ t: "keluar" }`, menghapus sesi lokal, memutus socket, mereset store, lalu kembali ke `/`. Tombol tetap bisa ditekan saat offline karena pembersihan lokal tidak menunggu server.
+
+### UI
+
+- Fase hasil final menampilkan tombol "Keluar room" di bagian aksi, untuk host maupun non-host, di bawah tombol "Main lagi" atau status menunggu host. Gayanya mengikuti tombol keluar di lobby (`btn btn-garis btn-tipis`) dengan ikon `LogOut`. Tombol tidak ditampilkan di hasil non-final dan tidak ikut terkunci saat status koneksi tidak terhubung.
+
+### Pengujian
+
+- `worker/game/engine.pemain.test.ts`: peserta keluar di final diarsipkan dengan nama/skor utuh, penonton dihapus, host keluar di final pindah langsung, `mainLagi` ditolak saat terhubung tinggal 3 lalu berhasil dan membuang kursi arsip setelah tamu bergabung, `keluar` ditolak di fase berjalan dan hasil non-final, bot dan id tak dikenal ditolak `UNKNOWN_SESSION`.
+- `worker/room-game.int.test.ts`: lewat WebSocket, peserta non-host keluar di final ditutup 4002, pemain lain menerima snapshot dengan kursi arsip `terhubung=false` dan papan/nama/skor utuh, host tidak bisa `mainLagi` karena kurang satu; host keluar di final memindahkan host di snapshot yang sama, host baru bisa `mainLagi` setelah tamu bergabung dan kursi arsip terbuang; penonton keluar di final dihapus dari snapshot.
+- `e2e/vs-ai.spec.ts`: tombol "Keluar room" tampil dan aktif di hasil akhir melawan AI; menekannya kembali ke beranda dan menghapus sesi lokal.
+- `e2e/permainan.spec.ts`: pemain non-host keluar di hasil final multiplayer; halaman lain tetap melihat namanya di peringkat dengan status terputus dan host melihat tombol "Main lagi" nonaktif dengan keterangan kekurangan satu pemain.
