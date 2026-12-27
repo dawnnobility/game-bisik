@@ -3,6 +3,7 @@ import { BANK_KATA } from "./kata";
 import {
   BATAS_GILIRAN_MS,
   BATAS_VOTING_MS,
+  PILIHAN_LANJUT,
   SKOR_MATA_MATA,
   SKOR_WARGA,
 } from "../../shared/protocol";
@@ -224,6 +225,21 @@ describe("kirimSuara", () => {
     expect(kirimSuara(v2, "p1", "p4", T + 500)).toEqual({ ok: false, kode: "INVALID_VOTE" });
   });
 
+  it("menerima lanjut sebagai pilihan sah dan bisa berganti ke atau dari pemain", () => {
+    let v = keVoting(main4());
+    v = sukses(kirimSuara(v, "p1", PILIHAN_LANJUT, T + 500));
+    expect(v.permainan!.suara.p1).toBe(PILIHAN_LANJUT);
+    expect(v.fase).toBe("voting");
+    v = sukses(kirimSuara(v, "p1", "p2", T + 505));
+    expect(v.permainan!.suara.p1).toBe("p2");
+    v = sukses(kirimSuara(v, "p1", PILIHAN_LANJUT, T + 510));
+    expect(v.permainan!.suara.p1).toBe(PILIHAN_LANJUT);
+    for (const id of ["p2", "p3", "p4"]) {
+      v = sukses(kirimSuara(v, id, PILIHAN_LANJUT, T + 515));
+    }
+    expect(v.fase).toBe("hasil");
+  });
+
   it("boleh mengubah suara sebelum semua masuk; suara terakhir menutup voting", () => {
     let v = keVoting(main4());
     v = sukses(kirimSuara(v, "p1", "p3", T + 500));
@@ -254,7 +270,29 @@ describe("kirimSuara", () => {
       { pemilihId: "p4", targetId: null },
     ]);
     expect(r.permainan!.hasil!.seri).toBe(true);
+    expect(r.permainan!.hasil!.lanjut).toBe(false);
     expect(r.permainan!.hasil!.pemenang).toBeNull();
+  });
+
+  it("tenggat voting dengan lanjut di puncak: lanjut menang tanpa eliminasi; yang belum memilih null", () => {
+    let v = keVoting(main4());
+    v = sukses(kirimSuara(v, "p1", PILIHAN_LANJUT, T + 500));
+    v = sukses(kirimSuara(v, "p2", "p1", T + 501));
+    v = sukses(kirimSuara(v, "p3", PILIHAN_LANJUT, T + 502));
+    const r = terapkanTenggat(v, v.batasWaktu!);
+    expect(r.fase).toBe("hasil");
+    const h = r.permainan!.hasil!;
+    expect(h.lanjut).toBe(true);
+    expect(h.seri).toBe(false);
+    expect(h.tereliminasiId).toBeNull();
+    expect(h.pemenang).toBeNull();
+    expect(h.papan).toEqual([
+      { pemilihId: "p1", targetId: PILIHAN_LANJUT },
+      { pemilihId: "p2", targetId: "p1" },
+      { pemilihId: "p3", targetId: PILIHAN_LANJUT },
+      { pemilihId: "p4", targetId: null },
+    ]);
+    expect(r.permainan!.tereliminasi).toEqual([]);
   });
 
   it("suara yang masuk setelah tenggat tidak dihitung: tenggat dulu, baru aksi", () => {
@@ -328,12 +366,66 @@ describe("hasil voting, pemenang, dan skor", () => {
       for (const [a, b] of pilihan) v = sukses(kirimSuara(v, a, b, T + 600));
       const h = v.permainan!.hasil!;
       expect(h.seri).toBe(true);
+      expect(h.lanjut).toBe(false);
       expect(h.tereliminasiId).toBeNull();
       expect(h.peranTerbuka).toBeNull();
       expect(h.pemenang).toBeNull();
       expect(v.permainan!.tereliminasi).toEqual([]);
       expect(v.pemain.every((p) => p.skor === 0)).toBe(true);
     }
+  });
+
+  it("lanjut suara terbanyak: tidak ada eliminasi, pemenang null, skor tetap", () => {
+    let v = keVoting(main4());
+    v = sukses(kirimSuara(v, "p1", PILIHAN_LANJUT, T + 500));
+    v = sukses(kirimSuara(v, "p2", PILIHAN_LANJUT, T + 501));
+    v = sukses(kirimSuara(v, "p3", PILIHAN_LANJUT, T + 502));
+    const r = sukses(kirimSuara(v, "p4", "p1", T + 503));
+    const h = r.permainan!.hasil!;
+    expect(h.lanjut).toBe(true);
+    expect(h.seri).toBe(false);
+    expect(h.tereliminasiId).toBeNull();
+    expect(h.peranTerbuka).toBeNull();
+    expect(h.pemenang).toBeNull();
+    expect(r.permainan!.tereliminasi).toEqual([]);
+    expect(h.papan).toEqual([
+      { pemilihId: "p1", targetId: PILIHAN_LANJUT },
+      { pemilihId: "p2", targetId: PILIHAN_LANJUT },
+      { pemilihId: "p3", targetId: PILIHAN_LANJUT },
+      { pemilihId: "p4", targetId: "p1" },
+    ]);
+    expect(r.pemain.every((p) => p.skor === 0)).toBe(true);
+  });
+
+  it("lanjut seri di puncak dengan pemain: seri tanpa eliminasi", () => {
+    let v = keVoting(main4());
+    v = sukses(kirimSuara(v, "p1", PILIHAN_LANJUT, T + 500));
+    v = sukses(kirimSuara(v, "p2", PILIHAN_LANJUT, T + 501));
+    v = sukses(kirimSuara(v, "p3", "p1", T + 502));
+    const r = sukses(kirimSuara(v, "p4", "p1", T + 503));
+    const h = r.permainan!.hasil!;
+    expect(h.seri).toBe(true);
+    expect(h.lanjut).toBe(false);
+    expect(h.tereliminasiId).toBeNull();
+    expect(h.peranTerbuka).toBeNull();
+    expect(h.pemenang).toBeNull();
+    expect(r.permainan!.tereliminasi).toEqual([]);
+    expect(r.pemain.every((p) => p.skor === 0)).toBe(true);
+  });
+
+  it("pemain yang mengalahkan lanjut tetap tereliminasi dan perannya terbuka", () => {
+    let v = keVoting(main4());
+    v = sukses(kirimSuara(v, "p1", "p2", T + 500));
+    v = sukses(kirimSuara(v, "p2", "p1", T + 501));
+    v = sukses(kirimSuara(v, "p3", "p2", T + 502));
+    const r = sukses(kirimSuara(v, "p4", PILIHAN_LANJUT, T + 503));
+    const h = r.permainan!.hasil!;
+    expect(h.lanjut).toBe(false);
+    expect(h.seri).toBe(false);
+    expect(h.tereliminasiId).toBe("p2");
+    expect(h.peranTerbuka).toEqual({ playerId: "p2", peran: "mata-mata" });
+    expect(h.pemenang).toBe("warga");
+    expect(r.pemain.find((p) => p.id === "p1")!.skor).toBe(SKOR_WARGA);
   });
 
   it("seri 1-1-1-1 dan tanpa suara juga seri", () => {
@@ -346,10 +438,12 @@ describe("hasil voting, pemenang, dan skor", () => {
     ] as const;
     for (const [a, b] of pilihan) v = sukses(kirimSuara(v, a, b, T + 600));
     expect(v.permainan!.hasil!.seri).toBe(true);
+    expect(v.permainan!.hasil!.lanjut).toBe(false);
     expect(v.permainan!.hasil!.tereliminasiId).toBeNull();
 
     const kosong = terapkanTenggat(keVoting(main4()), T + 200 + BATAS_VOTING_MS);
     expect(kosong.permainan!.hasil!.seri).toBe(true);
+    expect(kosong.permainan!.hasil!.lanjut).toBe(false);
     expect(kosong.permainan!.hasil!.papan.every((b) => b.targetId === null)).toBe(true);
   });
 

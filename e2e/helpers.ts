@@ -139,6 +139,7 @@ export async function petunjukSemua(halaman: Page[], prefix: string): Promise<vo
 
 /**
  * Pilih target dan kirim suara dari tiap halaman pemain aktif.
+ * `namaTarget` boleh nama pemain atau "Lanjut" (pilihan lanjut babak).
  * Halaman tanpa tombol Kirim suara (tereliminasi atau penonton) dilewati.
  * Halaman milik target memilih pilihan pertama yang tersedia karena tidak bisa
  * memilih diri sendiri.
@@ -150,11 +151,15 @@ export async function suaraSemua(halaman: Page[], namaTarget: string): Promise<v
     const tombolKirim = page.getByRole("button", { name: "Kirim suara" });
     if ((await tombolKirim.count()) === 0) continue;
 
-    const tombolTarget = form.getByRole("button", { name: namaTarget, exact: true });
-    if ((await tombolTarget.count()) > 0) {
-      await tombolTarget.click();
+    if (namaTarget.toLowerCase() === "lanjut") {
+      await form.getByTestId("pilihan-lanjut").click();
     } else {
-      await page.getByTestId("pilihan-suara").first().click();
+      const tombolTarget = form.getByRole("button", { name: namaTarget, exact: true });
+      if ((await tombolTarget.count()) > 0) {
+        await tombolTarget.click();
+      } else {
+        await page.getByTestId("pilihan-suara").first().click();
+      }
     }
     await tombolKirim.click();
     await tunggu(40);

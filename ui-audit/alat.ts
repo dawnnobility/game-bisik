@@ -314,11 +314,16 @@ export async function lepasKartu(page: Page): Promise<void> {
   await expect(page.getByTestId("kata")).toHaveCount(0);
 }
 
-/** Klik tombol target di fase voting. Bila nama target tidak tersedia (diri sendiri), pilih target pertama. */
+/** Klik tombol target di fase voting. `"Lanjut"` memilih kartu lanjut; bila nama target tidak tersedia (diri sendiri), pilih target pertama. */
 export async function pilihTarget(page: Page, namaTarget: string): Promise<string> {
   const form = page.getByTestId("fase-voting");
   const target = form.getByRole("button", { name: namaTarget, exact: true });
-  const tombol = (await target.count()) > 0 ? target : page.getByTestId("pilihan-suara").first();
+  const tombol =
+    namaTarget.toLowerCase() === "lanjut"
+      ? form.getByTestId("pilihan-lanjut")
+      : (await target.count()) > 0
+        ? target
+        : page.getByTestId("pilihan-suara").first();
   const nama = (await tombol.getAttribute("aria-label")) ?? namaTarget;
   await tombol.click();
   return nama;

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { ambilPlayerId } from "../e2e/helpers";
+import { ambilPlayerId, kataDiKartu } from "../e2e/helpers";
 import { PESAN_GALAT } from "../shared/protocol";
 import {
   buatRoomAudit,
@@ -109,7 +109,7 @@ test("C. Satu babak penuh: petunjuk, voting, warga menang", async ({ browser }) 
       i === id.indeksSpy ? nama[id.indeksSpy === 0 ? 1 : 0] : nama[id.indeksSpy];
 
     await expect(host.getByTestId("fase-voting")).toContainText(
-      "Pilih satu pemain, lalu kirim suaramu.",
+      "Pilih satu pemain atau Lanjut, lalu kirim suaramu.",
     );
     await expect(host.getByRole("button", { name: "Kirim suara" })).toBeDisabled();
 
@@ -137,7 +137,7 @@ test("C. Satu babak penuh: petunjuk, voting, warga menang", async ({ browser }) 
       nama: "voting-awal",
       judul: "Voting: belum ada pilihan",
       deskripsi:
-        "Semua petunjuk sudah masuk. Kartu rahasia kembali tertutup, pita berubah ke Babak 1 · Voting dengan hitung mundur 60 detik, dan pemain memilih salah satu pemain lain. Panel Petunjuk tiap pemain menampilkan petunjuk keempat pemain, dan tiap kartu calon mengutip petunjuk pemiliknya. Tombol Kirim suara masih kelabu karena belum ada yang dipilih.",
+        "Semua petunjuk sudah masuk. Kartu rahasia kembali tertutup, pita berubah ke Babak 1 · Voting dengan hitung mundur 60 detik, dan pemain memilih salah satu pemain lain atau kartu Lanjut di bagian bawah. Panel Petunjuk tiap pemain menampilkan petunjuk keempat pemain, dan tiap kartu calon mengutip petunjuk pemiliknya. Tombol Kirim suara masih kelabu karena belum ada yang dipilih.",
     });
 
     const targetHost = targetUntuk(0);
@@ -182,6 +182,26 @@ test("C. Satu babak penuh: petunjuk, voting, warga menang", async ({ browser }) 
       nama: "voting-suara-diganti",
       judul: "Voting: suara diganti",
       deskripsi: `Sebelum voting ditutup, pemain bisa memilih target lain. Konfirmasi berubah menjadi Suaramu terkirim untuk ${targetLain}. dan label suaramu pindah ke target baru.`,
+    });
+
+    // Pilih kartu Lanjut, kirim, lalu kembali ke target pemain.
+    await host.getByTestId("pilihan-lanjut").click();
+    await expect(host.getByTestId("pilihan-lanjut")).toHaveAttribute("aria-pressed", "true");
+    await tangkap(host, {
+      grup: "C",
+      nama: "voting-lanjut-dipilih",
+      judul: "Voting: pilihan Lanjut disorot",
+      deskripsi:
+        "Pemain yang belum yakin bisa memilih kartu Lanjut di bawah daftar calon. Kartu itu mendapat centang seperti calon pemain lain, dengan keterangan bahwa pilihan ini menambah satu putaran petunjuk dengan kata yang sama dan tidak mengeliminasi siapa pun bila menang atau seri di puncak.",
+    });
+    await kirimSuara(host);
+    await tungguSuaraTerkirim(host, "Lanjut");
+    await tangkap(host, {
+      grup: "C",
+      nama: "voting-lanjut-terkirim",
+      judul: "Voting: suara Lanjut terkirim",
+      deskripsi:
+        "Konfirmasi berubah menjadi Suaramu terkirim untuk Lanjut. Kamu masih bisa menggantinya. dan kartu Lanjut diberi lencana Suaramu. Suara masih bisa diganti ke pemain lain sebelum voting ditutup.",
     });
 
     await host
@@ -240,6 +260,134 @@ test("C. Satu babak penuh: petunjuk, voting, warga menang", async ({ browser }) 
       deskripsi:
         "Pemain selain host melihat hasil yang sama, tetapi di bagian bawah ada Menunggu host memulai lagi… tanpa tombol Main lagi.",
     });
+  } finally {
+    await tutupRoom(room);
+  }
+});
+
+test("C. Voting Lanjut: menang di puncak, seri dengan pemain, lalu kalah dari pemain", async ({
+  browser,
+}) => {
+  const room = await buatRoomAudit(browser, 4);
+  const { halaman, nama } = room;
+  const host = halaman[0];
+  try {
+    await mulaiPermainanAudit(halaman);
+    const id = await identifikasi(room);
+
+    // ---------- Babak 1: Lanjut menang sendiri di puncak ----------
+    await kirimSemuaPetunjuk(halaman, id.kata, 0);
+    await tungguFase(halaman, "Babak 1 · Voting");
+    await coblos(halaman[0], "Lanjut");
+    await coblos(halaman[1], "Lanjut");
+    await coblos(halaman[2], nama[3]);
+    await coblos(halaman[3], nama[2]);
+    await tungguFase(halaman, "Babak 1 · Hasil");
+
+    for (const page of halaman) {
+      await expect(page.getByTestId("hasil-lanjut")).toHaveText(
+        "Lanjut — tidak ada yang tereliminasi.",
+      );
+      await expect(page.getByTestId("eliminasi")).toHaveCount(0);
+      await expect(page.getByTestId("pemenang")).toHaveCount(0);
+      await expect(page.getByTestId("kartu-kata")).toHaveAttribute("data-terbuka", "false");
+      await expect(page.getByTestId("baris-suara").filter({ hasText: "Lanjut" })).toHaveCount(2);
+    }
+    await expect(host.getByRole("button", { name: "Babak berikutnya" })).toBeVisible();
+    await tangkap(host, {
+      grup: "C",
+      nama: "hasil-lanjut-menang-host",
+      judul: "Hasil: Lanjut menang, tidak ada yang tereliminasi (host)",
+      deskripsi: `${nama[0]} dan ${nama[1]} memilih Lanjut, dua pemain lain saling memilih. Lanjut menjadi pilihan tunggal terbanyak, jadi tidak ada yang tereliminasi: spanduk Lanjut — tidak ada yang tereliminasi. tampil, papan suara menulis Lanjut pada dua baris, dan host mendapat tombol Babak berikutnya.`,
+    });
+
+    const tamu = halaman[2];
+    await expect(tamu.getByText("Menunggu host melanjutkan…")).toBeVisible();
+    await tangkap(tamu, {
+      grup: "C",
+      nama: "hasil-lanjut-menang-tamu",
+      judul: "Hasil: Lanjut menang (tampilan tamu)",
+      deskripsi:
+        "Pemain non-host melihat spanduk dan papan suara yang sama, tanpa eliminasi; di bawah tertulis Menunggu host melanjutkan… sampai host menekan Babak berikutnya.",
+    });
+
+    // ---------- Babak 2: kata, peran, dan semua peserta tetap ----------
+    await host.getByRole("button", { name: "Babak berikutnya" }).click();
+    await tungguFase(halaman, "Babak 2 · Petunjuk");
+    for (const page of halaman) {
+      await expect(page.getByTestId("baris-giliran")).toHaveCount(4);
+      await expect(
+        page.getByTestId("baris-giliran").filter({ hasText: "Tereliminasi" }),
+      ).toHaveCount(0);
+    }
+    for (let i = 0; i < halaman.length; i++) {
+      expect(await kataDiKartu(halaman[i])).toBe(id.kata[i]);
+    }
+    const giliran2 = await cariPengirim(halaman);
+    expect(giliran2).not.toBeNull();
+    await tangkap(giliran2!.page, {
+      grup: "C",
+      nama: "babak2-setelah-lanjut",
+      judul: "Babak 2 setelah Lanjut: kata dan peran sama, empat pemain aktif",
+      deskripsi:
+        "Host menekan Babak berikutnya. Babak 2 dimulai dengan empat pemain aktif, giliran diacak ulang, dan kata rahasia tiap pemain sama seperti babak sebelumnya karena tidak ada yang tereliminasi.",
+    });
+
+    // ---------- Babak 2: Lanjut seri di puncak dengan seorang pemain ----------
+    await kirimSemuaPetunjuk(halaman, id.kata, 1);
+    await tungguFase(halaman, "Babak 2 · Voting");
+    await coblos(halaman[0], "Lanjut");
+    await coblos(halaman[1], "Lanjut");
+    await coblos(halaman[2], nama[0]);
+    await coblos(halaman[3], nama[0]);
+    await tungguFase(halaman, "Babak 2 · Hasil");
+
+    for (const page of halaman) {
+      await expect(page.getByTestId("hasil-lanjut")).toHaveCount(0);
+      await expect(page.getByTestId("eliminasi")).toHaveCount(0);
+      await expect(page.getByTestId("fase-hasil")).toContainText(
+        "Seri — tidak ada yang tereliminasi.",
+      );
+      await expect(page.getByTestId("fase-hasil")).toContainText(
+        "Suara terbagi rata. Babak baru dimulai dengan kata dan peran yang sama.",
+      );
+    }
+    await tangkap(host, {
+      grup: "C",
+      nama: "hasil-seri-lanjut-pemain",
+      judul: "Hasil: Lanjut seri dengan pemain di puncak",
+      deskripsi: `${nama[0]} dan ${nama[1]} memilih Lanjut, ${nama[2]} dan ${nama[3]} memilih ${nama[0]}. Kedua pilihan sama kuat di puncak, jadi babak berakhir seri tanpa eliminasi; host tetap menekan Babak berikutnya untuk memulai babak baru dengan kata dan peran yang sama.`,
+    });
+
+    // ---------- Babak 3: seorang pemain mengalahkan Lanjut ----------
+    await host.getByRole("button", { name: "Babak berikutnya" }).click();
+    await tungguFase(halaman, "Babak 3 · Petunjuk");
+    await kirimSemuaPetunjuk(halaman, id.kata, 2);
+    await tungguFase(halaman, "Babak 3 · Voting");
+    const idxKorban = [0, 1, 2, 3].find((i) => i !== id.indeksSpy)!;
+    for (let i = 0; i < 4; i++) {
+      await coblos(halaman[i], i === idxKorban ? "Lanjut" : nama[idxKorban]);
+    }
+    await tungguFase(halaman, "Babak 3 · Hasil");
+
+    for (const page of halaman) {
+      await expect(page.getByTestId("eliminasi")).toHaveText(`${nama[idxKorban]} tereliminasi`);
+      await expect(page.getByTestId("peran-terbuka")).toHaveText("Warga");
+      await expect(page.getByTestId("hasil-lanjut")).toHaveCount(0);
+      await expect(page.getByTestId("pemenang")).toHaveCount(0);
+      await expect(page.getByTestId("baris-suara").filter({ hasText: "Lanjut" })).toHaveCount(1);
+    }
+    await tangkap(host, {
+      grup: "C",
+      nama: "hasil-pemain-kalahkan-lanjut",
+      judul: "Hasil: pemain mengalahkan Lanjut",
+      deskripsi: `Tiga pemain memilih ${nama[idxKorban]} dan satu memilih Lanjut. Karena suara pemain lebih banyak daripada Lanjut, ${nama[idxKorban]} tereliminasi dengan lencana Warga dan bermain sebagai penonton di babak berikutnya.`,
+    });
+    await host.getByRole("button", { name: "Babak berikutnya" }).click();
+    await tungguFase(halaman, "Babak 4 · Petunjuk");
+    for (const page of halaman) {
+      await expect(page.getByTestId("baris-giliran")).toHaveCount(3);
+    }
   } finally {
     await tutupRoom(room);
   }

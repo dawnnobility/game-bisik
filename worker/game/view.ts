@@ -48,6 +48,7 @@ export function roomView(state: State, playerId: string, sekarang: number): Room
         papan: h.papan.map((b) => ({ pemilihId: b.pemilihId, targetId: b.targetId })),
         tereliminasiId: h.tereliminasiId,
         seri: h.seri,
+        lanjut: h.lanjut,
         peranTerbuka: h.peranTerbuka
           ? { playerId: h.peranTerbuka.playerId, peran: h.peranTerbuka.peran }
           : null,

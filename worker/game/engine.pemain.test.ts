@@ -152,6 +152,7 @@ describe("gabung", () => {
           papan: [],
           tereliminasiId: null,
           seri: true,
+          lanjut: false,
           peranTerbuka: null,
           pemenang: null,
         },
@@ -245,7 +246,7 @@ describe("putuskan", () => {
         indeksGiliran: 4,
         petunjuk: [],
         suara: {},
-        hasil: { papan: [], tereliminasiId: "p2", seri: false, peranTerbuka: null, pemenang: "warga" },
+        hasil: { papan: [], tereliminasiId: "p2", seri: false, lanjut: false, peranTerbuka: null, pemenang: "warga" },
       },
     };
     const denganPenonton = sukses(gabung(s, "Nonton", T + 50, identitas(5)));
@@ -344,7 +345,7 @@ describe("terapkanTenggat", () => {
         indeksGiliran: 4,
         petunjuk: [],
         suara: {},
-        hasil: { papan: [], tereliminasiId: null, seri: true, peranTerbuka: null, pemenang: "warga" },
+        hasil: { papan: [], tereliminasiId: null, seri: true, lanjut: false, peranTerbuka: null, pemenang: "warga" },
       },
     };
     let x = sukses(gabung(s, "Nonton", T + 50, identitas(5)));

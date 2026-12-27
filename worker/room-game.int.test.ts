@@ -383,6 +383,70 @@ describe("suara dan hasil lewat Durable Object", () => {
 });
 
 describe("lanjut, final, dan mainLagi lewat Durable Object", () => {
+  it("suara lanjut lewat WS diterima: lanjut terbanyak menutup voting tanpa eliminasi; host lanjut ke babak 2 dengan kata dan peran sama", async () => {
+    const kode = kodeBaru();
+    const semua = await empatPemain(kode);
+    await mulaiDanAmbilView(semua);
+    const terakhir = await selesaikanPetunjuk(kode, semua);
+    await pastikanSnapshotVoting(semua, terakhir);
+    const s0 = await bacaState(kode);
+    const { kataWarga, kataMataMata, mataMataId: spy } = s0.permainan!;
+    expect(spy).toBeTruthy();
+
+    semua[0].klien.kirim({ t: "suara", targetId: "lanjut" });
+    semua[1].klien.kirim({ t: "suara", targetId: "lanjut" });
+    semua[2].klien.kirim({ t: "suara", targetId: semua[3].playerId });
+    semua[3].klien.kirim({ t: "suara", targetId: semua[2].playerId });
+
+    const sHasil = await tungguState(kode, (x) => x.fase === "hasil");
+    expect(sHasil.permainan!.suara[semua[0].playerId]).toBe("lanjut");
+    expect(sHasil.permainan!.suara[semua[1].playerId]).toBe("lanjut");
+    expect(sHasil.permainan!.hasil).toMatchObject({
+      lanjut: true,
+      seri: false,
+      tereliminasiId: null,
+      peranTerbuka: null,
+      pemenang: null,
+    });
+    expect(sHasil.permainan!.tereliminasi).toEqual([]);
+    for (const p of semua) {
+      const v = await tungguSnapshotFase(p.klien, "hasil");
+      expect(v.permainan!.hasil!.lanjut).toBe(true);
+      expect(v.permainan!.hasil!.papan).toHaveLength(4);
+      expect(v.permainan!.hasil!.papan.every((b) => b.targetId !== null)).toBe(true);
+      expect(v.pemain.every((x) => x.skor === 0)).toBe(true);
+    }
+
+    // host menekan Babak berikutnya → babak 2 dengan peserta, kata, dan peran sama
+    semua[0].klien.kirim({ t: "lanjut" });
+    for (const p of semua) {
+      const v = await tungguSnapshotFase(p.klien, "petunjuk");
+      expect(v.permainan!.babak).toBe(2);
+      expect(v.permainan!.petunjuk).toEqual([]);
+      expect(v.permainan!.suaraSaya).toBeNull();
+      expect(v.permainan!.urutanGiliran).toHaveLength(4);
+      expect([...v.permainan!.urutanGiliran].sort()).toEqual(
+        semua.map((x) => x.playerId).sort(),
+      );
+      expect(v.permainan!.kata).toBe(p.playerId === spy ? kataMataMata : kataWarga);
+    }
+    const sBabak2 = await bacaState(kode);
+    expect(sBabak2.fase).toBe("petunjuk");
+    expect(sBabak2.permainan).toMatchObject({
+      babak: 2,
+      peserta: s0.permainan!.peserta,
+      tereliminasi: [],
+      mataMataId: spy,
+      kataWarga,
+      kataMataMata,
+      petunjuk: [],
+      suara: {},
+      rencanaSuaraBot: {},
+      hasil: null,
+    });
+    expect(sBabak2.batasWaktu).toBeGreaterThan(Date.now());
+  });
+
   it("lanjut non-host ditolak; host lanjut ke babak 2; mainLagi di non-final ditolak; setelah final mainLagi membawa skor", async () => {
     const kode = kodeBaru();
     const semua = await empatPemain(kode);

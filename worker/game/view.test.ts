@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { PILIHAN_LANJUT } from "../../shared/protocol";
 import {
   buatRoom,
   gabung,
@@ -263,6 +264,36 @@ describe("roomView — fase voting", () => {
       tereliminasi: false,
     });
   });
+
+  it("suara lanjut sendiri terlihat; suara lanjut orang lain tidak bocor ke pemain aktif, tereliminasi, atau penonton", () => {
+    let v = keVoting(main4());
+    v = {
+      ...v,
+      pemain: [...v.pemain, pemainBaru("p9", "Nonton", "hash-rahasia-9")],
+      permainan: { ...v.permainan!, tereliminasi: ["p4"] },
+    };
+    v = sukses(kirimSuara(v, "p1", PILIHAN_LANJUT, T + 500));
+    v = sukses(kirimSuara(v, "p2", "p1", T + 501));
+    expect(v.fase).toBe("voting");
+
+    const p1 = roomView(v, "p1", T + 600);
+    expect(p1.permainan!.suaraSaya).toBe(PILIHAN_LANJUT);
+    expect(p1.permainan!.sudahBersuara).toEqual(["p1", "p2"]);
+    expect(JSON.stringify(p1)).not.toContain('"suaraSaya":"p1"');
+    expect(JSON.stringify(p1)).not.toContain("targetId");
+
+    const p2 = roomView(v, "p2", T + 600);
+    expect(p2.permainan!.suaraSaya).toBe("p1");
+    expect(JSON.stringify(p2)).not.toContain('"suaraSaya":"lanjut"');
+    expect(JSON.stringify(p2)).not.toContain(PILIHAN_LANJUT);
+
+    for (const id of ["p3", "p4", "p9"]) {
+      const vw = roomView(v, id, T + 600);
+      expect(vw.permainan!.suaraSaya).toBeNull();
+      expect(vw.permainan!.sudahBersuara).toEqual(["p1", "p2"]);
+      expect(JSON.stringify(vw)).not.toContain(PILIHAN_LANJUT);
+    }
+  });
 });
 
 describe("roomView — fase hasil belum final", () => {
@@ -328,6 +359,46 @@ describe("roomView — fase hasil belum final", () => {
       { pemilihId: "p4", targetId: "p1" },
     ]);
     expect(JSON.stringify(v)).not.toContain('"peran":');
+  });
+
+  it("lanjut menang: hasil.lanjut true, papan lengkap memuat target lanjut, peran dan kata lawan tetap rahasia", () => {
+    const s = pilih(keVoting(main4()), [
+      ["p1", PILIHAN_LANJUT],
+      ["p2", PILIHAN_LANJUT],
+      ["p3", PILIHAN_LANJUT],
+      ["p4", "p1"],
+    ]);
+    expect(s.fase).toBe("hasil");
+    const kataWarga = s.permainan!.kataWarga;
+    const kataMataMata = s.permainan!.kataMataMata;
+    const papan = [
+      { pemilihId: "p1", targetId: PILIHAN_LANJUT },
+      { pemilihId: "p2", targetId: PILIHAN_LANJUT },
+      { pemilihId: "p3", targetId: PILIHAN_LANJUT },
+      { pemilihId: "p4", targetId: "p1" },
+    ];
+    for (const pemain of s.pemain) {
+      const v = roomView(s, pemain.id, T + 700);
+      const m = v.permainan!;
+      const h = m.hasil!;
+      expect(h.lanjut).toBe(true);
+      expect(h.seri).toBe(false);
+      expect(h.tereliminasiId).toBeNull();
+      expect(h.peranTerbuka).toBeNull();
+      expect(h.pemenang).toBeNull();
+      expect(h.final).toBe(false);
+      expect(h.mataMataId).toBeNull();
+      expect(h.kataWarga).toBeNull();
+      expect(h.kataMataMata).toBeNull();
+      expect(h.papan).toEqual(papan);
+      expect(m.sudahBersuara).toEqual(["p1", "p2", "p3", "p4"]);
+      expect(m.suaraSaya).toBe(s.permainan!.suara[pemain.id]);
+      const json = JSON.stringify(v);
+      expect(json).not.toContain('"peran":');
+      expect(json).not.toContain('"mataMataId":"p2"');
+      const kataLain = pemain.id === "p2" ? kataWarga : kataMataMata;
+      expect(json).not.toContain(kataLain);
+    }
   });
 });
 

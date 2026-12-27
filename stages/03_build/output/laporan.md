@@ -46,3 +46,12 @@ Deploy ke Cloudflare belum dijalankan karena `npx wrangler whoami` menunjukkan b
 - `worker/game/kata.json`: 132 pasang (264 kata) menjadi 250 pasang (500 kata unik); pasangan lama tidak diubah.
 - `worker/game/kamus-bot.ts`: 500 entri dengan 4 petunjuk per kata (2.000 petunjuk); `kata.test.ts` mengunci minimal 250 pasang.
 - Verifikasi lokal: `npm run typecheck` lulus; `npm test` 9 berkas/111 tes lulus; `npm run test:workers` 4 berkas/44 tes lulus; `npm run build` lulus dengan `Bersih: 0 dari 500 kata muncul di dist.`; `python -I _tools/links.py` 0 rusak.
+
+## Pembaruan 27 Desember 2026 — pilihan Lanjut di voting
+
+- `shared/protocol.ts`: `PILIHAN_LANJUT = "lanjut"` dan `HasilView.lanjut`.
+- `worker/game/engine.ts`: pemain aktif bisa memilih `lanjut`; penghitungan suara memasukkan `lanjut` sebagai calon; pemain tereliminasi hanya bila suaranya sendirian di puncak dan lebih banyak daripada `lanjut`; `lanjut` menang sendiri mengisi `hasil.lanjut`, seri di puncak dengan pemain mengisi `hasil.seri`; keduanya tanpa eliminasi. `lanjut()` tetap menaikkan babak dengan kata, peran, dan peserta yang sama serta mengacak ulang giliran.
+- `worker/game/view.ts`: `hasil.lanjut` dikirim ke klien; privasi suara tidak berubah.
+- `src/ui/FaseVoting.tsx` dan `src/ui/FaseHasil.tsx`: kartu "Lanjut" (`pilihan-lanjut`) di voting, blok `hasil-lanjut` dan papan suara bertujuan "Lanjut" di hasil.
+- Bot tidak pernah memilih `lanjut`.
+- Verifikasi lokal: `npm run typecheck` lulus; `npm test` 9 berkas/120 tes lulus; `npm run test:workers` 4 berkas/45 tes lulus; `npm run test:e2e` 15 tes lulus; `npm run build` lulus dengan `Bersih: 0 dari 500 kata muncul di dist.`; `npm run audit:ui` 11 tes lulus dengan 71 tangkapan layar di galeri; `python -I _tools/links.py` 0 rusak.

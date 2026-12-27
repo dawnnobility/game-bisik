@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 import { ArrowRight, Bot, Crown, RotateCcw, Trophy } from "lucide-react";
-import { MIN_PEMAIN, type Peran, type RoomView } from "../../shared/protocol";
+import { MIN_PEMAIN, PILIHAN_LANJUT, type Peran, type RoomView } from "../../shared/protocol";
 import { useRoom } from "../store/useRoom";
 import { TokenNama } from "./Token";
 
@@ -18,6 +18,8 @@ export function FaseHasil({ view }: { view: RoomView }): ReactElement | null {
 
   const pemainById = new Map(view.pemain.map((x) => [x.id, x]));
   const nama = (id: string | null) => (id ? (pemainById.get(id)?.nama ?? "Pemain") : null);
+  const namaTarget = (id: string | null) =>
+    id === PILIHAN_LANJUT ? "Lanjut" : nama(id);
   const host = view.playerId === view.hostId;
   const terhubung = view.pemain.filter((x) => x.terhubung).length;
   const kurang = Math.max(0, MIN_PEMAIN - terhubung);
@@ -87,7 +89,25 @@ export function FaseHasil({ view }: { view: RoomView }): ReactElement | null {
           </div>
         )}
 
-        {h.seri ? (
+        {h.lanjut ? (
+          <div className="flex items-start gap-3 rounded-[14px_14px_14px_4px] border border-kuningan/25 bg-hitam/25 px-4 py-4">
+            <span className="segel-merk mt-0.5" aria-hidden>
+              →
+            </span>
+            <div>
+              <h2 className="eyebrow text-kuningan">Hasil putaran</h2>
+              <p
+                data-testid="hasil-lanjut"
+                className="mt-2 font-judul text-[23px] font-black leading-[1.08] text-kertas"
+              >
+                Lanjut — tidak ada yang tereliminasi.
+              </p>
+              <p className="mt-2 text-sm text-kelabu">
+                Suara terbanyak memilih satu putaran petunjuk lagi dengan kata dan peran yang sama.
+              </p>
+            </div>
+          </div>
+        ) : h.seri ? (
           <div className="flex items-start gap-3 rounded-[14px_14px_14px_4px] border border-kuningan/25 bg-hitam/25 px-4 py-4">
             <span className="segel-merk mt-0.5" aria-hidden>
               =
@@ -98,7 +118,7 @@ export function FaseHasil({ view }: { view: RoomView }): ReactElement | null {
                 Seri — tidak ada yang tereliminasi.
               </p>
               <p className="mt-2 text-sm text-kelabu">
-                Suara terbagi rata. Lanjut ke babak baru.
+                Suara terbagi rata. Babak baru dimulai dengan kata dan peran yang sama.
               </p>
             </div>
           </div>
@@ -163,12 +183,17 @@ export function FaseHasil({ view }: { view: RoomView }): ReactElement | null {
               <span className="flex min-w-0 flex-1 items-center justify-end gap-2 text-kelabu">
                 <ArrowRight size={12} className="shrink-0 text-kuningan/60" aria-hidden />
                 <span
+                  data-target-lanjut={b.targetId === PILIHAN_LANJUT ? "true" : "false"}
                   className={[
                     "min-w-0 truncate text-sm",
-                    b.targetId ? "font-semibold text-kertas" : "text-kelabu",
+                    b.targetId === PILIHAN_LANJUT
+                      ? "font-semibold text-kuningan-2"
+                      : b.targetId
+                        ? "font-semibold text-kertas"
+                        : "text-kelabu",
                   ].join(" ")}
                 >
-                  {b.targetId ? nama(b.targetId) : "tidak memilih"}
+                  {b.targetId ? namaTarget(b.targetId) : "tidak memilih"}
                 </span>
                 {b.targetId && pemainById.get(b.targetId)?.bot && (
                   <Bot size={12} className="shrink-0 text-kuningan" aria-label="AI" />

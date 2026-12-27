@@ -88,6 +88,16 @@ function hasilEliminasi(): State {
   ]);
 }
 
+/** Hasil non-final dengan suara terbanyak "lanjut": tidak ada eliminasi, siap babak 2. */
+function hasilLanjut(): State {
+  return pilih(keVoting(main4()), [
+    ["p1", "lanjut"],
+    ["p2", "lanjut"],
+    ["p3", "lanjut"],
+    ["p4", "p1"],
+  ]);
+}
+
 /** Hasil non-final dengan p3 tereliminasi, siap masuk babak 2. */
 function babak2TigaPemain(): State {
   const s = hasilEliminasi();
@@ -150,6 +160,41 @@ describe("lanjut", () => {
     });
     expect([...r.permainan!.urutanGiliran].sort()).toEqual(["p1", "p2", "p3", "p4"]);
     expect(r.pemain.every((p) => p.skor === 0)).toBe(true);
+  });
+
+  it("pada hasil dengan suara terbanyak lanjut: babak naik, semua aktif tetap, kata dan peran sama, rencana bot kosong", () => {
+    const s = hasilLanjut();
+    expect(s.permainan!.hasil).toMatchObject({
+      lanjut: true,
+      seri: false,
+      tereliminasiId: null,
+      peranTerbuka: null,
+      pemenang: null,
+    });
+    const denganRencana: State = {
+      ...s,
+      permainan: { ...s.permainan!, rencanaSuaraBot: { p2: "p1", p4: "p1" } },
+    };
+    const r = sukses(lanjut(denganRencana, "p1", T + 1_000, nol));
+    expect(r.fase).toBe("petunjuk");
+    expect(r.batasWaktu).toBe(T + 1_000 + BATAS_GILIRAN_MS);
+    expect(r.permainan).toMatchObject({
+      babak: 2,
+      kataWarga: s.permainan!.kataWarga,
+      kataMataMata: s.permainan!.kataMataMata,
+      mataMataId: "p2",
+      peserta: ["p1", "p2", "p3", "p4"],
+      tereliminasi: [],
+      indeksGiliran: 0,
+      petunjuk: [],
+      suara: {},
+      rencanaSuaraBot: {},
+      hasil: null,
+    });
+    expect([...r.permainan!.urutanGiliran].sort()).toEqual(["p1", "p2", "p3", "p4"]);
+    expect(r.permainan!.urutanGiliran).not.toEqual(s.permainan!.urutanGiliran);
+    expect(r.pasanganTerpakai).toEqual(s.pasanganTerpakai);
+    expect(r.pemain).toEqual(s.pemain);
   });
 
   it("pada hasil dengan eliminasi: yang tereliminasi tidak dapat giliran, tereliminasi tetap, tanpa skor baru", () => {

@@ -170,6 +170,48 @@ test("mata-mata menang: babak berikutnya, eliminasi warga, lalu main lagi", asyn
   }
 });
 
+test("lanjut: semua pilih Lanjut, tidak ada eliminasi, babak 2 dengan kata sama", async ({
+  browser,
+}) => {
+  const { halaman, konteks } = await buatRoomDenganPemain(browser, 4);
+  try {
+    await mulaiPermainan(halaman);
+    const kata: string[] = [];
+    for (const page of halaman) kata.push(await kataDiKartu(page));
+
+    await petunjukSemua(halaman, "lanjut");
+    for (const page of halaman) {
+      await expect(page.getByTestId("pita-fase")).toContainText("Babak 1 · Voting");
+      await expect(page.getByTestId("pilihan-lanjut")).toBeVisible();
+    }
+
+    await suaraSemua(halaman, "Lanjut");
+    for (const page of halaman) {
+      await expect(page.getByTestId("hasil-lanjut")).toHaveText(
+        "Lanjut — tidak ada yang tereliminasi.",
+      );
+      await expect(page.getByTestId("eliminasi")).toHaveCount(0);
+      await expect(page.getByTestId("pemenang")).toHaveCount(0);
+      await expect(page.getByTestId("baris-suara").filter({ hasText: "Lanjut" })).toHaveCount(4);
+    }
+    await expect(halaman[0].getByRole("button", { name: "Babak berikutnya" })).toBeVisible();
+    for (const page of halaman.slice(1)) {
+      await expect(page.getByText("Menunggu host melanjutkan…")).toBeVisible();
+    }
+
+    await halaman[0].getByRole("button", { name: "Babak berikutnya" }).click();
+    for (const page of halaman) {
+      await expect(page.getByTestId("pita-fase")).toContainText("Babak 2 · Petunjuk");
+      await expect(page.getByTestId("baris-giliran")).toHaveCount(4);
+    }
+    for (let i = 0; i < halaman.length; i++) {
+      expect(await kataDiKartu(halaman[i])).toBe(kata[i]);
+    }
+  } finally {
+    for (const c of konteks) await c.close();
+  }
+});
+
 test("kartu bisa ditahan dengan keyboard Space", async ({ browser }) => {
   const { halaman, konteks } = await buatRoomDenganPemain(browser, 4);
   try {

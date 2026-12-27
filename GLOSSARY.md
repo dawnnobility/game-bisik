@@ -33,7 +33,7 @@ _Avoid_: Pemain hidup, survivor
 _Avoid_: Spectator, penikmat
 
 **Host**:
-**Pemain** manusia yang memegang kendali memulai **Permainan**, menambah atau menghapus **Pemain AI** di `lobby`, melanjutkan **Babak**, dan **Main lagi**.
+**Pemain** manusia yang memegang kendali memulai **Permainan**, menambah atau menghapus **Pemain AI** di `lobby`, melanjutkan **Babak**, dan **Main lagi**. Host tidak memutuskan apakah **Babak** ditambah; setelah **Hasil** non-final dia hanya menekan "Babak berikutnya" untuk menjalankan keputusan **Suara**.
 _Avoid_: Admin, ketua, owner
 
 **Terhubung** / **Terputus**:
@@ -75,19 +75,23 @@ Hak satu **Pemain** aktif untuk mengirim **Petunjuk**, berbatas waktu 45 detik.
 _Avoid_: Turn, ronde
 
 **Suara**:
-Pilihan satu **Pemain** aktif terhadap **Pemain** aktif lain di fase `voting`; boleh diubah sampai voting selesai.
+Pilihan satu **Pemain** aktif terhadap **Pemain** aktif lain atau **Lanjut** di fase `voting`; boleh diubah sampai voting selesai. Suara yang belum masuk sampai waktu habis dihitung tidak memilih.
 _Avoid_: Vote, pilihan (kata "pilihan" dipakai untuk kontrol UI)
 
+**Lanjut**:
+Pilihan di **Suara** untuk menambah satu **Babak** baru dengan **Kata warga**, **Kata mata-mata**, dan peran yang sama. Dihitung seperti calon pemain: tidak ada yang **Tereliminasi** bila pilihan ini punya suara terbanyak sendiri atau seri di puncak. Tidak pernah memilih pasangan kata baru dan tidak pernah diisi **Pemain AI**.
+_Avoid_: Skip, next round, teruskan
+
 **Tereliminasi**:
-**Pemain** yang keluar dari **Permainan** berjalan karena **Suara** terbanyak; jadi penonton sampai **Permainan** selesai.
+**Pemain** yang keluar dari **Permainan** berjalan karena targetnya meraih **Suara** terbanyak sendirian dan lebih banyak daripada **Lanjut**; jadi penonton sampai **Permainan** selesai.
 _Avoid_: Mati, gugur, keluar
 
 **Seri**:
-**Suara** terbanyak diraih dua **Pemain** atau lebih; tidak ada yang **Tereliminasi** di **Babak** itu.
+**Suara** terbanyak di puncak diraih dua pilihan atau lebih, baik dua **Pemain** maupun **Lanjut** dan seorang **Pemain**; tidak ada yang **Tereliminasi** di **Babak** itu dan **Babak** baru dimulai dengan kata dan peran yang sama.
 _Avoid_: Draw, tie
 
 **Hasil**:
-Fase setelah voting: papan **Suara** dibuka, eliminasi atau **Seri** diumumkan, peran yang **Tereliminasi** diungkap, **Pemenang** ditentukan.
+Fase setelah voting: papan **Suara** dibuka, eliminasi, **Lanjut**, atau **Seri** diumumkan, peran yang **Tereliminasi** diungkap, **Pemenang** ditentukan.
 _Avoid_: Reveal
 
 **Pemenang**:

@@ -59,7 +59,7 @@ Yang harus terasa oleh pemain:
 - Nama: 2–16 karakter setelah trim dan spasi beruntun dirapatkan; unik di dalam room tanpa peduli besar-kecil huruf; karakter kontrol ditolak.
 - Satu room punya maksimal 10 **kursi** (pemain), terhubung atau tidak; kursi yang terputus tetap dihitung sampai dihapus oleh aturan di bawah. Resume tidak pernah ditolak karena room penuh — kursinya sudah ada.
 - Gabung ditolak dengan alasan yang jelas saat: room tidak ada, kesepuluh kursi terisi, nama sudah dipakai, atau permainan sedang berjalan. Gabung baru hanya diterima saat fase `lobby`, atau saat fase `hasil` yang sudah final (permainan selesai) — di situ pendatang baru menjadi penonton sampai "Main lagi".
-- Host adalah satu-satunya yang bisa: mulai permainan dari lobby (butuh minimal 4 pemain terhubung), "Babak berikutnya" di hasil yang belum final, dan "Main lagi" di hasil final (butuh minimal 4 pemain terhubung).
+- Host adalah satu-satunya yang bisa: mulai permainan dari lobby (butuh minimal 4 pemain terhubung), "Babak berikutnya" di hasil yang belum final, dan "Main lagi" di hasil final (butuh minimal 4 pemain terhubung). Host tidak memutuskan apakah babak ditambah; keputusan itu ada di suara pemain aktif, dan "Babak berikutnya" hanya menjalankan hasilnya.
 - Saat permainan dimulai atau "Main lagi", hanya pemain terhubung yang ikut; pemain yang terputus dikeluarkan dari room dan skornya hilang bersama kursinya.
 - Tombol "Keluar room" hanya ada di lobby dan bisa dipakai pemain mana pun; host yang sengaja keluar langsung memindahkan host ke pemain terhubung yang paling lama bergabung.
 - Sejak 27 Desember 2026 room juga bisa berisi **pemain AI** (lihat bagian Tambahan di akhir dokumen).
@@ -84,19 +84,20 @@ Room punya satu fase saat ini: `lobby`, `petunjuk`, `voting`, atau `hasil`. Satu
 
 ### Fase `voting`
 
-- Setiap pemain aktif mengirim satu suara untuk satu pemain aktif lain; diri sendiri tidak bisa dipilih.
+- Setiap pemain aktif mengirim satu suara untuk satu pemain aktif lain atau pilihan **Lanjut**; diri sendiri tidak bisa dipilih. Pilihan Lanjut tampil sebagai kartu tersendiri di bawah calon pemain.
 - Suara boleh diubah selama voting belum selesai. Voting selesai begitu semua pemain aktif punya suara, atau saat batas 60 detik habis; pemain aktif yang belum bersuara dihitung tidak memilih.
 - Selama voting, semua petunjuk yang sudah masuk dari pemain aktif ditampilkan ulang di panel "Petunjuk tiap pemain" dan di tiap kartu calon. Pemain melihat siapa saja yang sudah bersuara dan suaranya sendiri; tujuan suara orang lain baru dibuka di fase `hasil`.
 
 ### Fase `hasil`
 
-- Papan suara dibuka: tiap pemain aktif terlihat memilih siapa atau tidak memilih. Suara terbanyak mengeliminasi satu pemain; kalau suara terbanyak diraih dua pemain atau lebih, babak berakhir seri dan tidak ada yang tereliminasi.
+- Papan suara dibuka: tiap pemain aktif terlihat memilih siapa, memilih Lanjut, atau tidak memilih. Pilihan Lanjut dihitung seperti calon pemain lain.
+- Seorang pemain tereliminasi hanya bila suaranya sendirian di puncak dan lebih banyak daripada Lanjut. Bila suara terbanyak diraih dua pemain atau lebih, atau Lanjut menang sendiri atau seri di puncak dengan pemain, babak berakhir tanpa eliminasi. Seri antarpemain tidak mengeliminasi siapa pun; Lanjut yang menang atau seri di puncak melanjutkan babak dengan pasangan kata dan peran yang sama.
 - Kalau ada yang tereliminasi, perannya diungkap ke semua pemain.
 - Pemenang ditentukan setelah eliminasi:
   - mata-mata tereliminasi → **warga** menang;
   - mata-mata masih hidup dan pemain aktif tinggal 2 → **mata-mata** menang;
   - selain itu permainan lanjut.
-- Kalau permainan lanjut, host menekan "Babak berikutnya": pemain tereliminasi menjadi penonton, kata dan peran tetap, babak baru mulai di fase `petunjuk` dengan urutan giliran diacak ulang. Kalau babak tadi seri, semua pemain aktif tetap.
+- Kalau permainan lanjut, host menekan "Babak berikutnya": pemain tereliminasi menjadi penonton, kata dan peran tetap, babak baru mulai di fase `petunjuk` dengan urutan giliran diacak ulang. Kalau babak tadi seri atau Lanjut menang atau seri di puncak, semua pemain aktif tetap dan kata tetap; Lanjut tidak pernah memilih pasangan kata baru.
 - Kalau permainan selesai, kedua kata dan identitas mata-mata diungkap. Host menekan "Main lagi" untuk memulai permainan baru dengan pemain terhubung (termasuk yang tadi tereliminasi dan penonton); skor dibawa. Tombol host nonaktif dengan keterangan kekurangan pemain bila pemain terhubung kurang dari 4.
 - Room tidak pernah kembali ke `lobby` setelah permainan pertama; hasil final berperan sebagai ruang tunggu antarpermainan.
 
@@ -130,8 +131,8 @@ Room punya satu fase saat ini: `lobby`, `petunjuk`, `voting`, atau `hasil`. Satu
   - pita fase: "Babak 2 · Petunjuk" (atau Voting/Hasil) dan hitung mundur saat ada tenggat;
   - isi fase:
     - `petunjuk`: daftar pemain aktif dan petunjuk yang sudah masuk, sorotan pada giliran sekarang. Saat giliranmu: isian satu kata dan tombol "Kirim petunjuk". Saat giliran orang lain: "Menunggu [nama]…";
-    - `voting`: daftar pemain aktif sebagai pilihan (diri sendiri tidak bisa dipilih), tombol "Kirim suara". Setelah memilih, suara sendiri terlihat dan bisa diubah selama voting belum selesai; indikator siapa yang sudah bersuara; setelah voting selesai, menunggu sebentar sampai server mengirim hasil;
-    - `hasil`: papan suara lengkap, pengumuman eliminasi atau seri, peran yang terbuka, dan pemenang bila selesai. Selama permainan lanjut, host melihat tombol "Babak berikutnya"; setelah selesai, host melihat "Main lagi" dan semua pemain melihat kedua kata, identitas mata-mata, serta peringkat skor.
+    - `voting`: daftar pemain aktif sebagai pilihan (diri sendiri tidak bisa dipilih) ditambah kartu "Lanjut", tombol "Kirim suara". Setelah memilih, suara sendiri terlihat dan bisa diubah selama voting belum selesai; indikator siapa yang sudah bersuara; setelah voting selesai, menunggu sebentar sampai server mengirim hasil;
+    - `hasil`: papan suara lengkap (termasuk pilihan Lanjut), pengumuman eliminasi, seri, atau Lanjut, peran yang terbuka, dan pemenang bila selesai. Selama permainan lanjut, host melihat tombol "Babak berikutnya"; setelah selesai, host melihat "Main lagi" dan semua pemain melihat kedua kata, identitas mata-mata, serta peringkat skor.
   - pemain tereliminasi dan penonton melihat isi fase yang sama (petunjuk, papan suara, hasil) tanpa tombol aksi.
 - **Status koneksi** — indikator kecil "Menyambung ulang…" dan lapisan redup saat koneksi putus; input dinonaktifkan sampai snapshot baru datang. Saat offline (PWA), tampil "Kamu sedang offline — sambungkan lagi untuk lanjut main".
 - **Galat** — kode room tidak ada, room penuh, nama sudah dipakai, permainan sedang berjalan, aksi bukan hakmu, input tidak valid. Pesan tampil di dekat aksi yang gagal, bukan alert browser.
@@ -150,8 +151,8 @@ Disempurnakan 26 Desember 2026 ke arah "berkas rahasia". 27 Desember 2026: pemai
 - Kartu kata: tertutup berupa kartu merah kecokelatan bergaris diagonal dengan cincin segel dan tulisan "Tahan untuk mengintip"; ditekan atau ditahan lewat keyboard, kartu terangkat dan berubah menjadi kertas krem bergaris dengan kata dalam Fraunces besar dan cap "Terlihat". Dilepas, kartu tertutup lagi. Saat hasil final, kartu terbuka permanen dengan cap "Terbuka".
 - Layar permainan: header berisi merek ringkas, chip kode room, lencana jumlah AI dan "Mode penonton" bila perlu, serta status koneksi. Pita fase menampilkan label "Fase sekarang", judul `Babak n · Fase`, timer, bar waktu, dan tiga langkah `01–03`. Di bawahnya kartu kata dan isi fase di kiri, daftar pemain menempel di kanan pada desktop dan turun ke bawah pada ponsel.
 - Fase petunjuk: panel gelap dengan judul Fraunces kuningan, daftar giliran bernomor besar, penanda "Giliran sekarang" bergaris emas, potongan petunjuk berbentuk sobekan kertas, dan form satu kata di panel terdalam. Baris pemain sendiri memakai nama dengan penanda "(Kamu)" yang boleh turun baris agar tidak terpotong di layar sempit.
-- Fase voting: panel "Petunjuk tiap pemain" selalu tampil, berisi petunjuk semua pemain aktif termasuk diri sendiri, dengan penanda "belum ada petunjuk" atau "lewat" bila perlu. Di bawahnya kartu calon berbentuk tombol berisi kutipan petunjuk besar; kartu diri sendiri bergaris putus dengan keterangan "Tidak ikut dipilih". Pemain memilih satu kartu, melihat centang dan lencana "Suaramu", lalu menekan "Kirim suara". Progres pemilih dan daftar "sudah memilih/belum memilih" tetap terlihat. Penonton dan pemain tereliminasi melihat panel petunjuk yang sama tanpa tombol pilih.
-- Fase hasil: pengumuman pemenang atau seri dengan segel, spanduk "Hasil putaran" dan stempel "Tersingkir", papan suara dua kolom di desktop, dua kartu kata rahasia (kertas untuk kata warga, merah untuk kata mata-mata), peringkat bernomor, dan tombol host "Babak berikutnya" atau "Main lagi".
+- Fase voting: panel "Petunjuk tiap pemain" selalu tampil, berisi petunjuk semua pemain aktif termasuk diri sendiri, dengan penanda "belum ada petunjuk" atau "lewat" bila perlu. Di bawahnya kartu calon berbentuk tombol berisi kutipan petunjuk besar, lalu kartu "Lanjut" bergaya sama dengan judul "Belum yakin?" dan keterangan "Dihitung seperti calon lain". Kartu diri sendiri bergaris putus dengan keterangan "Tidak ikut dipilih". Pemain memilih satu kartu, melihat centang dan lencana "Suaramu", lalu menekan "Kirim suara". Progres pemilih dan daftar "sudah memilih/belum memilih" tetap terlihat. Penonton dan pemain tereliminasi melihat panel petunjuk yang sama tanpa tombol pilih.
+- Fase hasil: pengumuman pemenang, seri, atau Lanjut dengan segel, spanduk "Hasil putaran" dan stempel "Tersingkir", papan suara dua kolom di desktop, dua kartu kata rahasia (kertas untuk kata warga, merah untuk kata mata-mata), peringkat bernomor, dan tombol host "Babak berikutnya" atau "Main lagi".
 - Gerak dan umpan balik: kartu dan daftar masuk dengan lemparan pendek 240–480 ms; giliran aktif ditandai bidang dan garis emas; centang pilihan dan skor muncul dengan skala pendek tanpa pantulan; pita fase berganti warna sesuai fase; galat bergetar singkat; tombol terangkat saat hover dan turun saat ditekan; hasil final memakai latar percikan sinar keemasan yang tenang. Tidak ada animasi loop; semua animasi di bawah 500 ms, tidak memblokir input, dan tidak memasang animasi masuk pada wadah sekaligus anaknya.
 - `prefers-reduced-motion: reduce` memangkas durasi gerak dan jeda menjadi hampir nol, menyisakan perubahan warna dan opacity supaya hasil tetap terbaca.
 - Tidak ada audio di versi 1.
@@ -221,7 +222,7 @@ Server → klien:
 - `{ t: "snapshot", view }` — `RoomView` pribadi untuk pemain pemilik koneksi ini.
 - `{ t: "galat", kode, pesan }` — aksi ditolak; state tidak berubah.
 
-`RoomView` memuat: kode room, `playerId` penerima, `fase`, `sekarang` (epoch ms), `hostId`, daftar pemain (id, nama, skor, terhubung, `bot`, `ikutPermainan`, tereliminasi), data babak berjalan (nomor babak, urutan giliran, giliran sekarang, `batasWaktu`, daftar petunjuk `{playerId, teks | null}`, daftar id yang sudah bersuara, `suaraSaya`), data pribadi (`kata` milik penerima), dan hasil (papan suara lengkap, tereliminasi atau seri, peran terbuka, pemenang, kata warga, kata mata-mata, `mataMataId` — kata dan identitas mata-mata hanya muncul setelah diungkap). Kolom yang tidak relevan dengan fase atau penerima bernilai `null`.
+`RoomView` memuat: kode room, `playerId` penerima, `fase`, `sekarang` (epoch ms), `hostId`, daftar pemain (id, nama, skor, terhubung, `bot`, `ikutPermainan`, tereliminasi), data babak berjalan (nomor babak, urutan giliran, giliran sekarang, `batasWaktu`, daftar petunjuk `{playerId, teks | null}`, daftar id yang sudah bersuara, `suaraSaya`), data pribadi (`kata` milik penerima), dan hasil (papan suara lengkap dengan target id pemain atau `lanjut`, `lanjut`/`seri`, tereliminasi, peran terbuka, pemenang, kata warga, kata mata-mata, `mataMataId` — kata dan identitas mata-mata hanya muncul setelah diungkap). Kolom yang tidak relevan dengan fase atau penerima bernilai `null`.
 
 Kode galat stabil berbahasa Inggris (mis. `ROOM_NOT_FOUND`, `ROOM_FULL`, `NAME_TAKEN`, `GAME_IN_PROGRESS`, `NOT_HOST`, `NOT_YOUR_TURN`, `INVALID_CLUE`, `INVALID_VOTE`, `UNKNOWN_SESSION`, `NOT_ALLOWED_NOW`, `NOT_BOT`) dan `pesan` berbahasa Indonesia yang aman ditampilkan apa adanya.
 
@@ -270,9 +271,9 @@ bisik/
 
 ## Pengujian
 
-- **Unit (Vitest, tanpa Cloudflare)**: `engine` — mulai (4–10 pemain, kurang dari 4 ditolak, RNG menentukan mata-mata dan pasangan), validasi petunjuk (pola, kata sendiri, bukan giliran, tenggat lewat), urutan giliran, voting (ubah suara, tidak memilih, semua sudah memilih menutup voting, seri, eliminasi, pemenang warga/mata-mata, skor, main lagi, reset bank kata saat habis), dan semua aksi ilegal ditolak tanpa mengubah state. `view` — untuk tiap fase dan tiap peran, `roomView(state, id)` tidak memuat rahasia yang bukan haknya (kata orang lain, `mataMataId` sebelum hasil, suara orang lain selama voting, token).
+- **Unit (Vitest, tanpa Cloudflare)**: `engine` — mulai (4–10 pemain, kurang dari 4 ditolak, RNG menentukan mata-mata dan pasangan), validasi petunjuk (pola, kata sendiri, bukan giliran, tenggat lewat), urutan giliran, voting (ubah suara, tidak memilih, memilih Lanjut, semua sudah memilih menutup voting, seri, eliminasi, pemenang warga/mata-mata, skor, main lagi, reset bank kata saat habis), dan semua aksi ilegal ditolak tanpa mengubah state. `view` — untuk tiap fase dan tiap peran, `roomView(state, id)` tidak memuat rahasia yang bukan haknya (kata orang lain, `mataMataId` sebelum hasil, suara orang lain selama voting, token).
 - **Integrasi (`@cloudflare/vitest-pool-workers`)**: lewat Worker + Durable Object + WebSocket nyata: buat room, join, nama terpakai, room penuh (10 kursi, termasuk yang terputus), resume benar dan salah (resume tidak ditolak saat kursi penuh dan menggantikan koneksi lama), siaran snapshot ke semua pemain, aksi ditolak, alarm menggilir giliran dan menutup voting, heartbeat menandai pemain terputus setelah 30 detik tanpa ping lalu host pindah 30 detik kemudian, pemain lobby dan penonton terhapus 60 detik setelah terputus, room bersih setelah 24 jam tanpa koneksi, state dan lampiran bertahan saat DO hibernasi atau bangun ulang.
-- **E2E (Playwright, lokal, wajib)**: 4–6 konteks browser dalam satu room menyelesaikan satu permainan penuh sampai warga menang dan satu sampai mata-mata menang; refresh di tengah permainan kembali ke kursi yang sama; kartu hanya menampilkan kata saat ditahan.
+- **E2E (Playwright, lokal, wajib)**: 4–6 konteks browser dalam satu room menyelesaikan satu permainan penuh sampai warga menang dan satu sampai mata-mata menang; refresh di tengah permainan kembali ke kursi yang sama; kartu hanya menampilkan kata saat ditahan; voting Lanjut menang tanpa eliminasi lalu babak 2 memakai kata yang sama.
 - **Build**: `npm run build` lalu skrip pemeriksa memastikan tidak ada kata dari `worker/game/kata.ts` di `dist/`; `npm run typecheck`.
 - **Dokumen**: `python -I _tools/links.py` hijau.
 - **Uji rasa (manual, oleh pengguna)**: main bareng teman setelah deploy.
@@ -345,3 +346,32 @@ Pengguna menyetujui opsi 1: pemain AI hidup di room Durable Object yang sama den
 - `worker/game/kata.test.ts` mengunci minimal 250 pasang; tiap kata tetap 4–12 huruf a–z, unik lintas bank, tanpa pasangan ganda atau terbalik.
 - `worker/game/kamus-bot.ts` memuat 4 petunjuk untuk tiap 500 kata (2.000 petunjuk); tiap pasangan tetap bebas petunjuk yang sama dan tidak menyebut kata sendiri atau kata pasangannya.
 - Pemeriksa rahasia tetap melaporkan 0 dari 500 kata muncul di `dist/`.
+
+## Tambahan 27 Desember 2026 — pilihan Lanjut di voting
+
+Pengguna mengusulkan voting untuk memilih lanjut satu putaran petunjuk atau langsung menunjuk mata-mata. Dua bentuk awal ditolak: host yang memutuskan lanjut setelah hasil (host bekerja dua kali dan tidak tahu pendapat pemain lain) dan voting kesiapan dua tahap sebelum voting tersangka. Yang disetujui: satu fase voting dengan pilihan Lanjut sebagai calon biasa.
+
+### Aturan
+
+- Pemain aktif memilih satu pemain aktif lain atau `lanjut` di fase `voting`. Pilihan `lanjut` boleh dikirim, diganti, dan dibatalkan seperti suara pemain; diri sendiri, pemain tereliminasi, id asing, dan non-string ditolak `INVALID_VOTE`; pengirim bukan pemain aktif ditolak `NOT_ALLOWED_NOW`.
+- Penghitungan memakai seluruh pilihan yang masuk, termasuk `lanjut`. Seorang pemain tereliminasi hanya bila suaranya sendirian di puncak dan lebih banyak daripada `lanjut`.
+- Bila `lanjut` menang sendiri di puncak, `hasil.lanjut` bernilai `true` dan tidak ada yang tereliminasi. Bila `lanjut` seri di puncak dengan satu atau lebih pemain, `hasil.seri` bernilai `true` dan tidak ada yang tereliminasi. Seri antarpemain tetap `seri`. Tanpa suara masuk juga `seri`.
+- `lanjut` tidak pernah memilih pasangan kata baru. Setelah host menekan "Babak berikutnya" (`{ t: "lanjut" }`), babak baru dimulai dengan `kataWarga`, `kataMataMata`, `mataMataId`, dan daftar peserta yang sama; giliran petunjuk diacak ulang; `petunjuk`, `suara`, `rencanaSuaraBot`, dan `hasil` dikosongkan.
+- `lanjut` dan `seri` sama-sama non-final (`pemenang === null`), jadi host tetap menekan "Babak berikutnya". Host tidak mendapat tombol keputusan lain.
+- Pemain AI tetap memilih pemain aktif lain lewat heuristik yang sama dan tidak pernah memilih `lanjut`.
+- `PILIHAN_LANJUT = "lanjut"` ada di `shared/protocol.ts`. Id pemain dibuat server dengan `crypto.randomUUID()`, jadi tidak bisa bertabrakan dengan nilai itu.
+
+### UI
+
+- Fase voting menampilkan kartu "Lanjut" (`data-testid="pilihan-lanjut"`, `aria-label="Lanjut"`) di bawah calon pemain, dengan judul "Belum yakin?", keterangan "Dihitung seperti calon lain", dan penjelasan singkat. Konfirmasi suara berbunyi "Suaramu terkirim untuk Lanjut. Kamu masih bisa menggantinya."
+- Fase hasil menampilkan papan suara dengan tujuan "Lanjut" untuk suara `lanjut`. Bila `hasil.lanjut` true, spanduk berbunyi "Lanjut — tidak ada yang tereliminasi." dengan keterangan satu putaran petunjuk lagi memakai kata dan peran sama.
+
+### Pengujian
+
+- `worker/game/engine.inti.test.ts`: suara `lanjut` diterima dan bisa diganti; menang sendiri di puncak; seri dengan pemain; kalah dari pemain yang suaranya lebih banyak; tenggat voting dengan `lanjut` memimpin; tenggat tanpa suara.
+- `worker/game/engine.babak.test.ts`: `lanjut()` setelah hasil Lanjut menaikkan babak, mempertahankan kata, peran, dan peserta, mengacak ulang giliran, mengosongkan petunjuk/suara/rencana bot/hasil, dan menyetel tenggat 45 detik.
+- `worker/game/view.test.ts`: `suaraSaya: "lanjut"` hanya terlihat oleh pemilihnya; hasil non-final dengan `hasil.lanjut` membuka papan lengkap tanpa membocorkan kata, peran, atau `mataMataId`.
+- `worker/game/bot.test.ts`: target suara bot tidak pernah `lanjut`.
+- `worker/room-game.int.test.ts`: pesan WebSocket `{ t: "suara", targetId: "lanjut" }` diterima; `lanjut` menang tanpa eliminasi; host melanjutkan ke babak 2 dengan kata dan peran sama; non-host ditolak `NOT_HOST`.
+- `e2e/permainan.spec.ts`: semua pemain memilih Lanjut, hasil tanpa eliminasi, host menekan "Babak berikutnya", babak 2 memakai kata yang sama.
+- `ui-audit/c-permainan.spec.ts`: tangkapan layar kartu Lanjut dipilih dan terkirim, Lanjut menang, Lanjut seri dengan pemain, babak 2 setelah Lanjut, dan pemain yang mengalahkan Lanjut tetap tereliminasi.

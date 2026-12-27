@@ -18,6 +18,7 @@ export const BATAS_HAPUS_TERPUTUS_MS = 60_000;
 export const BATAS_SEPI_ROOM_MS = 86_400_000;
 export const JARAK_PING_MS = 10_000;
 export const MAKS_PESAN_BYTE = 2048;
+export const PILIHAN_LANJUT = "lanjut";
 export const KODE_TUTUP = { digantikan: 4000, sesiTidakDikenal: 4001, keluar: 4002 } as const;
 
 export type Fase = "lobby" | "petunjuk" | "voting" | "hasil";
@@ -96,6 +97,7 @@ export interface HasilView {
   papan: SuaraView[];
   tereliminasiId: string | null;
   seri: boolean;
+  lanjut: boolean;
   peranTerbuka: { playerId: string; peran: Peran } | null;
   pemenang: Pemenang | null;
   final: boolean;

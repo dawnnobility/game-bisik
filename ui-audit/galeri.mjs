@@ -18,7 +18,7 @@ const GRUP = {
   },
   C: {
     judul: "C. Satu babak penuh",
-    ringkas: "Petunjuk, kartu rahasia, voting, dan hasil final saat warga menang.",
+    ringkas: "Petunjuk, kartu rahasia, voting termasuk pilihan Lanjut, dan hasil final saat warga menang.",
   },
   D: {
     judul: "D. Babak lanjut",

@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactElement } from "react";
-import { Bot, Check, Vote } from "lucide-react";
-import type { PlayerView, RoomView } from "../../shared/protocol";
+import { ArrowRight, Bot, Check, Vote } from "lucide-react";
+import { PILIHAN_LANJUT, type PlayerView, type RoomView } from "../../shared/protocol";
 import { useRoom } from "../store/useRoom";
 import { TokenNama } from "./Token";
 
@@ -28,8 +28,10 @@ export function FaseVoting({ view }: { view: RoomView }): ReactElement | null {
   const nama = (id: string | null) => (id ? (pemainById.get(id)?.nama ?? "Pemain") : null);
   const petaPetunjuk = new Map(p.petunjuk.map((x) => [x.playerId, x.teks]));
   const target = aktif.filter((x) => x.id !== view.playerId);
-  const namaSuaraSaya = nama(suaraSaya);
+  const namaSuaraSaya = suaraSaya === PILIHAN_LANJUT ? "Lanjut" : nama(suaraSaya);
   const sudahPersen = aktif.length > 0 ? (p.sudahBersuara.length / aktif.length) * 100 : 0;
+  const dipilihLanjut = pilihan === PILIHAN_LANJUT;
+  const terkirimLanjut = suaraSaya === PILIHAN_LANJUT;
 
   function petunjukUntuk(id: string): { ada: boolean; teks: string | null } {
     return { ada: petaPetunjuk.has(id), teks: petaPetunjuk.get(id) ?? null };
@@ -161,7 +163,7 @@ export function FaseVoting({ view }: { view: RoomView }): ReactElement | null {
           <span>
             {namaSuaraSaya
               ? `Suaramu terkirim untuk ${namaSuaraSaya}. Kamu masih bisa menggantinya.`
-              : "Pilih satu pemain, lalu kirim suaramu."}
+              : "Pilih satu pemain atau Lanjut, lalu kirim suaramu."}
           </span>
         </p>
       </div>
@@ -274,6 +276,56 @@ export function FaseVoting({ view }: { view: RoomView }): ReactElement | null {
               </button>
             );
           })}
+        </div>
+
+        <div className="space-y-1.5 pt-1">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="eyebrow text-kuningan">Belum yakin?</h3>
+            <span className="font-mono text-xs text-kelabu/75">Dihitung seperti calon lain</span>
+          </div>
+          <button
+            type="button"
+            data-testid="pilihan-lanjut"
+            data-dipilih={dipilihLanjut ? "true" : "false"}
+            data-terkirim={terkirimLanjut ? "true" : "false"}
+            aria-label="Lanjut"
+            aria-pressed={dipilihLanjut}
+            disabled={nonaktif}
+            onClick={() => setPilihan(PILIHAN_LANJUT)}
+            className="kartu-coblos animate-kiri"
+            style={{ animationDelay: `${Math.min(aktif.length, 8) * 40}ms` }}
+          >
+            <span className="flex w-full items-start gap-3 p-3 sm:p-3">
+              <span
+                aria-hidden
+                className="grid size-10 shrink-0 place-items-center rounded-[10px_10px_10px_3px] border border-kuningan/25 bg-kuningan/10 text-kuningan"
+              >
+                <ArrowRight size={18} />
+              </span>
+              <div className="min-w-0 flex-1">
+                <span className="flex flex-wrap items-center gap-2">
+                  <span className="text-[15px] font-bold text-kertas">Lanjut</span>
+                  {terkirimLanjut && <span className="tag tag-emas shrink-0">Suaramu</span>}
+                </span>
+                <span className="mt-1 block text-sm leading-relaxed text-kelabu">
+                  Tambah satu putaran petunjuk dengan kata yang sama. Kalau pilihan ini menang atau
+                  seri di puncak, tidak ada yang tereliminasi.
+                </span>
+              </div>
+              <span className="flex shrink-0 flex-col items-center gap-2 self-start pt-0.5">
+                {dipilihLanjut ? (
+                  <span className="animate-pop grid size-6 place-items-center rounded-full bg-kuningan text-latar">
+                    <Check size={16} strokeWidth={3} aria-hidden />
+                  </span>
+                ) : (
+                  <span
+                    aria-hidden
+                    className="size-6 rounded-full border-2 border-kertas/20 bg-hitam/20"
+                  />
+                )}
+              </span>
+            </span>
+          </button>
         </div>
       </div>
 

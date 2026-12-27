@@ -1,5 +1,12 @@
 import { describe, it, expect } from "vitest";
-import { BATAS_GILIRAN_MS, BATAS_VOTING_MS, MIN_PEMAIN, PETUNJUK_MAKS, PETUNJUK_POLA } from "../../shared/protocol";
+import {
+  BATAS_GILIRAN_MS,
+  BATAS_VOTING_MS,
+  MIN_PEMAIN,
+  PETUNJUK_MAKS,
+  PETUNJUK_POLA,
+  PILIHAN_LANJUT,
+} from "../../shared/protocol";
 import {
   buatRoom,
   gabung,
@@ -222,7 +229,7 @@ describe("tambahBot dan hapusBot", () => {
       fase: "hasil",
       permainan: {
         ...selesai.permainan!,
-        hasil: { papan: [], tereliminasiId: null, seri: true, peranTerbuka: null, pemenang: "warga" },
+        hasil: { papan: [], tereliminasiId: null, seri: true, lanjut: false, peranTerbuka: null, pemenang: "warga" },
       },
     };
     const ulang = sukses(mainLagi(final, "p1", T + 200, nol));
@@ -270,6 +277,18 @@ describe("jalankanBot", () => {
     const teks = pilihPetunjuk("harimau", ["bulat"], "uji");
     x = sukses(kirimPetunjuk(x, "b1", teks, T + 300));
     expect(x.permainan!.petunjuk[1]).toEqual({ playerId: "b1", teks });
+  });
+
+  it("bot tidak pernah memilih lanjut; target suara selalu pemain aktif lain", () => {
+    const v = keVoting(mainBot());
+    expect(v.fase).toBe("voting");
+    for (const bot of v.pemain.filter((x) => x.bot)) {
+      const target = pilihTargetSuara(v, bot.id);
+      expect(target).not.toBeNull();
+      expect(target).not.toBe(PILIHAN_LANJUT);
+      expect(target).not.toBe(bot.id);
+      expect(v.permainan!.peserta).toContain(target);
+    }
   });
 
   it("bot warga memilih yang cocok dengan kamus kartunya sendiri, bukan bot mata-mata", () => {

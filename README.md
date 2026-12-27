@@ -16,7 +16,7 @@ Bisik live di [game-bisik.pcfajar01.workers.dev](https://game-bisik.pcfajar01.wo
 2. Bagikan kode empat huruf atau link room. Pemain lain membuka link itu, mengisi nama, lalu menekan "Gabung".
 3. Setelah minimal 4 pemain terhubung, host menekan "Mulai permainan". Pemain bisa memasang Bisik ke layar utama lewat menu browser.
 4. Tahan kartu untuk mengintip kata rahasia. Saat giliran, kirim satu kata petunjuk; setelah semua dapat giliran, voting siapa mata-matanya.
-5. Saat voting, panel "Petunjuk tiap pemain" menampilkan ulang petunjuk semua pemain aktif, termasuk AI. Petunjuk yang sama juga muncul di tiap kartu pilihan. Tekan kartu yang dicurigai, lalu "Kirim suara"; suara masih bisa diganti selama waktu voting belum habis.
+5. Saat voting, panel "Petunjuk tiap pemain" menampilkan ulang petunjuk semua pemain aktif, termasuk AI. Petunjuk yang sama juga muncul di tiap kartu pilihan. Tekan kartu yang dicurigai atau kartu "Lanjut" bila ingin satu putaran petunjuk lagi, lalu "Kirim suara"; suara masih bisa diganti selama waktu voting belum habis.
 
 Diskusi tetap lisan, entah tatap muka atau voice call.
 
@@ -65,7 +65,7 @@ Rilis ke Cloudflare memakai paket gratis Workers + Durable Objects (SQLite) sehi
 - Tiap permainan punya satu mata-mata. Kartu semua pemain tampak sama; mata-mata tidak diberi tahu perannya.
 - Tiap pemain memegang kartunya untuk mengintip kata. Saat giliran, dia mengirim tepat satu petunjuk, maksimal 45 detik.
 - Setelah semua dapat giliran, pemain voting siapa mata-mata dalam 60 detik. Suara boleh diubah selama voting belum selesai.
-- Suara terbanyak mengeliminasi satu pemain; kalau seri, tidak ada yang keluar. Warga menang saat mata-mata tereliminasi. Mata-mata menang saat pemain aktif tinggal dua.
+- Suara terbanyak mengeliminasi satu pemain; kalau seri, tidak ada yang keluar. Pemain juga bisa memilih "Lanjut" untuk menambah babak dengan kata dan peran yang sama. Lanjut yang menang sendiri atau seri di puncak tidak mengeliminasi siapa pun, dan host cukup menekan "Babak berikutnya" setelah hasil. Warga menang saat mata-mata tereliminasi. Mata-mata menang saat pemain aktif tinggal dua.
 - Warga yang menang dapat +2 poin; mata-mata yang menang dapat +5 poin. Skor dikumpulkan selama room masih ada.
 
 ## Stack

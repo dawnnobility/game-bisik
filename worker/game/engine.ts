@@ -9,6 +9,7 @@ import {
   NAMA_MIN,
   PETUNJUK_MAKS,
   PETUNJUK_POLA,
+  PILIHAN_LANJUT,
   SKOR_MATA_MATA,
   SKOR_WARGA,
   type Fase,
@@ -37,6 +38,7 @@ export interface HasilBabak {
   papan: SuaraView[];
   tereliminasiId: string | null;
   seri: boolean;
+  lanjut: boolean;
   peranTerbuka: { playerId: string; peran: Peran } | null;
   pemenang: Pemenang | null;
 }
@@ -325,16 +327,22 @@ function selesaikanVoting(salinan: State): void {
   const juara = [...hitung.entries()].filter(([, n]) => n === terbanyak && terbanyak > 0);
 
   let tereliminasiId: string | null = null;
-  let seri = true;
+  let seri = false;
+  let lanjut = false;
   let peranTerbuka: HasilBabak["peranTerbuka"] = null;
   if (juara.length === 1) {
-    seri = false;
-    tereliminasiId = juara[0][0];
-    if (!p.tereliminasi.includes(tereliminasiId)) p.tereliminasi.push(tereliminasiId);
-    peranTerbuka = {
-      playerId: tereliminasiId,
-      peran: tereliminasiId === p.mataMataId ? "mata-mata" : "warga",
-    };
+    if (juara[0][0] === PILIHAN_LANJUT) {
+      lanjut = true;
+    } else {
+      tereliminasiId = juara[0][0];
+      if (!p.tereliminasi.includes(tereliminasiId)) p.tereliminasi.push(tereliminasiId);
+      peranTerbuka = {
+        playerId: tereliminasiId,
+        peran: tereliminasiId === p.mataMataId ? "mata-mata" : "warga",
+      };
+    }
+  } else {
+    seri = true;
   }
 
   let pemenang: Pemenang | null = null;
@@ -355,7 +363,7 @@ function selesaikanVoting(salinan: State): void {
     if (pemain) pemain.skor += SKOR_MATA_MATA;
   }
 
-  p.hasil = { papan, tereliminasiId, seri, peranTerbuka, pemenang };
+  p.hasil = { papan, tereliminasiId, seri, lanjut, peranTerbuka, pemenang };
   salinan.fase = "hasil";
   salinan.batasWaktu = null;
 }
@@ -371,7 +379,10 @@ export function kirimSuara(
   const p = state.permainan;
   const aktif = pemainAktif(p);
   if (!aktif.includes(playerId)) return { ok: false, kode: "NOT_ALLOWED_NOW" };
-  if (typeof targetId !== "string" || targetId === playerId || !aktif.includes(targetId)) {
+  if (
+    typeof targetId !== "string" ||
+    (targetId !== PILIHAN_LANJUT && (targetId === playerId || !aktif.includes(targetId)))
+  ) {
     return { ok: false, kode: "INVALID_VOTE" };
   }
 
