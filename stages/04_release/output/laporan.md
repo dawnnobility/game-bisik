@@ -53,3 +53,15 @@ Asap uji produksi setelah deploy:
 - Bot pertama di produksi mengirim petunjuk sekitar 1,6 detik setelah permainan dimulai, jadi alarm dan penjadwal bot bekerja di runtime Cloudflare.
 
 Catatan: E2E Playwright penuh belum dijalankan ulang terhadap produksi untuk pembaruan ini; yang dijalankan adalah asap uji WebSocket di atas.
+
+## Pembaruan 27 Desember 2026 — tampilan baru dan petunjuk saat voting
+
+Commit `50ac06c` di `origin/main` membawa arah visual baru ("berkas rahasia" dengan panel hijau beraksen emas, kertas bergaris, segel lilin, dan Fraunces penuh) serta panel "Petunjuk tiap pemain" di fase voting.
+
+- Deploy produksi 27 Desember 2026 sekitar pukul 09.00 WIB, versi `b48ca574-5a64-4c14-9548-b71cfdb466cf`, URL <https://game-bisik.pcfajar01.workers.dev>.
+- `GET /` membalas 200 `text/html` dan memuat bundel CSS baru `index-CFZD7MCf.css`; `GET /manifest.webmanifest` membalas 200.
+- Pemeriksaan sebelum deploy: typecheck bersih; 9 berkas/111 unit test lulus; 4 berkas/44 tes integrasi Worker lulus; 14 tes E2E lokal lulus; build lolos dengan `Bersih: 0 dari 264 kata muncul di dist.`; `python -I _tools/links.py` memeriksa 16 berkas, 32 tautan dan input, 0 rusak; audit UI 10 tes lulus dengan 64 tangkapan layar.
+- E2E Playwright penuh terhadap produksi (`PLAYWRIGHT_BASE_URL=https://game-bisik.pcfajar01.workers.dev npx playwright test`) lulus 14 dari 14 tes, termasuk permainan penuh melawan AI dan lobby campuran.
+- Audit UI kini juga memeriksa bahwa fase voting menampilkan petunjuk keempat pemain aktif dan bahwa petunjuk manusia serta tiga bot terbaca di kartu voting saat melawan AI.
+
+Catatan: audit UI (64 tangkapan layar) dijalankan terhadap build lokal, bukan terhadap produksi; verifikasi produksi memakai E2E di atas.
