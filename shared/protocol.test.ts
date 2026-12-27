@@ -38,6 +38,7 @@ describe("protokol bersama", () => {
       "UNKNOWN_SESSION",
       "NOT_ALLOWED_NOW",
       "NOT_ENOUGH_PLAYERS",
+      "NOT_BOT",
       "INVALID_MESSAGE",
     ];
     for (const k of kode) {

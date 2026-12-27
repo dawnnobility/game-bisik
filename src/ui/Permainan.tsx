@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { X } from "lucide-react";
+import { Bot, X } from "lucide-react";
 import { useRoom } from "../store/useRoom";
 import { StatusKoneksi } from "./StatusKoneksi";
 import { PitaFase } from "./PitaFase";
@@ -21,6 +21,7 @@ export default function Permainan(): ReactElement | null {
   const final = p?.hasil?.final === true;
   const saya = view.pemain.find((x) => x.id === view.playerId);
   const penonton = saya?.tereliminasi === true && !final;
+  const jumlahAi = view.pemain.filter((x) => x.bot).length;
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col gap-4 px-4 pb-[max(1.75rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] sm:px-6 lg:pt-6">
@@ -33,6 +34,12 @@ export default function Permainan(): ReactElement | null {
           <strong className="font-mono text-[15px] font-semibold tracking-[0.2em] text-kertas">
             {view.kode}
           </strong>
+          {jumlahAi > 0 && (
+            <span className="lencana lencana-emas shrink-0">
+              <Bot size={11} aria-hidden />
+              {jumlahAi} AI
+            </span>
+          )}
           {penonton && <span className="lencana lencana-merah shrink-0">Mode penonton</span>}
         </div>
         <StatusKoneksi />

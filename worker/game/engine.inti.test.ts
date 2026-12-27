@@ -201,7 +201,7 @@ describe("kirimSuara", () => {
     const v = keVoting(s);
     const denganPenonton: State = {
       ...v,
-      pemain: [...v.pemain, { id: "p9", nama: "Nonton", tokenHash: "h9", skor: 0, terhubung: true, bergabungPada: T, terputusPada: null, hapusPada: null }],
+      pemain: [...v.pemain, { id: "p9", nama: "Nonton", tokenHash: "h9", skor: 0, terhubung: true, bergabungPada: T, terputusPada: null, hapusPada: null, bot: false }],
     };
     expect(kirimSuara(denganPenonton, "p9", "p2", T + 500)).toEqual({
       ok: false,

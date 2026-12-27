@@ -13,8 +13,12 @@ Empat huruf kapital dari alfabet 24 huruf tanpa I dan O yang menjadi alamat **Ro
 _Avoid_: PIN, token room
 
 **Pemain**:
-Satu kursi di **Room**: nama, **Skor**, status koneksi. Bukan akun.
+Satu kursi di **Room**: nama, **Skor**, status koneksi; diisi manusia atau **Pemain AI**. Bukan akun.
 _Avoid_: User, akun, member
+
+**Pemain AI**:
+**Pemain** yang dijalankan server, bukan manusia; label UI "AI", properti `bot` di kode, nama `AI-1`, `AI-2`, dan seterusnya. Hanya bisa ditambah atau dihapus **Host** saat fase `lobby`; selalu **Terhubung** selama masih di **Room**, tidak punya token sesi, dan tidak pernah menjadi **Host**.
+_Avoid_: Bot di teks UI, NPC, komputer
 
 **Peserta**:
 **Pemain** yang mendapat kartu di **Permainan** berjalan atau yang baru saja selesai; tetap **Peserta** setelah **Tereliminasi**.
@@ -29,11 +33,11 @@ _Avoid_: Pemain hidup, survivor
 _Avoid_: Spectator, penikmat
 
 **Host**:
-**Pemain** yang memegang kendali memulai **Permainan**, melanjutkan **Babak**, dan **Main lagi**.
+**Pemain** manusia yang memegang kendali memulai **Permainan**, menambah atau menghapus **Pemain AI** di `lobby`, melanjutkan **Babak**, dan **Main lagi**.
 _Avoid_: Admin, ketua, owner
 
 **Terhubung** / **Terputus**:
-Status koneksi WebSocket seorang **Pemain** saat ini.
+Status koneksi WebSocket seorang **Pemain** saat ini. **Pemain AI** selalu **Terhubung** selama masih di **Room**.
 _Avoid_: Online/offline (offline khusus untuk PWA tanpa jaringan)
 
 ## Permainan

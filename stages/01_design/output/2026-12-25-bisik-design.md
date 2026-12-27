@@ -45,7 +45,7 @@ Yang harus terasa oleh pemain:
 
 - Akun, login, riwayat lintas room atau lintas perangkat, database pusat, profil.
 - Chat, voice, emotikon, atau reaksi di dalam aplikasi.
-- Bot/AI, mode satu perangkat bergiliran, mode offline penuh.
+- Mode satu perangkat bergiliran, mode offline penuh. Lawan AI awalnya bukan bagian versi 1, lalu ditambahkan 27 Desember 2026; lihat bagian Tambahan di akhir dokumen.
 - Tebak kata bonus, lebih dari satu mata-mata, moderator manusia, menendang pemain.
 - Kata kustom buatan pengguna; bank kata tetap dikurasi di server.
 - APK/Play Store (tidak ada Capacitor), domain kustom, atau paket Cloudflare berbayar.
@@ -62,6 +62,7 @@ Yang harus terasa oleh pemain:
 - Host adalah satu-satunya yang bisa: mulai permainan dari lobby (butuh minimal 4 pemain terhubung), "Babak berikutnya" di hasil yang belum final, dan "Main lagi" di hasil final (butuh minimal 4 pemain terhubung).
 - Saat permainan dimulai atau "Main lagi", hanya pemain terhubung yang ikut; pemain yang terputus dikeluarkan dari room dan skornya hilang bersama kursinya.
 - Tombol "Keluar room" hanya ada di lobby dan bisa dipakai pemain mana pun; host yang sengaja keluar langsung memindahkan host ke pemain terhubung yang paling lama bergabung.
+- Sejak 27 Desember 2026 room juga bisa berisi **pemain AI** (lihat bagian Tambahan di akhir dokumen).
 
 ### Pembagian rahasia
 
@@ -122,8 +123,8 @@ Room punya satu fase saat ini: `lobby`, `petunjuk`, `voting`, atau `hasil`. Satu
 
 ## Alur layar
 
-- **Beranda `/`** — isian nama, tombol "Buat room", isian kode 4 huruf, tombol "Gabung". Kalau dibuka lewat `/r/<KODE>`, kode terisi otomatis dan fokus ke nama. Kalau browser punya sesi untuk kode itu, langsung coba resume tanpa menampilkan formulir.
-- **Lobby** (fase `lobby`) — kode room besar dan mudah dibacakan, tombol salin kode dan salin link; daftar pemain dengan penanda host, skor kumulatif, dan status terhubung; tombol "Mulai permainan" untuk host (nonaktif dengan keterangan "Butuh N pemain lagi" bila terhubung kurang dari 4); pemain lain melihat "Menunggu host memulai…"; tombol "Keluar room".
+- **Beranda `/`** — isian nama, tombol "Buat room", tombol sekunder "Coba vs AI", isian kode 4 huruf, tombol "Gabung". Kalau dibuka lewat `/r/<KODE>`, kode terisi otomatis dan fokus ke nama. Kalau browser punya sesi untuk kode itu, langsung coba resume tanpa menampilkan formulir.
+- **Lobby** (fase `lobby`) — kode room besar dan mudah dibacakan, tombol salin kode dan salin link; daftar pemain dengan penanda host, skor kumulatif, status terhubung, dan lencana AI untuk pemain AI; tombol "Mulai permainan" untuk host (nonaktif dengan keterangan "Butuh N pemain lagi" bila terhubung kurang dari 4); tombol "Tambah AI" dan tombol hapus per pemain AI hanya untuk host; pemain lain melihat "Menunggu host memulai…"; tombol "Keluar room".
 - **Permainan** — kerangka yang sama untuk semua fase:
   - kartu kata pribadi selalu ada dan tertutup; pemain menekan-tahan kartu (pointer, sentuh, atau Space/Enter saat fokus) untuk mengintip kata dan melepasnya untuk menutup. Setelah permainan selesai, kartu dibuka permanen. Penonton yang tidak ikut permainan berjalan tidak punya kartu;
   - pita fase: "Babak 2 · Petunjuk" (atau Voting/Hasil) dan hitung mundur saat ada tenggat;
@@ -137,7 +138,7 @@ Room punya satu fase saat ini: `lobby`, `petunjuk`, `voting`, atau `hasil`. Satu
 
 ## Identitas visual & interaksi
 
-Disempurnakan 26 Desember 2026: arah "berkas rahasia" menggantikan tumpukan kartu membulat polos. Aturan main, peran server, dan teks tombol tidak berubah.
+Disempurnakan 26 Desember 2026: arah "berkas rahasia" menggantikan tumpukan kartu membulat polos. Aturan main, peran server, dan teks tombol tidak berubah. 27 Desember 2026: pemain AI memakai token robot bergaris putus-putus, lencana "AI" berwarna kuningan, dan tombol "Coba vs AI" bergaya kuningan di beranda.
 
 - Arah: **"kartu rahasia di bawah meja"** — tiap layar terasa seperti berkas arsip: lembar kertas krem bergaris untuk undangan, kartu kata, dan papan pengumuman; map beludru hijau tua dengan garis halus; segel lilin merah sebagai penanda merek; stempel karet miring untuk status. Klise detektif dan neon tetap dihindari.
 - Palet: latar `#081310` / `#0F211B`, beludru `#17352B`, kertas `#F4ECD9`, tinta `#231F1A`, segel `#C43D2B`, kuningan `#D8A84B`, kabut `#A9B8AE`. Kontras teks memenuhi WCAG AA.
@@ -178,6 +179,8 @@ Worker juga melayani aset statis hasil build Vite, dengan fallback SPA untuk /r/
 - `worker/game/view.ts` — `roomView(state, playerId)`: satu-satunya fungsi yang mengubah state server menjadi `RoomView` untuk satu pemain; memilih apa yang boleh dilihat berdasarkan siapa yang bertanya dan fase apa.
 - `worker/game/kata.ts` — bank pasangan kata Indonesia (minimal 60 pasang, dikurasi; contoh: kucing–harimau, bakso–soto, kopi–teh, payung–jas hujan, sepeda–motor, dokter–perawat). Pasangan adalah dua benda sehari-hari dari kategori yang sama: mirip, bukan sinonim, tidak menyinggung, dan bisa diberi petunjuk tanpa menyebut katanya. Hanya hidup di worker.
 - `worker/game/rng.ts` — pembungkus keacakan: `crypto.getRandomValues` di produksi, sumber deterministik di tes.
+- `worker/game/bot.ts` — penjadwal dan heuristik pemain AI yang murni: memilih petunjuk dari kamus kata sendiri, menilai kecurigaan tiap pemain dari petunjuk publik, menyimpan rencana suara per bot per babak, dan menjalankan bot yang sudah jatuh tempo lewat aksi `engine` yang sama dengan manusia. Tidak tahu WebSocket atau storage.
+- `worker/game/kamus-bot.ts` — kamus petunjuk 264 kata × 4 petunjuk; hanya hidup di worker.
 - `worker/room.ts` — kelas `Room` (Durable Object): menerima pesan WebSocket, menerapkan tenggat yang lewat lalu aksi lewat `engine`, menyimpan state, mengatur alarm, dan menyiarkan `roomView` yang dipersonalisasi ke tiap koneksi. Satu-satunya tempat efek samping.
 - `worker/index.ts` — Worker: aset statis, `POST /api/rooms`, penerusan WebSocket ke DO room.
 - `shared/protocol.ts` — tipe `ClientMessage`, `ServerMessage`, `RoomView`, `PlayerView`, kode galat, dan konstanta bersama (batas nama, panjang petunjuk, batas waktu, alfabet kode). Tanpa rahasia.
@@ -203,6 +206,8 @@ Klien → server:
 - `{ t: "lanjut" }` — host, dari hasil non-final → babak berikutnya.
 - `{ t: "mainLagi" }` — host, dari hasil final → permainan baru.
 - `{ t: "keluar" }` — pemain di lobby keluar dari room.
+- `{ t: "tambahBot" }` — host, di lobby: tambah satu pemain AI.
+- `{ t: "hapusBot", playerId }` — host, di lobby: hapus pemain AI dengan id itu; id non-bot ditolak `NOT_BOT`.
 - `{ t: "ping" }` — heartbeat tiap 10 detik; hanya menyegarkan waktu terakhir terlihat, tidak dibalas.
 
 Server → klien:
@@ -211,14 +216,14 @@ Server → klien:
 - `{ t: "snapshot", view }` — `RoomView` pribadi untuk pemain pemilik koneksi ini.
 - `{ t: "galat", kode, pesan }` — aksi ditolak; state tidak berubah.
 
-`RoomView` memuat: kode room, `playerId` penerima, `fase`, `sekarang` (epoch ms), `hostId`, daftar pemain (id, nama, skor, terhubung, `ikutPermainan`, tereliminasi), data babak berjalan (nomor babak, urutan giliran, giliran sekarang, `batasWaktu`, daftar petunjuk `{playerId, teks | null}`, daftar id yang sudah bersuara, `suaraSaya`), data pribadi (`kata` milik penerima), dan hasil (papan suara lengkap, tereliminasi atau seri, peran terbuka, pemenang, kata warga, kata mata-mata, `mataMataId` — kata dan identitas mata-mata hanya muncul setelah diungkap). Kolom yang tidak relevan dengan fase atau penerima bernilai `null`.
+`RoomView` memuat: kode room, `playerId` penerima, `fase`, `sekarang` (epoch ms), `hostId`, daftar pemain (id, nama, skor, terhubung, `bot`, `ikutPermainan`, tereliminasi), data babak berjalan (nomor babak, urutan giliran, giliran sekarang, `batasWaktu`, daftar petunjuk `{playerId, teks | null}`, daftar id yang sudah bersuara, `suaraSaya`), data pribadi (`kata` milik penerima), dan hasil (papan suara lengkap, tereliminasi atau seri, peran terbuka, pemenang, kata warga, kata mata-mata, `mataMataId` — kata dan identitas mata-mata hanya muncul setelah diungkap). Kolom yang tidak relevan dengan fase atau penerima bernilai `null`.
 
-Kode galat stabil berbahasa Inggris (mis. `ROOM_NOT_FOUND`, `ROOM_FULL`, `NAME_TAKEN`, `GAME_IN_PROGRESS`, `NOT_HOST`, `NOT_YOUR_TURN`, `INVALID_CLUE`, `INVALID_VOTE`, `UNKNOWN_SESSION`, `NOT_ALLOWED_NOW`) dan `pesan` berbahasa Indonesia yang aman ditampilkan apa adanya.
+Kode galat stabil berbahasa Inggris (mis. `ROOM_NOT_FOUND`, `ROOM_FULL`, `NAME_TAKEN`, `GAME_IN_PROGRESS`, `NOT_HOST`, `NOT_YOUR_TURN`, `INVALID_CLUE`, `INVALID_VOTE`, `UNKNOWN_SESSION`, `NOT_ALLOWED_NOW`, `NOT_BOT`) dan `pesan` berbahasa Indonesia yang aman ditampilkan apa adanya.
 
 ### Aturan waktu
 
 - Semua tenggat dihitung dari jam server. Sebelum aksi apa pun diproses, `Room` menerapkan semua tenggat yang sudah lewat (`engine` menerima `sekarang`), jadi tidak ada balapan antara alarm dan pesan yang datang tepat di batas waktu.
-- Satu alarm DO untuk tenggat terdekat di antara: batas giliran (45 dtk), batas voting (60 dtk), heartbeat pemain terhubung (terakhir terlihat + 30 dtk), masa tenggang host (30 dtk), penghapusan pemain terputus di lobby atau penonton (60 dtk), dan pembersihan room (24 jam tanpa koneksi). Saat alarm bangun, semua yang jatuh tempo diproses berurutan lalu alarm dijadwalkan ulang. Waktu terakhir terlihat ikut lampiran WebSocket (`serializeAttachment`) supaya pulih saat Durable Object bangun dari hibernasi tanpa menulis state tiap ping.
+- Satu alarm DO untuk tenggat terdekat di antara: batas giliran (45 dtk), batas voting (60 dtk), jadwal aksi pemain AI berikutnya (1,6 dtk setelah awal giliran petunjuk bot; 4,2 dtk berurutan per bot sejak awal voting), heartbeat pemain terhubung (terakhir terlihat + 30 dtk), masa tenggang host (30 dtk), penghapusan pemain terputus di lobby atau penonton (60 dtk), dan pembersihan room (24 jam tanpa koneksi). Saat alarm bangun, semua yang jatuh tempo diproses berurutan lalu alarm dijadwalkan ulang. Waktu terakhir terlihat ikut lampiran WebSocket (`serializeAttachment`) supaya pulih saat Durable Object bangun dari hibernasi tanpa menulis state tiap ping.
 - Klien hanya menggambar hitung mundur dari `batasWaktu` dan `sekarang`; saat mencapai nol klien menampilkan "menunggu…" dan menunggu snapshot server, tidak pernah memajukan fase sendiri.
 
 ### Keamanan & privasi
@@ -280,7 +285,7 @@ bisik/
 |---|---|---|
 | Server otoritatif; klien hanya merender snapshot pribadi | Klien memegang state dan aturan; delta event | Rahasia hanya di server; reconnect dan pesan hilang tidak merusak state; aturan diuji di satu tempat |
 | Cloudflare Worker + satu Durable Object per room | Firebase/Supabase/PartyKit, server Node sendiri | Gratis tanpa kartu; WebSocket + alarm + storage + hosting statis dalam satu platform; PartyKit tutup Okt 2026; cocok dengan satu koordinator per room |
-| Selalu satu mata-mata, 4–10 pemain, tanpa moderator | Beberapa mata-mata, mode bot, moderator | Aturan paling mudah dijelaskan dalam 30 detik; peran ganda menambah aturan menang yang rumit |
+| Selalu satu mata-mata, 4–10 pemain, tanpa moderator | Beberapa mata-mata, mode bot, moderator | Aturan paling mudah dijelaskan dalam 30 detik; peran ganda menambah aturan menang yang rumit. Mode bot kemudian ditambahkan sebagai teman latihan di room yang sama (27 Desember 2026). |
 | Mata-mata tidak tahu dirinya mata-mata | Kartu memberi tahu peran | Inti ketegangan permainan; semua kartu tampak sama |
 | Browser + link, tanpa Capacitor/APK | APK Android seperti proyek pemula | Pemain tidak perlu memasang; biaya Rp0; satu kode untuk semua perangkat |
 | Identitas "kartu rahasia di bawah meja" | Tema detektif/noir, tema hacker neon | Menghindari klise genre; hangat, taktil, cocok dengan nama Bisik |
@@ -290,3 +295,41 @@ bisik/
 ## Yang diserahkan ke builder
 
 Detail yang tidak mengubah aturan, keamanan, atau bahasa visual: salinan mikro persis, ikon, durasi dan easing animasi, susunan breakpoint, nama fungsi dan berkas internal, skema field internal state server, isi lengkap 60 pasang kata (dikurasi dengan kriteria di atas), dan pilihan pustaka pendukung kecil.
+
+## Tambahan 27 Desember 2026 — lawan AI
+
+Pengguna menyetujui opsi 1: pemain AI hidup di room Durable Object yang sama dengan manusia, bukan mode latihan terpisah. Biaya tetap Rp0, tanpa LLM eksternal, tanpa API berbayar.
+
+### Aturan
+
+- Pemain AI adalah Pemain biasa dengan `bot: true`: nama `AI-1`, `AI-2`, dan seterusnya (nomor terkecil yang belum dipakai, tanpa peduli besar-kecil huruf), id UUID acak dari server, `tokenHash` kosong, `skor` 0, dan `terhubung` true.
+- Beranda punya tombol sekunder "Coba vs AI" di samping "Buat room". Tombol ini membuat room dengan host dan `BOT_BAWAAN = 3` pemain AI. `POST /api/rooms` menerima field opsional `bot` berupa bilangan bulat 0–3; nilai lain ditolak `INVALID_MESSAGE`.
+- Host bisa menekan "Tambah AI" di lobby sampai 10 kursi terisi, dan "Hapus" pada baris AI. `tambahBot` dan `hapusBot` hanya sah untuk host di fase lobby (`NOT_HOST`, `NOT_ALLOWED_NOW`); `hapusBot` pada pemain manusia ditolak `NOT_BOT`. Room penuh ditolak `ROOM_FULL`.
+- Pemain AI ikut dihitung saat mengecek minimal 4 pemain terhubung untuk mulai. Mereka tidak punya koneksi WebSocket; `hubungkan`, `putuskan`, dan `resume` memperlakukannya seperti sesi tak dikenal. Pemindahan host melewati bot, jadi bot tidak pernah menjadi host. Kalau hanya bot yang tersisa di lobby, `hostId` menjadi null.
+- Pemain AI menerima giliran petunjuk dan suara lewat fungsi `engine` yang sama (`kirimPetunjuk`, `kirimSuara`), jadi semua validasi dan perhitungan skor tetap di satu tempat.
+
+### Perilaku bot
+
+- Petunjuk: `worker/game/kamus-bot.ts` memuat 4 petunjuk untuk setiap 264 kata bank. Dalam satu pasangan, petunjuk kedua kata tidak tumpang tindih dan tidak memuat kata sendiri atau kata pasangannya. Bot memilih petunjuk yang belum dipakai di babak itu secara deterministik dari benih `kode|babak|playerId|jumlah petunjuk`. Kalau keempatnya sudah terpakai, bot memilih salah satu dari empat itu lagi; kalau kata tidak dikenal, bot memakai "rahasia".
+- Suara: bot hanya membaca kartunya sendiri dan petunjuk publik. Petunjuk yang cocok dengan kamus kata sendiri tanpa cocok kamus lawan berbobot 0, yang cocok dengan kamus lawan tanpa cocok kamus sendiri berbobot 2, sisanya 0,25, lalu ditambah derau deterministik 0–1,1. Bot memilih skor tertinggi selain dirinya dan menyimpan targetnya di `rencanaSuaraBot` supaya pilihannya tidak berubah selama babak.
+- Waktu: bot tidak menyimpan jadwal tambahan. Jadwal diturunkan dari `batasWaktu`: petunjuk bot jatuh tempo `batasWaktu - 45 dtk + 1,6 dtk`; suara bot ke-n jatuh tempo `batasWaktu - 60 dtk + 4,2 dtk × (n + 1)`. `jadwalkanAlarm` ikut menghitung jadwal bot terdekat, dan `Room.proses` menjalankan `terapkanTenggat` lalu `jalankanBot`.
+- Simulasi internal saat perancangan memperkirakan mata-mata manusia menang sekitar 29% di permainan 4 pemain, dan bot mata-mata tertangkap sekitar 89%. Angka itu bukan janji keseimbangan; kamus dan bobot bisa disetel tanpa mengubah protokol.
+
+### UI
+
+- Beranda: satu isian Nama dengan tombol utama "Buat room" dan tombol sekunder "Coba vs AI" bergaya kuningan; keterangan "Langsung dapat 3 pemain AI. Jumlahnya masih bisa diatur di lobby."
+- Lobby: token robot dan lencana "AI" untuk bot; tombol "Tambah AI" dan "Hapus" hanya untuk host; keterangan sisa ruang; status "Butuh N pemain lagi" tetap satu-satunya teks yang cocok dengan pola itu.
+- Layar permainan: token robot, lencana "AI" pada giliran petunjuk, pilihan voting, papan suara, peringkat, dan daftar pemain; header menampilkan jumlah AI. Saat giliran bot, teks giliran berbunyi "AI-1 sedang menyusun petunjuk…".
+
+### Pengujian
+
+- `worker/game/bot.test.ts`: cakupan kamus, bentuk petunjuk, larangan tumpang tindih dalam pasangan, pemilihan petunjuk, heuristik suara, tambah/hapus bot, perpindahan host, dan permainan multi-babak penuh yang digerakkan bot.
+- `worker/bot-room.int.test.ts` dan `worker/index.int.test.ts`: pembuatan room lewat HTTP dengan bot, validasi 0–3, perintah WebSocket, dan satu putaran penuh melawan tiga bot lewat `Room.proses` pada waktu jadwal.
+- `e2e/vs-ai.spec.ts`: alur "Coba vs AI" dari lobby, hapus dan tambah AI, permainan penuh sampai final, Main lagi, dan lobby campuran.
+- `ui-audit/g-vs-ai.spec.ts`: delapan tangkapan layar baru di grup G galeri audit.
+
+### Batas yang tetap dijaga
+
+- `src/` tidak pernah mengimpor `worker/`; bank kata, kamus bot, dan heuristik tetap di `worker/`.
+- Bot tidak pernah menerima kata pemain lain, peran, token, atau rencana bot lain; `roomView` tetap menyaring rahasia yang sama seperti untuk manusia.
+- Pemeriksa rahasia tetap menyatakan 0 dari 264 kata muncul di `dist/`.

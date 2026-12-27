@@ -2,6 +2,7 @@ import { DurableObject } from "cloudflare:workers";
 import {
   BATAS_SEPI_ROOM_MS,
   BATAS_TANPA_PESAN_MS,
+  BOT_BAWAAN,
   KODE_POLA,
   KODE_TUTUP,
   MAKS_PESAN_BYTE,
@@ -14,6 +15,7 @@ import type { Env } from "./env";
 import {
   buatRoom,
   gabung,
+  hapusBot,
   hubungkan,
   keluar,
   kirimPetunjuk,
@@ -23,11 +25,13 @@ import {
   mulai,
   normalisasiNama,
   putuskan,
+  tambahBot,
   terapkanTenggat,
   type Hasil,
   type Pemain,
   type State,
 } from "./game/engine";
+import { jadwalBotBerikut, jalankanBot } from "./game/bot";
 import { acakSistem } from "./game/rng";
 import { roomView } from "./game/view";
 
@@ -91,6 +95,10 @@ function parsePesan(masukan: unknown): ClientMessage | null {
       return { t: "lanjut" };
     case "mainLagi":
       return { t: "mainLagi" };
+    case "tambahBot":
+      return { t: "tambahBot" };
+    case "hapusBot":
+      return typeof o.playerId === "string" ? { t: "hapusBot", playerId: o.playerId } : null;
     case "keluar":
       return { t: "keluar" };
     case "ping":
@@ -161,6 +169,8 @@ export class Room extends DurableObject<Env> {
     }
     const kandidat: number[] = [];
     if (state.batasWaktu !== null) kandidat.push(state.batasWaktu);
+    const jadwalBot = jadwalBotBerikut(state);
+    if (jadwalBot !== null) kandidat.push(jadwalBot.pada);
     if (state.hostPindahPada !== null) kandidat.push(state.hostPindahPada);
     for (const p of state.pemain) {
       if (p.hapusPada !== null) kandidat.push(p.hapusPada);
@@ -212,6 +222,10 @@ export class Room extends DurableObject<Env> {
     const nama = (body as { nama?: unknown }).nama;
     if (typeof nama !== "string") return galat("INVALID_MESSAGE", 400);
     if (normalisasiNama(nama) === null) return galat("INVALID_NAME", 400);
+    const bot = (body as { bot?: unknown }).bot ?? 0;
+    if (typeof bot !== "number" || !Number.isInteger(bot) || bot < 0 || bot > BOT_BAWAAN) {
+      return galat("INVALID_MESSAGE", 400);
+    }
 
     const sekarang = Date.now();
     const playerId = crypto.randomUUID();
@@ -225,6 +239,11 @@ export class Room extends DurableObject<Env> {
     const p = putuskan(state, playerId, sekarang);
     if (!p.ok) return galat(p.kode, 400);
     state = p.state;
+    for (let i = 0; i < bot; i++) {
+      const b = tambahBot(state, playerId, sekarang + i, crypto.randomUUID());
+      if (!b.ok) return galat(b.kode, 400);
+      state = b.state;
+    }
     state.sepiSejak = sekarang;
 
     await this.simpan(state);
@@ -279,7 +298,7 @@ export class Room extends DurableObject<Env> {
       return;
     }
 
-    const stateTenggat = terapkanTenggat(state0, sekarang);
+    const stateTenggat = jalankanBot(terapkanTenggat(state0, sekarang), sekarang);
     let state = state0;
     if (JSON.stringify(stateTenggat) !== JSON.stringify(state0)) {
       state = stateTenggat;
@@ -334,13 +353,21 @@ export class Room extends DurableObject<Env> {
       case "petunjuk":
       case "suara":
       case "lanjut":
-      case "mainLagi": {
+      case "mainLagi":
+      case "tambahBot":
+      case "hapusBot": {
         if (playerId === null) {
           this.kirimGalat(ws, "UNKNOWN_SESSION");
           return;
         }
         let hasil: HasilAksi;
         switch (pesan.t) {
+          case "tambahBot":
+            hasil = tambahBot(state, playerId, sekarang, crypto.randomUUID());
+            break;
+          case "hapusBot":
+            hasil = hapusBot(state, playerId, pesan.playerId);
+            break;
           case "mulai":
             hasil = mulai(state, playerId, sekarang, acakSistem);
             break;
@@ -538,6 +565,7 @@ export class Room extends DurableObject<Env> {
     }
 
     state = terapkanTenggat(state, sekarang);
+    state = jalankanBot(state, sekarang);
 
     if (state.sepiSejak !== null && hidup().length > 0) {
       state = { ...state, sepiSejak: null };

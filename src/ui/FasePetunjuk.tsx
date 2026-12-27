@@ -1,5 +1,5 @@
 import { useState, type FormEvent, type ReactElement } from "react";
-import { MessageCircle, Send } from "lucide-react";
+import { Bot, MessageCircle, Send } from "lucide-react";
 import { PETUNJUK_MAKS, type RoomView } from "../../shared/protocol";
 import { useRoom } from "../store/useRoom";
 import { TokenNama } from "./Token";
@@ -18,6 +18,7 @@ export function FasePetunjuk({ view }: { view: RoomView }): ReactElement | null 
   const saya = view.pemain.find((x) => x.id === view.playerId);
   const giliran = p.giliranSekarang;
   const giliranSaya = giliran === view.playerId && saya?.terhubung === true;
+  const botGiliran = view.pemain.find((x) => x.id === giliran)?.bot === true;
   const petaPetunjuk = new Map(p.petunjuk.map((x) => [x.playerId, x.teks]));
   const sudah = p.petunjuk.length;
   const total = p.urutanGiliran.length;
@@ -58,11 +59,22 @@ export function FasePetunjuk({ view }: { view: RoomView }): ReactElement | null 
                   <span />
                 </span>
                 <span>
-                  Menunggu{" "}
-                  <span className="font-judul text-xl font-semibold text-kertas">
-                    {nama(giliran)}
-                  </span>
-                  …
+                  {botGiliran ? (
+                    <>
+                      <span className="font-judul text-xl font-semibold text-kertas">
+                        {nama(giliran)}
+                      </span>{" "}
+                      sedang menyusun petunjuk…
+                    </>
+                  ) : (
+                    <>
+                      Menunggu{" "}
+                      <span className="font-judul text-xl font-semibold text-kertas">
+                        {nama(giliran)}
+                      </span>
+                      …
+                    </>
+                  )}
                 </span>
               </p>
             ) : (
@@ -84,6 +96,7 @@ export function FasePetunjuk({ view }: { view: RoomView }): ReactElement | null 
           const teksnya = petaPetunjuk.get(id) ?? null;
           const sekarang = giliran === id;
           const namaPemain = nama(id);
+          const botPemain = view.pemain.find((x) => x.id === id)?.bot === true;
           return (
             <li
               key={id}
@@ -102,7 +115,12 @@ export function FasePetunjuk({ view }: { view: RoomView }): ReactElement | null 
               >
                 {String(i + 1).padStart(2, "0")}
               </span>
-              <TokenNama nama={namaPemain} kecil redup={!sekarang && adaPetunjuk} />
+              <TokenNama
+                nama={namaPemain}
+                kecil
+                redup={!sekarang && adaPetunjuk}
+                bot={botPemain}
+              />
               <span
                 className={[
                   "min-w-0 flex-1 truncate text-sm font-semibold",
@@ -112,6 +130,12 @@ export function FasePetunjuk({ view }: { view: RoomView }): ReactElement | null 
                 {namaPemain}
                 {id === view.playerId ? " (Kamu)" : ""}
               </span>
+              {botPemain && (
+                <span className="lencana lencana-emas shrink-0">
+                  <Bot size={10} aria-hidden />
+                  AI
+                </span>
+              )}
 
               {adaPetunjuk ? (
                 teksnya === null ? (

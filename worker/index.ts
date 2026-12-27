@@ -1,4 +1,5 @@
 import {
+  BOT_BAWAAN,
   KODE_ALPHABET,
   KODE_PANJANG,
   KODE_POLA,
@@ -69,6 +70,10 @@ async function buatRoom(request: Request, env: Env): Promise<Response> {
   if (typeof nama !== "string") {
     return jsonGalat("INVALID_MESSAGE", 400);
   }
+  const bot = (body as { bot?: unknown }).bot ?? 0;
+  if (typeof bot !== "number" || !Number.isInteger(bot) || bot < 0 || bot > BOT_BAWAAN) {
+    return jsonGalat("INVALID_MESSAGE", 400);
+  }
 
   for (let coba = 0; coba < 5; coba++) {
     const kode = buatKode();
@@ -78,7 +83,7 @@ async function buatRoom(request: Request, env: Env): Promise<Response> {
       res = await stub.fetch(`https://room/init?kode=${kode}`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ nama }),
+        body: JSON.stringify({ nama, bot }),
       });
     } catch {
       continue;

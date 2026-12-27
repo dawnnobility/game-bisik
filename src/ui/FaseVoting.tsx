@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactElement } from "react";
-import { Check, Vote } from "lucide-react";
+import { Bot, Check, Vote } from "lucide-react";
 import type { PlayerView, RoomView } from "../../shared/protocol";
 import { useRoom } from "../store/useRoom";
 import { TokenNama } from "./Token";
@@ -125,7 +125,7 @@ export function FaseVoting({ view }: { view: RoomView }): ReactElement | null {
               data-testid="pilihan-suara"
               data-dipilih={dipilih ? "true" : "false"}
               data-terkirim={terkirim ? "true" : "false"}
-              aria-label={x.nama}
+              aria-label={x.bot ? `${x.nama}, AI` : x.nama}
               aria-pressed={dipilih}
               disabled={nonaktif}
               onClick={() => setPilihan(x.id)}
@@ -133,8 +133,14 @@ export function FaseVoting({ view }: { view: RoomView }): ReactElement | null {
               style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}
             >
               <span className="flex min-w-0 items-center gap-2.5">
-                <TokenNama nama={x.nama} kecil />
+                <TokenNama nama={x.nama} kecil bot={x.bot} />
                 <span className="truncate text-[15px] font-semibold">{x.nama}</span>
+                {x.bot && (
+                  <span className="lencana lencana-emas shrink-0">
+                    <Bot size={10} aria-hidden />
+                    AI
+                  </span>
+                )}
               </span>
               <span className="flex shrink-0 items-center gap-1.5">
                 {terkirim && (

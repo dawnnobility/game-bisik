@@ -25,6 +25,7 @@ export function roomView(state: State, playerId: string, sekarang: number): Room
     peserta: peserta.has(x.id),
     tereliminasi: tereliminasi.has(x.id),
     host: x.id === state.hostId,
+    bot: x.bot,
   }));
 
   let permainan: PermainanView | null = null;

@@ -7,7 +7,7 @@ import { NAMA_BAWAAN, kataDiKartu } from "../e2e/helpers";
 export const BASE = process.env.PLAYWRIGHT_BASE_URL ?? "http://127.0.0.1:8787";
 
 export type Layar = "HP" | "Desktop";
-export type Grup = "A" | "B" | "C" | "D" | "E" | "F";
+export type Grup = "A" | "B" | "C" | "D" | "E" | "F" | "G";
 
 export interface Entri {
   file: string;

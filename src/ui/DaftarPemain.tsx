@@ -1,4 +1,4 @@
-import { Crown, Users } from "lucide-react";
+import { Bot, Crown, Users } from "lucide-react";
 import type { ReactElement } from "react";
 import type { RoomView } from "../../shared/protocol";
 import { TokenNama } from "./Token";
@@ -49,6 +49,7 @@ export function DaftarPemain({ view }: { view: RoomView }): ReactElement {
               data-saya={saya ? "true" : "false"}
               data-giliran={dapatGiliran ? "true" : "false"}
               data-redup={!x.terhubung ? "true" : "false"}
+              data-bot={x.bot ? "true" : "false"}
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-2">
@@ -58,7 +59,7 @@ export function DaftarPemain({ view }: { view: RoomView }): ReactElement {
                       aria-hidden
                     />
                   )}
-                  <TokenNama nama={x.nama} kecil redup={!x.terhubung} />
+                  <TokenNama nama={x.nama} kecil redup={!x.terhubung} bot={x.bot} />
                   <span
                     data-testid="nama-pemain"
                     className={[
@@ -69,6 +70,12 @@ export function DaftarPemain({ view }: { view: RoomView }): ReactElement {
                   >
                     {x.nama}
                   </span>
+                  {x.bot && (
+                    <span className="lencana lencana-emas shrink-0">
+                      <Bot size={10} aria-hidden />
+                      AI
+                    </span>
+                  )}
                   {saya && <span className="lencana lencana-kertas shrink-0">Kamu</span>}
                 </div>
                 <span

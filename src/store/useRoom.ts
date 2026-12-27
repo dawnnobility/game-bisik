@@ -27,7 +27,7 @@ interface RoomState {
   digantikan: boolean;
   pernah: boolean;
   masuk(kode: string): void;
-  buatRoom(nama: string): Promise<void>;
+  buatRoom(nama: string, bot?: number): Promise<void>;
   gabung(nama: string): void;
   kirim(pesan: ClientMessage): void;
   keluar(): void;
@@ -122,7 +122,7 @@ export const useRoom = create<RoomState>()((set, get) => {
     sock.mulai();
   }
 
-  async function buatRoom(nama: string): Promise<void> {
+  async function buatRoom(nama: string, bot = 0): Promise<void> {
     if (get().menunggu) return;
     set({ menunggu: true, galat: null });
     let res: Response;
@@ -130,7 +130,7 @@ export const useRoom = create<RoomState>()((set, get) => {
       res = await fetch("/api/rooms", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ nama }),
+        body: JSON.stringify(bot > 0 ? { nama, bot } : { nama }),
       });
     } catch {
       galatJaringan();

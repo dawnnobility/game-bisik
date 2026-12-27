@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { ArrowRight, Crown, RotateCcw, Trophy } from "lucide-react";
+import { ArrowRight, Bot, Crown, RotateCcw, Trophy } from "lucide-react";
 import { MIN_PEMAIN, type Peran, type RoomView } from "../../shared/protocol";
 import { useRoom } from "../store/useRoom";
 import { TokenNama } from "./Token";
@@ -121,8 +121,11 @@ export function FaseHasil({ view }: { view: RoomView }): ReactElement | null {
         <ul className="border border-kuningan/10 bg-black/20 px-3 [border-radius:4px_12px_4px_4px]">
           {h.papan.map((b) => (
             <li key={b.pemilihId} data-testid="baris-suara" className="baris-suara">
-              <span className="flex min-w-0 items-center gap-2">
+              <span className="flex min-w-0 items-center gap-1.5">
                 <span className="truncate font-medium text-kertas">{nama(b.pemilihId)}</span>
+                {pemainById.get(b.pemilihId)?.bot && (
+                  <Bot size={11} className="shrink-0 text-kuningan" aria-label="AI" />
+                )}
               </span>
               <span className="flex min-w-0 flex-1 items-center justify-end gap-1.5 text-kelabu">
                 <ArrowRight size={13} className="shrink-0 text-kuningan/60" aria-hidden />
@@ -134,6 +137,9 @@ export function FaseHasil({ view }: { view: RoomView }): ReactElement | null {
                 >
                   {b.targetId ? nama(b.targetId) : "tidak memilih"}
                 </span>
+                {b.targetId && pemainById.get(b.targetId)?.bot && (
+                  <Bot size={11} className="shrink-0 text-kuningan" aria-label="AI" />
+                )}
               </span>
             </li>
           ))}
@@ -185,6 +191,7 @@ export function FaseHasil({ view }: { view: RoomView }): ReactElement | null {
                   data-player-id={x.id}
                   data-saya={x.id === view.playerId ? "true" : "false"}
                   data-juara={idx === 0 ? "true" : "false"}
+                  data-bot={x.bot ? "true" : "false"}
                   className="baris-peringkat animate-kiri"
                   style={{ animationDelay: `${Math.min(idx, 9) * 45}ms` }}
                 >
@@ -197,7 +204,7 @@ export function FaseHasil({ view }: { view: RoomView }): ReactElement | null {
                   >
                     {idx + 1}
                   </span>
-                  <TokenNama nama={x.nama} kecil redup={idx > 0} />
+                  <TokenNama nama={x.nama} kecil redup={idx > 0} bot={x.bot} />
                   <span
                     data-testid="peringkat-nama"
                     className="min-w-0 flex-1 truncate text-sm font-semibold text-kertas"
@@ -205,6 +212,12 @@ export function FaseHasil({ view }: { view: RoomView }): ReactElement | null {
                     {x.nama}
                     {x.id === view.playerId ? " (Kamu)" : ""}
                   </span>
+                  {x.bot && (
+                    <span className="lencana lencana-emas shrink-0">
+                      <Bot size={10} aria-hidden />
+                      AI
+                    </span>
+                  )}
                   {idx === 0 && (
                     <Crown size={14} aria-hidden className="shrink-0 text-kuningan" />
                   )}

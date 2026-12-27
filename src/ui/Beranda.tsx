@@ -1,6 +1,6 @@
 import { useRef, useState, type FormEvent } from "react";
-import { ArrowRight, KeyRound, Plus, ShieldCheck } from "lucide-react";
-import { KODE_PANJANG, KODE_POLA } from "../../shared/protocol";
+import { ArrowRight, Bot, KeyRound, Plus, ShieldCheck } from "lucide-react";
+import { BOT_BAWAAN, KODE_PANJANG, KODE_POLA } from "../../shared/protocol";
 import { ke } from "../lib/rute";
 import { useRoom } from "../store/useRoom";
 
@@ -102,6 +102,7 @@ export default function Beranda({ kodeTidakValid = false }: Props) {
   const [kode, setKode] = useState("");
   const [galatLokal, setGalatLokal] = useState<string | null>(null);
   const [galatCari, setGalatCari] = useState<string | null>(null);
+  const [sibukAi, setSibukAi] = useState(false);
   const inputNama = useRef<HTMLInputElement>(null);
 
   const buatRoom = useRoom((s) => s.buatRoom);
@@ -109,16 +110,31 @@ export default function Beranda({ kodeTidakValid = false }: Props) {
   const galat = useRoom((s) => s.galat);
   const tutupGalat = useRoom((s) => s.tutupGalat);
 
-  function kirimBuat(e: FormEvent) {
-    e.preventDefault();
+  function siapkanNama(): boolean {
     setGalatLokal(null);
     tutupGalat();
     if (!nama.trim()) {
       setGalatLokal("Isi nama dulu, ya.");
       inputNama.current?.focus();
+      return false;
+    }
+    return true;
+  }
+
+  function kirimBuat(e: FormEvent) {
+    e.preventDefault();
+    setSibukAi(false);
+    if (!siapkanNama()) return;
+    void buatRoom(nama);
+  }
+
+  function buatDenganAi() {
+    setSibukAi(true);
+    if (!siapkanNama()) {
+      setSibukAi(false);
       return;
     }
-    void buatRoom(nama);
+    void buatRoom(nama, BOT_BAWAAN);
   }
 
   function cariRoom(e: FormEvent) {
@@ -219,9 +235,30 @@ export default function Beranda({ kodeTidakValid = false }: Props) {
                 disabled={menunggu}
                 className="tombol tombol-segel w-full"
               >
-                {menunggu ? "Membuat room…" : "Buat room"}
-                {!menunggu && <ArrowRight size={18} aria-hidden />}
+                {menunggu && !sibukAi ? "Membuat room…" : "Buat room"}
+                {!(menunggu && !sibukAi) && <ArrowRight size={18} aria-hidden />}
               </button>
+
+              <div className="flex items-center gap-3 pt-1">
+                <span aria-hidden className="h-px flex-1 bg-kelabu/15" />
+                <span className="label-mono text-kelabu/75">atau langsung main</span>
+                <span aria-hidden className="h-px flex-1 bg-kelabu/15" />
+              </div>
+
+              <div className="space-y-2">
+                <button
+                  type="button"
+                  onClick={buatDenganAi}
+                  disabled={menunggu}
+                  className="tombol tombol-kuningan w-full"
+                >
+                  <Bot size={18} aria-hidden />
+                  {menunggu && sibukAi ? "Menyiapkan room AI…" : "Coba vs AI"}
+                </button>
+                <p className="text-center text-xs leading-relaxed text-kelabu">
+                  Langsung dapat {BOT_BAWAAN} pemain AI. Jumlahnya masih bisa diatur di lobby.
+                </p>
+              </div>
             </form>
           </div>
 

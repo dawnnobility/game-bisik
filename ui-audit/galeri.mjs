@@ -32,6 +32,11 @@ const GRUP = {
     judul: "F. Tampilan desktop",
     ringkas: "Layar utama pada viewport 1280×860.",
   },
+  G: {
+    judul: "G. Lawan AI",
+    ringkas:
+      "Room otomatis berisi pemain AI: lobby dengan label AI, atur jumlah AI, lobby campuran, babak petunjuk dan voting melawan bot, sampai hasil akhir.",
+  },
 };
 
 let entri = [];
@@ -53,7 +58,7 @@ const grupAda = Object.keys(GRUP).filter((g) => urut.some((e) => e.grup === g));
 const nav = grupAda
   .map((g) => {
     const jumlah = urut.filter((e) => e.grup === g).length;
-    return `<a href="#grup-${g}"><span class="kode">${g}</span><span>${lolos(GRUP[g].judul.replace(/^[A-F]\.\s*/, ""))}</span><em>${jumlah}</em></a>`;
+    return `<a href="#grup-${g}"><span class="kode">${g}</span><span>${lolos(GRUP[g].judul.replace(/^[A-Z]\.\s*/, ""))}</span><em>${jumlah}</em></a>`;
   })
   .join("\n");
 

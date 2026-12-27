@@ -7,6 +7,7 @@ export const PETUNJUK_MAKS = 20;
 export const PETUNJUK_POLA = /^[A-Za-z0-9-]+$/;
 export const MIN_PEMAIN = 4;
 export const MAKS_KURSI = 10;
+export const BOT_BAWAAN = 3;
 export const SKOR_WARGA = 2;
 export const SKOR_MATA_MATA = 5;
 export const BATAS_GILIRAN_MS = 45_000;
@@ -36,6 +37,7 @@ export type KodeGalat =
   | "UNKNOWN_SESSION"
   | "NOT_ALLOWED_NOW"
   | "NOT_ENOUGH_PLAYERS"
+  | "NOT_BOT"
   | "INVALID_MESSAGE";
 
 export const PESAN_GALAT: Record<KodeGalat, string> = {
@@ -52,6 +54,7 @@ export const PESAN_GALAT: Record<KodeGalat, string> = {
   UNKNOWN_SESSION: "Sesi tidak dikenali. Silakan gabung lagi.",
   NOT_ALLOWED_NOW: "Aksi itu tidak bisa dilakukan sekarang.",
   NOT_ENOUGH_PLAYERS: "Butuh minimal 4 pemain terhubung.",
+  NOT_BOT: "Itu bukan pemain AI.",
   INVALID_MESSAGE: "Pesan tidak dikenali.",
 };
 
@@ -63,6 +66,8 @@ export type ClientMessage =
   | { t: "suara"; targetId: string }
   | { t: "lanjut" }
   | { t: "mainLagi" }
+  | { t: "tambahBot" }
+  | { t: "hapusBot"; playerId: string }
   | { t: "keluar" }
   | { t: "ping" };
 
@@ -74,6 +79,7 @@ export interface PlayerView {
   peserta: boolean;
   tereliminasi: boolean;
   host: boolean;
+  bot: boolean;
 }
 
 export interface PetunjukView {

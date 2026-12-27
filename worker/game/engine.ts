@@ -30,6 +30,7 @@ export interface Pemain {
   bergabungPada: number;
   terputusPada: number | null;
   hapusPada: number | null;
+  bot: boolean;
 }
 
 export interface HasilBabak {
@@ -51,6 +52,8 @@ export interface Permainan {
   indeksGiliran: number;
   petunjuk: PetunjukView[];
   suara: Record<string, string>;
+  /** Rencana suara bot per babak dan pemain, supaya voting bot tidak berubah-ubah. */
+  rencanaSuaraBot?: Record<string, string>;
   hasil: HasilBabak | null;
 }
 
@@ -97,7 +100,7 @@ function kunciNama(nama: string): string {
 
 function pindahkanHostKeTerhubung(salinan: State): void {
   const kandidat = salinan.pemain
-    .filter((p) => p.terhubung)
+    .filter((p) => p.terhubung && !p.bot)
     .sort((a, b) => a.bergabungPada - b.bergabungPada)[0];
   salinan.hostId = kandidat ? kandidat.id : null;
   salinan.hostPindahPada = null;
@@ -127,15 +130,50 @@ export function gabung(
     bergabungPada: sekarang,
     terputusPada: null,
     hapusPada: null,
+    bot: false,
   });
   if (salinan.hostId === null) salinan.hostId = identitas.id;
   return { ok: true, state: salinan, playerId: identitas.id };
 }
 
+export function tambahBot(state: State, playerId: string, sekarang: number, id: string): Hasil {
+  if (playerId !== state.hostId) return { ok: false, kode: "NOT_HOST" };
+  if (state.fase !== "lobby") return { ok: false, kode: "NOT_ALLOWED_NOW" };
+  if (state.pemain.length >= MAKS_KURSI) return { ok: false, kode: "ROOM_FULL" };
+
+  const terpakai = new Set(state.pemain.map((p) => kunciNama(p.nama)));
+  let nomor = 1;
+  while (terpakai.has(kunciNama(`AI-${nomor}`))) nomor += 1;
+
+  const salinan = structuredClone(state);
+  salinan.pemain.push({
+    id,
+    nama: `AI-${nomor}`,
+    tokenHash: "",
+    skor: 0,
+    terhubung: true,
+    bergabungPada: sekarang,
+    terputusPada: null,
+    hapusPada: null,
+    bot: true,
+  });
+  return { ok: true, state: salinan };
+}
+
+export function hapusBot(state: State, playerId: string, botId: string): Hasil {
+  if (playerId !== state.hostId) return { ok: false, kode: "NOT_HOST" };
+  if (state.fase !== "lobby") return { ok: false, kode: "NOT_ALLOWED_NOW" };
+  const target = state.pemain.find((p) => p.id === botId);
+  if (!target || !target.bot) return { ok: false, kode: "NOT_BOT" };
+  const salinan = structuredClone(state);
+  salinan.pemain = salinan.pemain.filter((p) => p.id !== botId);
+  return { ok: true, state: salinan };
+}
+
 export function hubungkan(state: State, playerId: string): Hasil {
   const salinan = structuredClone(state);
   const pemain = salinan.pemain.find((p) => p.id === playerId);
-  if (!pemain) return { ok: false, kode: "UNKNOWN_SESSION" };
+  if (!pemain || pemain.bot) return { ok: false, kode: "UNKNOWN_SESSION" };
   pemain.terhubung = true;
   pemain.terputusPada = null;
   pemain.hapusPada = null;
@@ -151,7 +189,7 @@ function hasilFinal(state: State): boolean {
 export function putuskan(state: State, playerId: string, sekarang: number): Hasil {
   const salinan = structuredClone(state);
   const pemain = salinan.pemain.find((p) => p.id === playerId);
-  if (!pemain) return { ok: false, kode: "UNKNOWN_SESSION" };
+  if (!pemain || pemain.bot) return { ok: false, kode: "UNKNOWN_SESSION" };
   pemain.terhubung = false;
   pemain.terputusPada = sekarang;
   const peserta = salinan.permainan?.peserta ?? [];
@@ -357,6 +395,7 @@ export function lanjut(state: State, playerId: string, sekarang: number, acak: A
   sp.indeksGiliran = 0;
   sp.petunjuk = [];
   sp.suara = {};
+  sp.rencanaSuaraBot = {};
   sp.hasil = null;
   salinan.fase = "petunjuk";
   salinan.batasWaktu = sekarang + BATAS_GILIRAN_MS;

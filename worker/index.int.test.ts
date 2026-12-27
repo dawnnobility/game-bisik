@@ -1,7 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { SELF } from "cloudflare:test";
-import { KODE_POLA, PESAN_GALAT, type ServerMessage } from "../shared/protocol";
+import { runInDurableObject, SELF } from "cloudflare:test";
+import { BOT_BAWAAN, KODE_POLA, PESAN_GALAT, type ServerMessage } from "../shared/protocol";
 import { env } from "./test-client";
+import type { Room } from "./room";
+import type { State } from "./game/engine";
 
 const BASIS = "https://bisik.test";
 
@@ -23,6 +25,43 @@ describe("POST /api/rooms", () => {
     expect((data.playerId as string).length).toBeGreaterThan(0);
     expect(typeof data.token).toBe("string");
     expect((data.token as string).length).toBeGreaterThanOrEqual(32);
+  });
+
+  it("membuat room dengan pemain AI bawaan sesuai jumlah bot yang diminta", async () => {
+    const res = await SELF.fetch(`${BASIS}/api/rooms`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ nama: "Ani", bot: BOT_BAWAAN }),
+    });
+    expect(res.status).toBe(200);
+    const data = await json(res);
+    const stub = env.ROOMS.get(env.ROOMS.idFromName(data.kode as string));
+    const state = await runInDurableObject(stub, async (_inst: Room, ctx) => {
+      return await ctx.storage.get<State>("state");
+    });
+    expect(state?.hostId).toBe(data.playerId);
+    expect(state?.pemain).toHaveLength(1 + BOT_BAWAAN);
+    expect(state?.pemain[0]).toMatchObject({ nama: "Ani", bot: false });
+    expect(state?.pemain.slice(1).map((p) => [p.nama, p.bot, p.terhubung])).toEqual([
+      ["AI-1", true, true],
+      ["AI-2", true, true],
+      ["AI-3", true, true],
+    ]);
+  });
+
+  it("menolak jumlah bot di luar 0..BOT_BAWAAN atau bukan bilangan bulat", async () => {
+    for (const bot of [BOT_BAWAAN + 1, -1, 1.5, "3", true]) {
+      const res = await SELF.fetch(`${BASIS}/api/rooms`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ nama: "Ani", bot }),
+      });
+      expect(res.status).toBe(400);
+      expect(await json(res)).toEqual({
+        kode: "INVALID_MESSAGE",
+        pesan: PESAN_GALAT.INVALID_MESSAGE,
+      });
+    }
   });
 
   it("menolak nama tidak valid dengan 400 INVALID_NAME", async () => {

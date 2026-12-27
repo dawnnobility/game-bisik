@@ -4,6 +4,8 @@ Game kata mata-mata untuk 4–10 orang yang main dari HP masing-masing. Semua pe
 
 Satu orang membuka room dan mendapat kode empat huruf; yang lain gabung lewat kode atau link. Tidak ada yang perlu dipasang dan tidak ada akun. Diskusi terjadi secara lisan, entah tatap muka atau voice call; aplikasi ini meja dan wasitnya.
 
+Kalau teman belum lengkap, host bisa mengisi kursi dengan pemain AI dari lobby. Mau langsung main? Isi nama di beranda lalu tekan "Coba vs AI"; room langsung berisi kamu dan tiga pemain AI.
+
 ## Status
 
 Bisik live di [game-bisik.pcfajar01.workers.dev](https://game-bisik.pcfajar01.workers.dev), jalan di paket gratis Cloudflare Workers + Durable Objects SQLite. [Design doc](stages/01_design/output/2026-12-25-bisik-design.md) dan [rencana implementasi](stages/02_plan/output/plan.md) sudah disetujui 25 Desember 2026. Hasil build ada di [laporan build](stages/03_build/output/laporan.md), catatan rilis di [laporan rilis](stages/04_release/output/laporan.md). Aturan main, arsitektur, dan tampilan lengkapnya ada di design doc.
@@ -16,6 +18,14 @@ Bisik live di [game-bisik.pcfajar01.workers.dev](https://game-bisik.pcfajar01.wo
 4. Tahan kartu untuk mengintip kata rahasia. Saat giliran, kirim satu kata petunjuk; setelah semua dapat giliran, voting siapa mata-matanya.
 
 Diskusi tetap lisan, entah tatap muka atau voice call.
+
+## Lawan AI
+
+Isi nama di beranda, lalu tekan "Coba vs AI". Room langsung dibuat dengan kamu sebagai host dan tiga pemain AI bernama AI-1, AI-2, AI-3, jadi permainan bisa dimulai tanpa menunggu pemain lain.
+
+Di lobby, host bisa menekan "Tambah AI" untuk menambah pemain AI sampai room penuh (10 kursi), atau "Hapus" di samping nama pemain AI. Tombol itu tidak muncul untuk tamu. Pemain AI juga bisa dicampur dengan pemain manusia.
+
+Pemain AI dijalankan server dengan aturan tetap: tidak ada LLM eksternal dan tidak ada panggilan jaringan tambahan. Mereka menerima giliran petunjuk dan suara seperti pemain lain, memakai kata di kartunya sendiri untuk menyusun petunjuk dan memilih suara, dan tidak pernah menjadi host.
 
 ## Jalan lokal
 
@@ -44,6 +54,7 @@ Rilis ke Cloudflare memakai paket gratis Workers + Durable Objects (SQLite) sehi
 ## Aturan singkat
 
 - Room menampung 4–10 pemain. Host memulai permainan setelah minimal 4 pemain terhubung.
+- Pemain AI dihitung sebagai pemain terhubung. Host hanya bisa menambah atau menghapusnya saat fase lobby; pemain AI tidak pernah menjadi host dan tidak punya token sesi.
 - Tiap permainan punya satu mata-mata. Kartu semua pemain tampak sama; mata-mata tidak diberi tahu perannya.
 - Tiap pemain memegang kartunya untuk mengintip kata. Saat giliran, dia mengirim tepat satu petunjuk, maksimal 45 detik.
 - Setelah semua dapat giliran, pemain voting siapa mata-mata dalam 60 detik. Suara boleh diubah selama voting belum selesai.
@@ -54,7 +65,7 @@ Rilis ke Cloudflare memakai paket gratis Workers + Durable Objects (SQLite) sehi
 
 Klien: React 19, TypeScript, Vite 8, Tailwind CSS 4, Zustand, vite-plugin-pwa, Vitest. Tampilannya mengikuti kebiasaan proyek di folder `pemula/` (tidak ikut di repo ini): PWA mobile-first yang bisa dipasang ke layar utama.
 
-Server: satu Cloudflare Worker dengan satu Durable Object per room, WebSocket Hibernation API, dan alarm untuk semua tenggat. Semuanya masuk paket gratis Cloudflare dan tidak butuh kartu kredit.
+Server: satu Cloudflare Worker dengan satu Durable Object per room, WebSocket Hibernation API, dan alarm untuk semua tenggat. Semuanya masuk paket gratis Cloudflare dan tidak butuh kartu kredit. Aturan bot ada di `worker/game/bot.ts` dengan kamus petunjuk sendiri di `worker/game/kamus-bot.ts`; keduanya hanya hidup di server.
 
 ## Isi repo
 

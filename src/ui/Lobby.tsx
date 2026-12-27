@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, Copy, Crown, Link2, LogOut, Play, Users } from "lucide-react";
+import { Bot, Check, Copy, Crown, Link2, LogOut, Play, UserPlus, Users, X } from "lucide-react";
 import { MAKS_KURSI as KAPASITAS, MIN_PEMAIN, type RoomView } from "../../shared/protocol";
 import { urlUndangan } from "../lib/format";
 import { useRoom } from "../store/useRoom";
@@ -35,6 +35,9 @@ export default function Lobby({ view }: { view: RoomView }) {
   const host = view.playerId === view.hostId;
   const terhubung = view.pemain.filter((p) => p.terhubung).length;
   const kurang = Math.max(0, MIN_PEMAIN - terhubung);
+  const jumlahAi = view.pemain.filter((p) => p.bot).length;
+  const ruangTersisa = KAPASITAS - view.pemain.length;
+  const bolehTambahAi = host && ruangTersisa > 0 && status === "terhubung";
   const hostTerputus =
     view.hostId !== null && !view.pemain.find((p) => p.id === view.hostId)?.terhubung;
 
@@ -119,7 +122,8 @@ export default function Lobby({ view }: { view: RoomView }) {
 
             <div className="pl-5">
               <p className="text-sm leading-relaxed text-tinta/75">
-                Bagikan tautan ini ke teman-teman. Mereka cukup buka di HP dan isi nama.
+                Bagikan tautan ini ke teman-teman. Mereka cukup buka di HP dan isi nama. Host bisa
+                menambah pemain AI dari daftar pemain.
               </p>
               <p className="mt-2 break-all font-mono text-[11px] leading-relaxed text-tinta/55">
                 {urlUndangan(view.kode, typeof window === "undefined" ? "" : window.location.origin)}
@@ -171,13 +175,14 @@ export default function Lobby({ view }: { view: RoomView }) {
                 <li
                   key={p.id}
                   data-testid="pemain"
-                  className="baris-pemain animate-kiri flex items-center justify-between gap-3 px-3 py-2.5"
+                  data-bot={p.bot ? "true" : "false"}
+                  className="baris-pemain animate-kiri flex items-center justify-between gap-2 px-3 py-2.5"
                   data-saya={p.id === view.playerId ? "true" : "false"}
                   data-redup={!p.terhubung ? "true" : "false"}
                   style={{ animationDelay: `${Math.min(i, 8) * 35}ms` }}
                 >
                   <div className="flex min-w-0 items-center gap-2.5">
-                    <TokenNama nama={p.nama} redup={!p.terhubung} />
+                    <TokenNama nama={p.nama} redup={!p.terhubung} bot={p.bot} />
                     <span
                       className={
                         p.terhubung
@@ -187,6 +192,12 @@ export default function Lobby({ view }: { view: RoomView }) {
                     >
                       {p.nama}
                     </span>
+                    {p.bot && (
+                      <span className="lencana lencana-emas shrink-0">
+                        <Bot size={11} aria-hidden />
+                        AI
+                      </span>
+                    )}
                     {p.id === view.playerId && (
                       <span className="lencana lencana-kertas shrink-0">Kamu</span>
                     )}
@@ -207,13 +218,49 @@ export default function Lobby({ view }: { view: RoomView }) {
                         Host
                       </span>
                     )}
+                    {host && p.bot && (
+                      <button
+                        type="button"
+                        data-testid="hapus-bot"
+                        onClick={() => kirim({ t: "hapusBot", playerId: p.id })}
+                        disabled={status !== "terhubung"}
+                        aria-label={`Hapus ${p.nama}`}
+                        title="Hapus AI"
+                        className="ml-1 inline-flex min-h-8 items-center gap-1 rounded-full border border-kelabu/20 px-2 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-kelabu transition-colors hover:border-segel/60 hover:bg-segel/20 hover:text-kertas disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        <X size={12} aria-hidden />
+                        Hapus
+                      </button>
+                    )}
                   </div>
                 </li>
               ))}
             </ul>
 
+            {host && (
+              <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-kuningan/10 pt-3.5">
+                <button
+                  type="button"
+                  data-testid="tambah-bot"
+                  onClick={() => kirim({ t: "tambahBot" })}
+                  disabled={!bolehTambahAi}
+                  className="tombol tombol-hantu min-h-10 border-kuningan/35 px-3.5 py-2 text-sm font-semibold text-kuningan-2 hover:border-kuningan hover:bg-kuningan/10"
+                >
+                  <UserPlus size={15} aria-hidden />
+                  Tambah AI
+                </button>
+                <p className="text-xs leading-relaxed text-kelabu">
+                  {ruangTersisa > 0
+                    ? jumlahAi > 0
+                      ? `${jumlahAi} AI di daftar. Bisa dicampur dengan teman.`
+                      : "Kalau teman kurang, tambahkan AI."
+                    : "Room sudah penuh."}
+                </p>
+              </div>
+            )}
+
             {kurang > 0 && (
-              <p className="mt-4 flex items-start gap-2 border-t border-kuningan/10 pt-3 text-sm leading-relaxed text-kelabu">
+              <p className="mt-3 flex items-start gap-2 border-t border-kuningan/10 pt-3 text-sm leading-relaxed text-kelabu">
                 <span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-kuningan/70" />
                 Butuh minimal {MIN_PEMAIN} pemain. Ajak {kurang} orang lagi, ya.
               </p>

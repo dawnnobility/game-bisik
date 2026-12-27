@@ -21,7 +21,7 @@ test("A. Beranda: form, validasi lokal, alamat salah, error server", async ({ br
       nama: "beranda-kosong",
       judul: "Beranda kosong",
       deskripsi:
-        "Layar depan saat baru dibuka: judul Bisik, form buat room, dan form masuk pakai kode. Belum ada isian atau pesan.",
+        "Layar depan saat baru dibuka: judul Bisik, form buat room dengan pilihan Buat room dan Coba vs AI, serta form masuk pakai kode. Belum ada isian atau pesan.",
     });
 
     await page.getByRole("button", { name: "Buat room" }).click();

@@ -80,6 +80,7 @@ function pemainBaru(id: string, nama: string, tokenHash: string): Pemain {
     bergabungPada: T + 1,
     terputusPada: null,
     hapusPada: null,
+    bot: false,
   };
 }
 

@@ -19,7 +19,7 @@ test("B1. Lobby host sendirian: tombol terkunci dan salin kode/link", async ({ b
     nama: "lobby-host-sendirian",
     judul: "Lobby host, baru 1 pemain",
     deskripsi:
-      "Host baru membuat room. Kode dan tautan undangan tampil, daftar pemain berisi Ani (Kamu, Host), tombol Mulai permainan kelabu dan terkunci dengan keterangan Butuh 3 pemain lagi.",
+      "Host baru membuat room. Kode dan tautan undangan tampil, daftar pemain berisi Ani (Kamu, Host), tombol Mulai permainan kelabu dan terkunci dengan keterangan Butuh 3 pemain lagi. Di bawah daftar ada tombol Tambah AI untuk mengisi kursi dengan bot.",
   });
 
   await page.getByRole("button", { name: "Salin kode" }).click();
@@ -64,7 +64,7 @@ test("B2. Lobby 4 pemain, pemain terputus, host offline", async ({ browser }) =>
       nama: "lobby-tamu-4-pemain",
       judul: "Lobby tamu (bukan host)",
       deskripsi:
-        "Tampilan pemain biasa: kode dan tautan yang sama, daftar pemain dengan penanda Host pada Ani, dan kotak Menunggu host memulai… sebagai ganti tombol mulai.",
+        "Tampilan pemain biasa: kode dan tautan yang sama, daftar pemain dengan penanda Host pada Ani, dan kotak Menunggu host memulai… sebagai ganti tombol mulai. Tombol Tambah AI dan Hapus tidak muncul untuk tamu.",
     });
 
     // Dewi keluar; host harus melihat status terputus dan tombol mulai terkunci lagi.
@@ -113,7 +113,7 @@ test("B3. Lobby 10 pemain penuh dan penolakan pemain ke-11", async ({ browser })
       nama: "lobby-10-pemain-penuh",
       judul: "Lobby penuh, 10 pemain",
       deskripsi:
-        "Room terisi semua sepuluh kursi (Ani sampai Joko). Penghitung menunjukkan 10/10 dan tombol Mulai permainan menyala.",
+        "Room terisi semua sepuluh kursi (Ani sampai Joko). Penghitung menunjukkan 10/10, tombol Mulai permainan menyala, dan tombol Tambah AI nonaktif dengan keterangan Room sudah penuh.",
     });
 
     const ctx = await buatKonteks(browser);

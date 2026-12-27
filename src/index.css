@@ -337,6 +337,20 @@ body {
   background: linear-gradient(160deg, #1a2a24, #0d1915);
 }
 
+.token-nama[data-bot="true"] {
+  border-style: dashed;
+  border-color: rgba(244, 236, 217, 0.55);
+  border-radius: 3px 10px 3px 10px;
+  color: var(--color-latar);
+  background: linear-gradient(145deg, var(--color-kuningan-2), var(--color-kuningan));
+}
+
+.token-nama[data-bot="true"][data-redup="true"] {
+  color: var(--color-redup);
+  border-color: rgba(169, 184, 174, 0.35);
+  background: linear-gradient(160deg, #1a2a24, #0d1915);
+}
+
 .token-kecil {
   width: 28px;
   height: 28px;
