@@ -48,13 +48,13 @@ export function FasePetunjuk({ view }: { view: RoomView }): ReactElement | null 
           <p className="eyebrow text-kuningan">Urutan bisikan</p>
           <div aria-live="polite" role="status" className="mt-2">
             {giliranSaya ? (
-              <p className="flex items-start gap-2.5 font-judul text-[23px] font-black leading-[1.08] text-kuningan-2 sm:text-[25px]">
+              <p className="flex items-start gap-2 font-judul text-[23px] font-black leading-[1.08] text-kuningan-2 sm:text-[25px]">
                 <span aria-hidden className="titik-giliran mt-2 size-2.5 shrink-0 rounded-full bg-kuningan" />
                 <span>Giliranmu. Tulis satu kata petunjuk untuk pemain lain.</span>
               </p>
             ) : giliran ? (
-              <p className="flex items-start gap-2.5 text-[15px] leading-relaxed text-kelabu">
-                <span className="titik-menunggu mt-1.5 shrink-0 text-kuningan" aria-hidden>
+              <p className="flex items-start gap-2 text-[15px] leading-relaxed text-kelabu">
+                <span className="titik-menunggu mt-2 shrink-0 text-kuningan" aria-hidden>
                   <span />
                   <span />
                   <span />
@@ -84,7 +84,7 @@ export function FasePetunjuk({ view }: { view: RoomView }): ReactElement | null 
           </div>
         </div>
         <span
-          className="tabular shrink-0 rounded-[10px_10px_10px_3px] border border-kuningan/25 bg-black/25 px-2.5 py-1.5 font-mono text-xs font-bold text-kuningan-2"
+          className="tabular shrink-0 rounded-[10px_10px_10px_3px] border border-kuningan/25 bg-black/25 px-3 py-2 font-mono text-xs font-bold text-kuningan-2"
           aria-label={`${sudah} dari ${total} petunjuk masuk`}
         >
           {sudah}/{total}
@@ -113,7 +113,7 @@ export function FasePetunjuk({ view }: { view: RoomView }): ReactElement | null 
                 aria-hidden
                 className={[
                   "font-judul text-[1.35rem] font-black italic leading-none",
-                  sekarang ? "text-kuningan-2" : "text-kelabu/45",
+                  sekarang ? "text-kuningan-2" : "text-kelabu/75",
                 ].join(" ")}
               >
                 {String(i + 1).padStart(2, "0")}
@@ -121,8 +121,8 @@ export function FasePetunjuk({ view }: { view: RoomView }): ReactElement | null 
 
               <TokenNama nama={namaPemain} kecil bot={pemain?.bot === true} redup={!pemain?.terhubung} />
 
-              <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
-                <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+              <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-2">
+                <div className="flex min-w-0 flex-wrap items-center gap-2">
                   <span
                     className={[
                       "min-w-0 break-words text-[15px] font-semibold",
@@ -134,7 +134,7 @@ export function FasePetunjuk({ view }: { view: RoomView }): ReactElement | null 
                   </span>
                   {pemain?.bot && (
                     <span className="tag tag-ai shrink-0">
-                      <Bot size={10} aria-hidden />
+                      <Bot size={12} aria-hidden />
                       AI
                     </span>
                   )}
@@ -161,7 +161,7 @@ export function FasePetunjuk({ view }: { view: RoomView }): ReactElement | null 
                       Giliran sekarang
                     </span>
                   ) : (
-                    <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.14em] text-kelabu/55">
+                    <span className="shrink-0 font-mono text-xs uppercase tracking-[0.08em] text-kelabu/75">
                       Menunggu
                     </span>
                   )}
@@ -176,18 +176,18 @@ export function FasePetunjuk({ view }: { view: RoomView }): ReactElement | null 
         <form
           data-testid="form-petunjuk"
           onSubmit={kirimPetunjuk}
-          className="animate-masuk relative overflow-hidden rounded-[14px_14px_14px_4px] border border-kuningan/35 bg-black/30 p-3.5 sm:p-4"
+          className="animate-masuk relative overflow-hidden rounded-[14px_14px_14px_4px] border border-kuningan/35 bg-black/30 p-3 sm:p-4"
           noValidate
         >
-          <div className="mb-2.5 flex items-center justify-between gap-2">
+          <div className="mb-3 flex items-center justify-between gap-2">
             <label
               htmlFor="petunjuk"
-              className="flex items-center gap-1.5 text-sm font-bold text-kertas"
+              className="flex items-center gap-2 text-sm font-bold text-kertas"
             >
-              <MessageCircle size={15} aria-hidden className="text-kuningan" />
+              <MessageCircle size={16} aria-hidden className="text-kuningan" />
               Petunjukmu
             </label>
-            <span className="tabular font-mono text-[10px] text-kelabu/70">
+            <span className="tabular font-mono text-xs text-kelabu/80">
               {teks.length}/{PETUNJUK_MAKS}
             </span>
           </div>
@@ -214,9 +214,9 @@ export function FasePetunjuk({ view }: { view: RoomView }): ReactElement | null 
             <button
               type="submit"
               disabled={nonaktif}
-              className="btn btn-segel shrink-0 px-3.5 text-sm"
+              className="btn btn-segel shrink-0 px-4 text-sm"
             >
-              <Send size={15} aria-hidden />
+              <Send size={16} aria-hidden />
               Kirim petunjuk
             </button>
           </div>
@@ -225,7 +225,7 @@ export function FasePetunjuk({ view }: { view: RoomView }): ReactElement | null 
               {galatLokal}
             </p>
           )}
-          <p className="mt-2.5 text-xs leading-relaxed text-kelabu">
+          <p className="mt-3 text-xs leading-relaxed text-kelabu">
             Satu kata, 1–20 karakter: huruf, angka, atau tanda hubung. Jangan pakai kata di
             kartumu.
           </p>

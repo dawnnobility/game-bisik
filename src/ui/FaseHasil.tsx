@@ -72,7 +72,7 @@ export function FaseHasil({ view }: { view: RoomView }): ReactElement | null {
             {namaMataMata && (
               <p
                 data-testid="nama-mata-mata"
-                className="relative mt-3.5 inline-flex items-center gap-2 rounded-full border border-kertas/20 bg-black/25 px-3.5 py-1.5 text-sm text-kertas/90"
+                className="relative mt-4 inline-flex items-center gap-2 rounded-full border border-kertas/20 bg-black/25 px-4 py-2 text-sm text-kertas/90"
               >
                 <span
                   aria-hidden
@@ -88,16 +88,16 @@ export function FaseHasil({ view }: { view: RoomView }): ReactElement | null {
         )}
 
         {h.seri ? (
-          <div className="flex items-start gap-3 rounded-[14px_14px_14px_4px] border border-kuningan/25 bg-black/25 px-4 py-3.5">
+          <div className="flex items-start gap-3 rounded-[14px_14px_14px_4px] border border-kuningan/25 bg-black/25 px-4 py-4">
             <span className="segel-merk segel-kecil mt-0.5" aria-hidden>
               =
             </span>
             <div>
               <p className="eyebrow text-kuningan">Hasil putaran</p>
-              <p className="mt-1.5 font-judul text-[23px] font-black leading-[1.08] text-kertas">
+              <p className="mt-2 font-judul text-[23px] font-black leading-[1.08] text-kertas">
                 Seri — tidak ada yang tereliminasi.
               </p>
-              <p className="mt-1.5 text-sm text-kelabu">
+              <p className="mt-2 text-sm text-kelabu">
                 Suara terbagi rata. Lanjut ke babak baru.
               </p>
             </div>
@@ -106,7 +106,7 @@ export function FaseHasil({ view }: { view: RoomView }): ReactElement | null {
           <div
             className={[
               "animate-hempas relative overflow-hidden rounded-[16px_16px_16px_4px] border border-segel/35 bg-gradient-to-br from-[#3b1712] via-[#261411] to-black/40",
-              h.final ? "px-4 py-3.5" : "px-4 py-4 sm:px-5 sm:py-5",
+              h.final ? "px-4 py-4" : "px-4 py-4 sm:px-5 sm:py-5",
             ].join(" ")}
           >
             <span
@@ -116,7 +116,7 @@ export function FaseHasil({ view }: { view: RoomView }): ReactElement | null {
               Tersingkir
             </span>
             <p className="eyebrow text-[#f0a394]">Hasil putaran</p>
-            <div className="mt-2 flex flex-wrap items-center gap-2.5 pr-24 sm:pr-28">
+            <div className="mt-2 flex flex-wrap items-center gap-2 pr-24 sm:pr-28">
               <p
                 data-testid="eliminasi"
                 className={[
@@ -145,33 +145,33 @@ export function FaseHasil({ view }: { view: RoomView }): ReactElement | null {
       </div>
 
       <div className="space-y-2">
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
           <h3 className="eyebrow shrink-0 text-kelabu/85">Papan suara</h3>
           <span aria-hidden className="h-px flex-1 bg-kuningan/20" />
         </div>
-        <ul className="grid gap-1.5 sm:grid-cols-2">
+        <ul className="grid gap-2 sm:grid-cols-2">
           {h.papan.map((b) => (
             <li key={b.pemilihId} data-testid="baris-suara" className="baris-suara">
-              <span className="flex min-w-0 items-center gap-1.5">
+              <span className="flex min-w-0 items-center gap-2">
                 <span className="truncate text-sm font-semibold text-kertas">
                   {nama(b.pemilihId)}
                 </span>
                 {pemainById.get(b.pemilihId)?.bot && (
-                  <Bot size={11} className="shrink-0 text-kuningan" aria-label="AI" />
+                  <Bot size={12} className="shrink-0 text-kuningan" aria-label="AI" />
                 )}
               </span>
-              <span className="flex min-w-0 flex-1 items-center justify-end gap-1.5 text-kelabu">
-                <ArrowRight size={13} className="shrink-0 text-kuningan/60" aria-hidden />
+              <span className="flex min-w-0 flex-1 items-center justify-end gap-2 text-kelabu">
+                <ArrowRight size={12} className="shrink-0 text-kuningan/60" aria-hidden />
                 <span
                   className={[
                     "min-w-0 truncate text-sm",
-                    b.targetId ? "font-semibold text-kertas" : "italic text-kelabu",
+                    b.targetId ? "font-semibold text-kertas" : "text-kelabu",
                   ].join(" ")}
                 >
                   {b.targetId ? nama(b.targetId) : "tidak memilih"}
                 </span>
                 {b.targetId && pemainById.get(b.targetId)?.bot && (
-                  <Bot size={11} className="shrink-0 text-kuningan" aria-label="AI" />
+                  <Bot size={12} className="shrink-0 text-kuningan" aria-label="AI" />
                 )}
               </span>
             </li>
@@ -182,11 +182,11 @@ export function FaseHasil({ view }: { view: RoomView }): ReactElement | null {
       {h.final && (
         <>
           <div className="space-y-2">
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2">
               <h3 className="eyebrow shrink-0 text-kelabu/85">Kata rahasia</h3>
               <span aria-hidden className="h-px flex-1 bg-kuningan/20" />
             </div>
-            <div className="grid gap-2.5 sm:grid-cols-2">
+            <div className="grid gap-2 sm:grid-cols-2">
               <div className="papan-kata papan-kata-warga">
                 <p className="eyebrow eyebrow-kertas">Kata warga</p>
                 <p
@@ -209,14 +209,14 @@ export function FaseHasil({ view }: { view: RoomView }): ReactElement | null {
           </div>
 
           <div className="space-y-2">
-            <div className="flex items-center gap-2.5">
-              <h3 className="eyebrow flex shrink-0 items-center gap-1.5 text-kelabu/85">
-                <Trophy size={13} aria-hidden className="text-kuningan" />
+            <div className="flex items-center gap-2">
+              <h3 className="eyebrow flex shrink-0 items-center gap-2 text-kelabu/85">
+                <Trophy size={12} aria-hidden className="text-kuningan" />
                 Peringkat
               </h3>
               <span aria-hidden className="h-px flex-1 bg-kuningan/20" />
             </div>
-            <ol className="space-y-1.5">
+            <ol className="space-y-2">
               {peringkat.map(({ x }, idx) => (
                 <li
                   key={x.id}
@@ -250,12 +250,12 @@ export function FaseHasil({ view }: { view: RoomView }): ReactElement | null {
                   )}
                   {x.bot && (
                     <span className="tag tag-ai shrink-0">
-                      <Bot size={10} aria-hidden />
+                      <Bot size={12} aria-hidden />
                       AI
                     </span>
                   )}
                   {idx === 0 && (
-                    <Crown size={14} aria-hidden className="shrink-0 text-kuningan" />
+                    <Crown size={16} aria-hidden className="shrink-0 text-kuningan" />
                   )}
                   <span
                     data-testid="skor-peringkat"
@@ -281,11 +281,11 @@ export function FaseHasil({ view }: { view: RoomView }): ReactElement | null {
               className="btn btn-segel min-h-12 w-full text-base"
             >
               Babak berikutnya
-              <ArrowRight size={18} aria-hidden />
+              <ArrowRight size={16} aria-hidden />
             </button>
           ) : (
             <p
-              className="flex items-center justify-center gap-2.5 rounded-[12px_12px_12px_4px] border border-dashed border-kuningan/20 px-4 py-3.5 text-center text-sm text-kelabu"
+              className="flex items-center justify-center gap-2 rounded-[12px_12px_12px_4px] border border-dashed border-kuningan/20 px-4 py-4 text-center text-sm text-kelabu"
               role="status"
             >
               <span className="titik-menunggu text-kuningan" aria-hidden>
@@ -304,7 +304,7 @@ export function FaseHasil({ view }: { view: RoomView }): ReactElement | null {
               disabled={nonaktif || kurang > 0}
               className="btn btn-segel min-h-12 w-full text-base"
             >
-              <RotateCcw size={17} aria-hidden />
+              <RotateCcw size={16} aria-hidden />
               Main lagi
             </button>
             {kurang > 0 && (
@@ -315,7 +315,7 @@ export function FaseHasil({ view }: { view: RoomView }): ReactElement | null {
           </>
         ) : (
           <p
-            className="flex items-center justify-center gap-2.5 rounded-[12px_12px_12px_4px] border border-dashed border-kuningan/20 px-4 py-3.5 text-center text-sm text-kelabu"
+            className="flex items-center justify-center gap-2 rounded-[12px_12px_12px_4px] border border-dashed border-kuningan/20 px-4 py-4 text-center text-sm text-kelabu"
             role="status"
           >
             <span className="titik-menunggu text-kuningan" aria-hidden>

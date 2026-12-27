@@ -9,7 +9,7 @@ export function StatusKoneksi() {
   if (status === "offline") {
     return (
       <div role="alert" className="pita-koneksi" data-jenis="offline">
-        <WifiOff size={15} aria-hidden className="shrink-0 text-[#f08b79]" />
+        <WifiOff size={16} aria-hidden className="shrink-0 text-[#f08b79]" />
         <span>Kamu sedang offline — sambungkan lagi untuk lanjut main</span>
       </div>
     );
@@ -42,7 +42,7 @@ export function StatusKoneksi() {
       aria-label="Status koneksi: terhubung"
       title="Terhubung"
     >
-      <Wifi size={13} aria-hidden className="text-kuningan" />
+      <Wifi size={12} aria-hidden className="text-kuningan" />
       <span>Terhubung</span>
     </div>
   );

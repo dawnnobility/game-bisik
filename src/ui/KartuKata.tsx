@@ -71,7 +71,7 @@ export function KartuKata({ kata, selaluTerbuka }: Props): ReactElement | null {
         <div className="kartu-depan relative flex h-full min-h-[214px] flex-col justify-between px-5 py-5 sm:px-7 sm:py-6">
           <div className="flex items-center justify-between gap-3">
             <span className="eyebrow eyebrow-kertas">Kata rahasiamu</span>
-            <span className="stempel text-segel-2/85" aria-hidden>
+            <span className="stempel text-segel-2" aria-hidden>
               {selaluTerbuka ? "Terbuka" : "Terlihat"}
             </span>
           </div>
@@ -85,7 +85,7 @@ export function KartuKata({ kata, selaluTerbuka }: Props): ReactElement | null {
             </p>
           </div>
 
-          <p className="text-center text-[13px] leading-snug text-tinta/62">
+          <p className="text-center text-[13px] leading-snug text-tinta/72">
             {selaluTerbuka
               ? "Kata rahasiamu terbuka setelah permainan selesai."
               : "Tahan terus untuk mengintip. Lepas untuk menutup lagi."}
@@ -95,7 +95,7 @@ export function KartuKata({ kata, selaluTerbuka }: Props): ReactElement | null {
         <div className="kartu-belakang relative flex min-h-[214px] flex-col justify-between overflow-hidden px-5 py-5">
           <div className="flex items-center justify-between gap-3">
             <span className="stempel text-kuningan-2/90">Rahasia</span>
-            <span className="font-mono text-[9px] font-bold uppercase tracking-[0.22em] text-kertas/35">
+            <span className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-kertas/65">
               Bisik
             </span>
           </div>
@@ -118,16 +118,16 @@ export function KartuKata({ kata, selaluTerbuka }: Props): ReactElement | null {
             <p className="relative font-judul text-[1.75rem] font-black italic leading-none text-kertas sm:text-[2rem]">
               Tahan untuk mengintip
             </p>
-            <p className="relative mt-2 font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-kertas/45">
+            <p className="relative mt-2 font-mono text-xs font-semibold uppercase tracking-[0.1em] text-kertas/70">
               Cuma untuk matamu
             </p>
           </div>
 
           <div className="flex items-center justify-between gap-3">
-            <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-kertas/30">
+            <span className="font-mono text-xs uppercase tracking-[0.08em] text-kertas/65">
               Jangan diperlihatkan
             </span>
-            <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-kertas/30">
+            <span className="font-mono text-xs uppercase tracking-[0.08em] text-kertas/65">
               Tahan
             </span>
           </div>

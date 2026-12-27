@@ -23,24 +23,24 @@ test("B1. Lobby host sendirian: tombol terkunci dan salin kode/link", async ({ b
   });
 
   await page.getByRole("button", { name: "Salin kode" }).click();
-  await expect(page.getByRole("button", { name: "Tersalin!" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Tersalin" })).toBeVisible();
   await tangkap(page, {
     grup: "B",
     nama: "lobby-salin-kode",
-    judul: "Salin kode: umpan balik Tersalin!",
+    judul: "Salin kode: umpan balik Tersalin",
     deskripsi:
-      "Setelah Salin kode ditekan dan clipboard berhasil ditulis, tombol berubah menjadi Tersalin! dengan ikon centang selama dua detik.",
+      "Setelah Salin kode ditekan dan clipboard berhasil ditulis, tombol berubah menjadi Tersalin dengan ikon centang selama dua detik.",
   });
 
   await page.getByRole("button", { name: "Salin link" }).click();
   await expect(page.getByRole("button", { name: "Salin kode" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Tersalin!" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Tersalin" })).toBeVisible();
   await tangkap(page, {
     grup: "B",
     nama: "lobby-salin-link",
-    judul: "Salin link: umpan balik Tersalin!",
+    judul: "Salin link: umpan balik Tersalin",
     deskripsi:
-      "Setelah Salin link ditekan, tombol Salin link yang berubah menjadi Tersalin!, sementara tombol Salin kode sudah kembali normal.",
+      "Setelah Salin link ditekan, tombol Salin link yang berubah menjadi Tersalin, sementara tombol Salin kode sudah kembali normal.",
   });
   await ctx.close();
 });

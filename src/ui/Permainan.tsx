@@ -35,7 +35,7 @@ export default function Permainan(): ReactElement | null {
         <Merek kode={view.kode}>
           {jumlahAi > 0 && (
             <span className="tag tag-emas shrink-0">
-              <Bot size={11} aria-hidden />
+              <Bot size={12} aria-hidden />
               {jumlahAi} AI
             </span>
           )}
@@ -55,7 +55,7 @@ export default function Permainan(): ReactElement | null {
         <div
           role="alert"
           data-testid="galat"
-          className="animate-getar flex items-start justify-between gap-3 rounded-[12px_12px_12px_3px] border border-segel/55 bg-segel/15 px-3.5 py-2.5 text-sm text-kertas"
+          className="animate-getar flex items-start justify-between gap-3 rounded-[12px_12px_12px_3px] border border-segel/55 bg-segel/15 px-4 py-3 text-sm text-kertas"
         >
           <p className="leading-relaxed">{galat.pesan}</p>
           <button
@@ -64,7 +64,7 @@ export default function Permainan(): ReactElement | null {
             aria-label="Tutup pesan"
             className="grid size-7 shrink-0 place-items-center rounded-md text-kertas/80 transition hover:bg-segel/25 hover:text-kertas"
           >
-            <X size={15} aria-hidden />
+            <X size={16} aria-hidden />
           </button>
         </div>
       )}

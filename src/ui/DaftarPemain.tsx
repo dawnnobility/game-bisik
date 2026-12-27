@@ -19,20 +19,20 @@ export function DaftarPemain({ view }: { view: RoomView }): ReactElement {
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="eyebrow text-kuningan">Berkas peserta</p>
-          <h2 className="mt-1.5 flex items-center gap-2 font-judul text-[26px] font-black leading-none text-kertas">
-            <Users size={18} aria-hidden className="text-kuningan" />
+          <h2 className="mt-2 flex items-center gap-2 font-judul text-[26px] font-black leading-none text-kertas">
+            <Users size={16} aria-hidden className="text-kuningan" />
             Pemain
           </h2>
         </div>
         <span
-          className="tabular rounded-full border border-kuningan/20 bg-kuningan/8 px-2.5 py-1 font-mono text-[11px] font-bold text-kuningan-2"
+          className="tabular rounded-full border border-kuningan/20 bg-kuningan/8 px-3 py-1 font-mono text-xs font-bold text-kuningan-2"
           aria-label={`${terhubung} dari ${view.pemain.length} pemain terhubung`}
         >
           {terhubung}/{view.pemain.length}
         </span>
       </div>
 
-      <ul className="mt-4 space-y-1.5">
+      <ul className="mt-4 space-y-2">
         {view.pemain.map((x) => {
           const saya = x.id === view.playerId;
           const dapatGiliran = giliran === x.id;
@@ -67,7 +67,7 @@ export function DaftarPemain({ view }: { view: RoomView }): ReactElement {
                   </span>
                   {x.bot && (
                     <span className="tag tag-ai shrink-0">
-                      <Bot size={10} aria-hidden />
+                      <Bot size={12} aria-hidden />
                       AI
                     </span>
                   )}
@@ -83,10 +83,10 @@ export function DaftarPemain({ view }: { view: RoomView }): ReactElement {
                 </span>
               </div>
 
-              <div className="mt-1.5 flex flex-wrap items-center gap-1.5 pl-[36px]">
+              <div className="mt-2 flex flex-wrap items-center gap-2 pl-[36px]">
                 {x.host && (
                   <span className="tag tag-emas">
-                    <Crown size={10} aria-hidden />
+                    <Crown size={12} aria-hidden />
                     Host
                   </span>
                 )}

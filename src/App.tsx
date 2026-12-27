@@ -63,7 +63,7 @@ function LayarGabung({ kode }: { kode: string }) {
           <h1 className="relative font-judul text-[32px] font-black leading-tight tracking-tight text-kertas">
             Menyambung ke room
           </h1>
-          <p className="relative flex items-center justify-center gap-2.5 text-sm text-kelabu">
+          <p className="relative flex items-center justify-center gap-2 text-sm text-kelabu">
             <span className="titik-menunggu text-kuningan" aria-hidden>
               <span />
               <span />
@@ -77,7 +77,7 @@ function LayarGabung({ kode }: { kode: string }) {
           onClick={() => ke("/")}
           className="btn btn-garis btn-tipis mx-auto text-kelabu hover:text-kertas"
         >
-          <ArrowLeft size={14} aria-hidden />
+          <ArrowLeft size={16} aria-hidden />
           Batal
         </button>
       </main>
@@ -117,10 +117,10 @@ function LayarGabung({ kode }: { kode: string }) {
             className="kode-room mt-2 block w-full border-0 bg-transparent p-0 text-[clamp(2.8rem,14vw,4.1rem)] outline-none"
           />
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-            <span className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-tinta/45">
+            <span className="font-mono text-xs font-bold uppercase tracking-[0.08em] text-tinta/70">
               Sudah terisi dari tautan
             </span>
-            <span aria-hidden className="stempel text-segel-2/75">
+            <span aria-hidden className="stempel text-segel-2">
               Khusus tamu
             </span>
           </div>
@@ -132,7 +132,7 @@ function LayarGabung({ kode }: { kode: string }) {
       <form
         onSubmit={kirim}
         noValidate
-        className="panel panel-gelap relative z-10 -mt-16 space-y-3.5 p-5 sm:p-6"
+        className="panel panel-gelap relative z-10 -mt-16 space-y-4 p-5 sm:p-6"
       >
         <div>
           <label htmlFor="nama" className="eyebrow block text-kelabu">
@@ -163,9 +163,9 @@ function LayarGabung({ kode }: { kode: string }) {
           <p
             role="alert"
             data-testid="galat"
-            className="animate-getar flex items-start gap-2.5 rounded-[11px_11px_11px_3px] border border-segel/55 bg-segel/15 px-3.5 py-2.5 text-sm leading-snug text-kertas"
+            className="animate-getar flex items-start gap-2 rounded-[11px_11px_11px_3px] border border-segel/55 bg-segel/15 px-4 py-3 text-sm leading-snug text-kertas"
           >
-            <span aria-hidden className="mt-1.5 size-1.5 shrink-0 rounded-full bg-[#ff8b74]" />
+            <span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-[#ff8b74]" />
             <span>{galatLokal ?? galat?.pesan}</span>
           </p>
         )}
@@ -176,7 +176,7 @@ function LayarGabung({ kode }: { kode: string }) {
           className="btn btn-segel min-h-12 w-full text-base"
         >
           Gabung
-          <ArrowRight size={18} aria-hidden />
+          <ArrowRight size={16} aria-hidden />
         </button>
       </form>
 
@@ -185,7 +185,7 @@ function LayarGabung({ kode }: { kode: string }) {
         onClick={() => ke("/")}
         className="btn btn-garis btn-tipis mx-auto text-kelabu hover:text-kertas"
       >
-        <ArrowLeft size={14} aria-hidden />
+        <ArrowLeft size={16} aria-hidden />
         Batal
       </button>
     </main>
@@ -213,7 +213,7 @@ function LayarDigantikan({ kode }: { kode: string }) {
           Satu pemain cuma bisa memakai satu layar. Sambung lagi di sini kalau mau lanjut dari
           perangkat ini.
         </p>
-        <span aria-hidden className="stempel relative mt-5 inline-flex text-segel-2/75">
+        <span aria-hidden className="stempel relative mt-5 inline-flex text-segel-2">
           Sesi ganda
         </span>
       </section>
@@ -233,7 +233,7 @@ function LayarDigantikan({ kode }: { kode: string }) {
         }}
         className="btn btn-garis btn-tipis mx-auto text-kelabu hover:text-kertas"
       >
-        <ArrowLeft size={14} aria-hidden />
+        <ArrowLeft size={16} aria-hidden />
         Kembali ke beranda
       </button>
     </main>

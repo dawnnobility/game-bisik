@@ -19,7 +19,7 @@ export function Merek({
   children?: ReactNode;
 }): ReactElement {
   return (
-    <div className="flex min-w-0 items-center gap-2.5">
+    <div className="flex min-w-0 items-center gap-2">
       <span className="grid size-8 shrink-0 place-items-center rounded-[9px_9px_9px_2px] border border-kuningan/50 bg-segel text-[15px] font-black leading-none text-[#fff6e4] shadow-[0_2px_0_#8e2415]">
         B
       </span>
@@ -28,7 +28,7 @@ export function Merek({
       </span>
       {kode && (
         <span className="chip-room ml-0.5">
-          <Hash size={11} aria-hidden />
+          <Hash size={12} aria-hidden />
           {kode}
         </span>
       )}

@@ -33,7 +33,7 @@ export function TokenNama({
       data-bot={bot ? "true" : "false"}
       aria-hidden
     >
-      {bot ? <Bot size={kecil ? 14 : besar ? 26 : 18} strokeWidth={2.3} /> : inisial}
+      {bot ? <Bot size={kecil ? 12 : besar ? 24 : 16} /> : inisial}
     </span>
   );
 }

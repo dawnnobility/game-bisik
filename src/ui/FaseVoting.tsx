@@ -56,18 +56,18 @@ export function FaseVoting({ view }: { view: RoomView }): ReactElement | null {
           >
             <TokenNama nama={x.nama} kecil bot={x.bot} />
             <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="text-sm font-bold text-kertas">{x.nama}</span>
                 {x.bot && (
                   <span className="tag tag-ai shrink-0">
-                    <Bot size={10} aria-hidden />
+                    <Bot size={12} aria-hidden />
                     AI
                   </span>
                 )}
                 {x.id === view.playerId && <span className="tag tag-emas shrink-0">Kamu</span>}
               </div>
               <span className="petunjuk-kutip mt-2 block" data-kosong={kosong ? "true" : "false"}>
-                <span className="eyebrow block text-kuningan/75">Petunjuk</span>
+                <span className="eyebrow block text-kuningan">Petunjuk</span>
                 <span
                   data-testid="teks-petunjuk-voting"
                   className="nilai-petunjuk mt-1 block break-words font-judul text-[1.3rem] font-black italic leading-[1.1] text-kuningan-2"
@@ -94,11 +94,11 @@ export function FaseVoting({ view }: { view: RoomView }): ReactElement | null {
             aria-hidden
             className="grid size-10 shrink-0 place-items-center rounded-[10px_10px_10px_3px] border border-kuningan/25 bg-kuningan/10 text-kuningan"
           >
-            <Vote size={18} />
+            <Vote size={16} />
           </span>
           <div>
             <p className="eyebrow text-kuningan">Mode penonton</p>
-            <p className="mt-1.5 text-[15px] leading-relaxed text-kelabu" role="status">
+            <p className="mt-2 text-[15px] leading-relaxed text-kelabu" role="status">
               {saya?.peserta
                 ? "Kamu sudah tereliminasi. Tunggu pemain lain memilih."
                 : "Kamu penonton di babak ini. Tunggu pemain lain memilih."}
@@ -109,7 +109,7 @@ export function FaseVoting({ view }: { view: RoomView }): ReactElement | null {
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-2">
             <h3 className="eyebrow text-kuningan">Petunjuk tiap pemain</h3>
-            <span className="font-mono text-[10px] text-kelabu/65">Ringkasan babak ini</span>
+            <span className="font-mono text-xs text-kelabu/75">Ringkasan babak ini</span>
           </div>
           {papanPenonton}
         </div>
@@ -123,8 +123,8 @@ export function FaseVoting({ view }: { view: RoomView }): ReactElement | null {
           </p>
           <div className="mt-2 h-1 overflow-hidden rounded-full bg-black/35" aria-hidden>
             <div
-              className="h-full rounded-full bg-gradient-to-r from-kuningan to-kuningan-2 transition-[width] duration-500"
-              style={{ width: `${sudahPersen}%` }}
+              className="h-full origin-left rounded-full bg-gradient-to-r from-kuningan to-kuningan-2 transition-transform duration-500"
+              style={{ transform: `scaleX(${sudahPersen / 100})` }}
             />
           </div>
         </div>
@@ -140,8 +140,8 @@ export function FaseVoting({ view }: { view: RoomView }): ReactElement | null {
     >
       <div className="space-y-2">
         <p className="eyebrow text-kuningan">Voting · Babak {babak}</p>
-        <h2 className="flex items-center gap-2.5 font-judul text-[28px] font-black leading-none tracking-tight text-kertas sm:text-[31px]">
-          <Vote size={22} aria-hidden className="shrink-0 text-segel" />
+        <h2 className="flex items-center gap-2 font-judul text-[28px] font-black leading-none tracking-tight text-kertas sm:text-[31px]">
+          <Vote size={24} aria-hidden className="shrink-0 text-segel" />
           Siapa mata-matanya?
         </h2>
         <p
@@ -155,7 +155,7 @@ export function FaseVoting({ view }: { view: RoomView }): ReactElement | null {
           {namaSuaraSaya && (
             <span
               aria-hidden
-              className="mt-1.5 size-1.5 shrink-0 rounded-full bg-kuningan shadow-[0_0_0_3px_rgba(233,174,68,0.18)]"
+              className="mt-2 size-1.5 shrink-0 rounded-full bg-kuningan shadow-[0_0_0_3px_rgba(233,174,68,0.18)]"
             />
           )}
           <span>
@@ -169,10 +169,10 @@ export function FaseVoting({ view }: { view: RoomView }): ReactElement | null {
       <div className="space-y-2">
         <div className="flex items-center justify-between gap-2">
           <h3 className="eyebrow text-kuningan">Petunjuk tiap pemain</h3>
-          <span className="font-mono text-[10px] text-kelabu/65">Baca dulu, baru pilih</span>
+          <span className="font-mono text-xs text-kelabu/75">Baca dulu, baru pilih</span>
         </div>
 
-        <div className="grid gap-2.5 sm:grid-cols-2">
+        <div className="grid gap-2 sm:grid-cols-2">
           {aktif.map((x, i) => {
             const sayaSendiri = x.id === view.playerId;
             const { ada, teks } = petunjukUntuk(x.id);
@@ -189,10 +189,10 @@ export function FaseVoting({ view }: { view: RoomView }): ReactElement | null {
                   className="kartu-coblos kartu-diri animate-kiri"
                   style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}
                 >
-                  <span className="flex w-full items-start gap-3 p-3 sm:p-3.5">
+                  <span className="flex w-full items-start gap-3 p-3 sm:p-3">
                     <TokenNama nama={x.nama} bot={x.bot} />
                     <div className="min-w-0 flex-1">
-                      <span className="flex items-center gap-1.5">
+                      <span className="flex items-center gap-2">
                         <span className="truncate text-[15px] font-bold text-kertas">{x.nama}</span>
                         <span className="tag tag-emas shrink-0">Kamu</span>
                       </span>
@@ -200,7 +200,7 @@ export function FaseVoting({ view }: { view: RoomView }): ReactElement | null {
                         className="petunjuk-kutip mt-2 block"
                         data-kosong={kosong ? "true" : "false"}
                       >
-                        <span className="eyebrow block text-kuningan/75">Petunjukmu</span>
+                        <span className="eyebrow block text-kuningan">Petunjukmu</span>
                         <span
                           data-testid="teks-petunjuk-voting"
                           className="nilai-petunjuk mt-1 block break-words font-judul text-[1.45rem] font-black italic leading-[1.08] text-kuningan-2"
@@ -208,7 +208,7 @@ export function FaseVoting({ view }: { view: RoomView }): ReactElement | null {
                           {teks ?? (ada ? "lewat" : "belum ada petunjuk")}
                         </span>
                       </span>
-                      <span className="mt-2.5 block font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-kelabu/55">
+                      <span className="mt-3 block font-mono text-xs font-bold uppercase tracking-[0.08em] text-kelabu/75">
                         Tidak ikut dipilih
                       </span>
                     </div>
@@ -232,14 +232,14 @@ export function FaseVoting({ view }: { view: RoomView }): ReactElement | null {
                 className="kartu-coblos animate-kiri"
                 style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}
               >
-                <span className="flex w-full items-start gap-3 p-3 sm:p-3.5">
+                <span className="flex w-full items-start gap-3 p-3 sm:p-3">
                   <TokenNama nama={x.nama} bot={x.bot} />
                   <div className="min-w-0 flex-1">
-                    <span className="flex items-center gap-1.5">
+                    <span className="flex items-center gap-2">
                       <span className="truncate text-[15px] font-bold text-kertas">{x.nama}</span>
                       {x.bot && (
                         <span className="tag tag-ai shrink-0">
-                          <Bot size={10} aria-hidden />
+                          <Bot size={12} aria-hidden />
                           AI
                         </span>
                       )}
@@ -249,7 +249,7 @@ export function FaseVoting({ view }: { view: RoomView }): ReactElement | null {
                       className="petunjuk-kutip mt-2 block"
                       data-kosong={kosong ? "true" : "false"}
                     >
-                      <span className="eyebrow block text-kuningan/75">Petunjuk</span>
+                      <span className="eyebrow block text-kuningan">Petunjuk</span>
                       <span
                         data-testid="petunjuk-target"
                         className="nilai-petunjuk mt-1 block break-words font-judul text-[1.45rem] font-black italic leading-[1.08] text-kuningan-2"
@@ -261,7 +261,7 @@ export function FaseVoting({ view }: { view: RoomView }): ReactElement | null {
                   <span className="flex shrink-0 flex-col items-center gap-2 self-start pt-0.5">
                     {dipilih ? (
                       <span className="animate-pop grid size-6 place-items-center rounded-full bg-kuningan text-latar">
-                        <Check size={14} strokeWidth={3} aria-hidden />
+                        <Check size={16} strokeWidth={3} aria-hidden />
                       </span>
                     ) : (
                       <span
@@ -283,31 +283,31 @@ export function FaseVoting({ view }: { view: RoomView }): ReactElement | null {
         disabled={pilihan === null || nonaktif}
         className="btn btn-segel min-h-12 w-full text-base"
       >
-        <Vote size={17} aria-hidden />
+        <Vote size={16} aria-hidden />
         Kirim suara
       </button>
 
-      <div className="space-y-2 border-t border-kuningan/10 pt-3.5">
+      <div className="space-y-2 border-t border-kuningan/10 pt-4">
         <div className="flex items-center justify-between gap-2">
           <p className="eyebrow text-kelabu/80">Pemilih</p>
-          <span className="tabular font-mono text-[11px] font-bold text-kelabu/80">
+          <span className="tabular font-mono text-xs font-bold text-kelabu/80">
             {p.sudahBersuara.length} dari {aktif.length}
           </span>
         </div>
         <div className="h-1 overflow-hidden rounded-full bg-black/35" aria-hidden>
           <div
-            className="h-full rounded-full bg-gradient-to-r from-kuningan to-kuningan-2 transition-[width] duration-500"
-            style={{ width: `${sudahPersen}%` }}
+            className="h-full origin-left rounded-full bg-gradient-to-r from-kuningan to-kuningan-2 transition-transform duration-500"
+            style={{ transform: `scaleX(${sudahPersen / 100})` }}
           />
         </div>
-        <ul className="flex flex-wrap gap-x-3.5 gap-y-1.5">
+        <ul className="flex flex-wrap gap-x-4 gap-y-2">
           {aktif.map((x) => {
             const sudah = p.sudahBersuara.includes(x.id);
             return (
               <li
                 key={x.id}
                 className={[
-                  "flex items-center gap-1.5 text-xs",
+                  "flex items-center gap-2 text-xs",
                   sudah ? "text-kuningan-2" : "text-kelabu",
                 ].join(" ")}
               >

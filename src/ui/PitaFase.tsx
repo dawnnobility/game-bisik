@@ -78,7 +78,7 @@ export function PitaFase({ babak, fase, batasWaktu, sekarang }: Props): ReactEle
     <section
       data-testid="pita-fase"
       data-fase={fase}
-      className="pita-fase px-4 py-3.5 sm:px-5 sm:py-4"
+      className="pita-fase px-4 py-4 sm:px-5"
     >
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
@@ -97,9 +97,9 @@ export function PitaFase({ babak, fase, batasWaktu, sekarang }: Props): ReactEle
             role="timer"
             aria-label="Sisa waktu"
             className={[
-              "tabular inline-flex min-w-[4.6rem] shrink-0 items-center justify-center rounded-[10px_10px_10px_3px] border px-2.5 py-2 font-mono text-base font-extrabold leading-none sm:text-lg",
+              "tabular inline-flex min-w-[4.6rem] shrink-0 items-center justify-center rounded-[10px_10px_10px_3px] border px-3 py-2 font-mono text-base font-extrabold leading-none sm:text-lg",
               mendesak
-                ? "mendesak border-segel/60 bg-segel/20 text-[#ffc4b8]"
+                ? "border-segel/60 bg-segel/20 text-[#ffc4b8]"
                 : "border-kuningan/35 bg-kuningan/12 text-kuningan-2",
             ].join(" ")}
           >
@@ -115,17 +115,17 @@ export function PitaFase({ babak, fase, batasWaktu, sekarang }: Props): ReactEle
         >
           <div
             className={[
-              "h-full rounded-full transition-[width] duration-300 ease-linear",
-              mendesak ? "garis-waktu bg-segel" : "garis-waktu bg-gradient-to-r from-kuningan to-kuningan-2",
+              "garis-waktu h-full origin-left rounded-full",
+              mendesak ? "bg-segel" : "bg-gradient-to-r from-kuningan to-kuningan-2",
             ].join(" ")}
-            style={{ width: `${persen}%` }}
+            style={{ transform: `scaleX(${persen / 100})` }}
           />
         </div>
       )}
 
-      <div className="langkah-fase mt-3.5" aria-hidden>
+      <div className="langkah-fase mt-4" aria-hidden>
         {URUTAN.map((f, i) => (
-          <div key={f} className="flex flex-1 flex-col gap-1.5">
+          <div key={f} className="flex flex-1 flex-col gap-2">
             <span
               className="langkah-titik"
               data-aktif={f === fase ? "true" : "false"}
@@ -134,8 +134,8 @@ export function PitaFase({ babak, fase, batasWaktu, sekarang }: Props): ReactEle
             <span
               data-label={`${String(i + 1).padStart(2, "0")} ${LABEL_FASE[f]}`}
               className={[
-                "langkah-nama font-mono text-[9px] font-bold uppercase tracking-[0.16em]",
-                f === fase ? "text-kuningan-2" : "text-kelabu/50",
+                "langkah-nama font-mono text-xs font-bold uppercase tracking-[0.08em]",
+                f === fase ? "text-kuningan-2" : "text-kelabu/75",
               ].join(" ")}
             />
           </div>
