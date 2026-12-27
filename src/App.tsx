@@ -5,6 +5,7 @@ import { useRoom } from "./store/useRoom";
 import Beranda from "./ui/Beranda";
 import Lobby from "./ui/Lobby";
 import Permainan from "./ui/Permainan";
+import { Segel } from "./ui/Merek";
 import { StatusKoneksi } from "./ui/StatusKoneksi";
 
 interface Rute {
@@ -48,17 +49,21 @@ function LayarGabung({ kode }: { kode: string }) {
 
   if (menunggu) {
     return (
-      <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-4 px-5 py-10">
+      <main className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-4 px-5 py-10">
         <StatusKoneksi />
-        <section className="berkas animate-masuk relative space-y-3 p-6 text-center">
-          <span className="segel-merk mx-auto" aria-hidden>
-            B
-          </span>
-          <p className="label-mono text-kuningan">Room {kode}</p>
-          <h1 className="font-judul text-[32px] font-semibold leading-tight text-kertas">
+        <section className="panel animate-masuk relative space-y-3 overflow-hidden p-6 text-center">
+          <span
+            aria-hidden
+            className="pointer-events-none absolute -right-12 -top-12 size-36 rounded-full border-[16px] border-kuningan/8"
+          />
+          <div className="relative flex justify-center">
+            <Segel />
+          </div>
+          <p className="eyebrow relative text-kuningan">Room {kode}</p>
+          <h1 className="relative font-judul text-[32px] font-black leading-tight tracking-tight text-kertas">
             Menyambung ke room
           </h1>
-          <p className="flex items-center justify-center gap-2 text-sm text-kelabu">
+          <p className="relative flex items-center justify-center gap-2.5 text-sm text-kelabu">
             <span className="titik-menunggu text-kuningan" aria-hidden>
               <span />
               <span />
@@ -70,8 +75,9 @@ function LayarGabung({ kode }: { kode: string }) {
         <button
           type="button"
           onClick={() => ke("/")}
-          className="tombol tombol-hantu mx-auto text-sm font-medium"
+          className="btn btn-garis btn-tipis mx-auto text-kelabu hover:text-kertas"
         >
+          <ArrowLeft size={14} aria-hidden />
           Batal
         </button>
       </main>
@@ -79,28 +85,27 @@ function LayarGabung({ kode }: { kode: string }) {
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-3 px-5 py-8">
+    <main className="relative mx-auto flex min-h-dvh w-full max-w-[31rem] flex-col justify-center gap-3 px-5 py-8">
       <StatusKoneksi />
 
-      <section className="lembar animate-masuk relative overflow-hidden p-5 pb-20 sm:p-6 sm:pb-20">
-        <span aria-hidden className="lubang-arsip" />
-        <div className="flex items-start justify-between gap-3 pl-5">
+      <section className="paper animate-masuk relative overflow-hidden p-5 pb-24 sm:p-7 sm:pb-24">
+        <span
+          aria-hidden
+          className="pointer-events-none absolute -right-14 -top-14 size-40 rounded-full border-[18px] border-segel/8"
+        />
+
+        <div className="relative flex items-start justify-between gap-3">
           <div>
-            <p className="label-mono text-tinta/50">Undangan rahasia</p>
-            <h1 className="mt-1 font-judul text-[32px] font-semibold leading-none tracking-tight text-tinta">
+            <p className="eyebrow eyebrow-kertas">Undangan rahasia</p>
+            <h1 className="mt-2 font-judul text-[2.1rem] font-black leading-[0.96] tracking-tight text-tinta sm:text-[2.45rem]">
               Gabung ke room
             </h1>
           </div>
-          <span aria-hidden className="segel-merk segel-kecil">
-            B
-          </span>
+          <Segel />
         </div>
 
-        <div className="mt-5 pl-5">
-          <label
-            htmlFor="kode-room"
-            className="label-mono block text-tinta/50"
-          >
+        <div className="relative mt-6">
+          <label htmlFor="kode-room" className="eyebrow eyebrow-kertas block">
             Kode room
           </label>
           <input
@@ -108,25 +113,29 @@ function LayarGabung({ kode }: { kode: string }) {
             type="text"
             readOnly
             value={kode}
-            className="mt-1.5 w-full border border-tinta/20 bg-tinta/5 px-3 py-2.5 font-mono text-2xl font-bold uppercase tracking-[0.35em] text-tinta [border-radius:3px_10px_3px_3px]"
+            aria-label={`Kode room ${kode}`}
+            className="kode-room mt-2 block w-full border-0 bg-transparent p-0 text-[clamp(2.8rem,14vw,4.1rem)] outline-none"
           />
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+            <span className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-tinta/45">
+              Sudah terisi dari tautan
+            </span>
+            <span aria-hidden className="stempel text-segel-2/75">
+              Khusus tamu
+            </span>
+          </div>
         </div>
 
-        <span
-          aria-hidden
-          className="stempel absolute bottom-11 right-5 text-segel-2/70"
-        >
-          Khusus tamu
-        </span>
+        <span aria-hidden className="garis-putus relative mt-5 block" />
       </section>
 
       <form
         onSubmit={kirim}
         noValidate
-        className="berkas relative z-10 mx-1 -mt-8 animate-naik space-y-4 p-5 sm:p-6"
+        className="panel panel-gelap relative z-10 -mt-16 space-y-3.5 p-5 sm:p-6"
       >
-        <div className="space-y-1.5">
-          <label htmlFor="nama" className="label-mono block text-kelabu">
+        <div>
+          <label htmlFor="nama" className="eyebrow block text-kelabu">
             Nama
           </label>
           <input
@@ -143,9 +152,9 @@ function LayarGabung({ kode }: { kode: string }) {
               setNama(e.target.value);
               if (galatLokal) setGalatLokal(null);
             }}
-            className="masukan"
+            className="masukan mt-2"
           />
-          <p className="text-xs leading-relaxed text-kelabu">
+          <p className="mt-2 text-xs leading-relaxed text-kelabu">
             2–16 karakter, cukup satu nama panggilan.
           </p>
         </div>
@@ -154,16 +163,17 @@ function LayarGabung({ kode }: { kode: string }) {
           <p
             role="alert"
             data-testid="galat"
-            className="animate-getar border border-segel/55 bg-segel/15 px-3 py-2.5 text-sm text-kertas [border-radius:4px_10px_4px_4px]"
+            className="animate-getar flex items-start gap-2.5 rounded-[11px_11px_11px_3px] border border-segel/55 bg-segel/15 px-3.5 py-2.5 text-sm leading-snug text-kertas"
           >
-            {galatLokal ?? galat?.pesan}
+            <span aria-hidden className="mt-1.5 size-1.5 shrink-0 rounded-full bg-[#ff8b74]" />
+            <span>{galatLokal ?? galat?.pesan}</span>
           </p>
         )}
 
         <button
           type="submit"
           disabled={status === "menyambung"}
-          className="tombol tombol-segel w-full"
+          className="btn btn-segel min-h-12 w-full text-base"
         >
           Gabung
           <ArrowRight size={18} aria-hidden />
@@ -173,7 +183,7 @@ function LayarGabung({ kode }: { kode: string }) {
       <button
         type="button"
         onClick={() => ke("/")}
-        className="tombol tombol-hantu mx-auto min-h-10 px-3 text-sm font-medium"
+        className="btn btn-garis btn-tipis mx-auto text-kelabu hover:text-kertas"
       >
         <ArrowLeft size={14} aria-hidden />
         Batal
@@ -186,23 +196,24 @@ function LayarDigantikan({ kode }: { kode: string }) {
   const sambungLagi = useRoom((s) => s.sambungLagi);
   const lupakan = useRoom((s) => s.lupakan);
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-4 px-5 py-10">
-      <section className="lembar animate-masuk relative overflow-hidden p-6 text-center">
-        <span className="mx-auto grid size-12 place-items-center rounded-full border border-segel/40 bg-segel/10 text-segel-2">
-          <ShieldAlert size={22} aria-hidden />
+    <main className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-4 px-5 py-10">
+      <section className="paper animate-masuk relative overflow-hidden p-6 text-center">
+        <span
+          aria-hidden
+          className="pointer-events-none absolute -left-12 -top-12 size-36 rounded-full border-[16px] border-segel/8"
+        />
+        <span className="relative mx-auto grid size-14 place-items-center rounded-full border-2 border-segel/45 bg-segel/10 text-segel-2">
+          <ShieldAlert size={24} aria-hidden />
         </span>
-        <p className="label-mono mt-4 text-tinta/50">Room {kode}</p>
-        <h1 className="mt-1.5 font-judul text-[30px] font-semibold leading-[1.05] tracking-tight text-tinta">
+        <p className="eyebrow eyebrow-kertas relative mt-4">Room {kode}</p>
+        <h1 className="relative mt-2 font-judul text-[2rem] font-black leading-[1.02] tracking-tight text-tinta">
           Sesi ini dipakai di tab atau perangkat lain.
         </h1>
-        <p className="mx-auto mt-3 max-w-xs text-sm leading-relaxed text-tinta/70">
+        <p className="relative mx-auto mt-3 max-w-xs text-sm leading-relaxed text-tinta/70">
           Satu pemain cuma bisa memakai satu layar. Sambung lagi di sini kalau mau lanjut dari
           perangkat ini.
         </p>
-        <span
-          aria-hidden
-          className="stempel mx-auto mt-5 inline-flex text-segel-2/70"
-        >
+        <span aria-hidden className="stempel relative mt-5 inline-flex text-segel-2/75">
           Sesi ganda
         </span>
       </section>
@@ -210,7 +221,7 @@ function LayarDigantikan({ kode }: { kode: string }) {
       <button
         type="button"
         onClick={sambungLagi}
-        className="tombol tombol-segel min-h-12 w-full text-base"
+        className="btn btn-segel min-h-12 w-full text-base"
       >
         Sambung lagi
       </button>
@@ -220,7 +231,7 @@ function LayarDigantikan({ kode }: { kode: string }) {
           lupakan();
           ke("/");
         }}
-        className="tombol tombol-hantu mx-auto min-h-10 px-3 text-sm font-medium"
+        className="btn btn-garis btn-tipis mx-auto text-kelabu hover:text-kertas"
       >
         <ArrowLeft size={14} aria-hidden />
         Kembali ke beranda
@@ -257,11 +268,14 @@ export default function App() {
   if (kodeStore !== kode) {
     // Transisi rute: socket untuk kode baru belum dimulai.
     return (
-      <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-4 px-5 py-10">
+      <main className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-4 px-5 py-10">
         <StatusKoneksi />
-        <section className="berkas animate-pudar space-y-1.5 p-5 text-center">
-          <p className="label-mono text-kuningan">Room {kode}</p>
-          <p className="text-sm text-kelabu">Menyambung…</p>
+        <section className="panel animate-pudar space-y-2 p-6 text-center">
+          <div className="flex justify-center">
+            <Segel />
+          </div>
+          <p className="eyebrow text-kuningan">Room {kode}</p>
+          <p className="font-judul text-lg font-bold text-kertas">Menyambung…</p>
         </section>
       </main>
     );

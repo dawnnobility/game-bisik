@@ -28,42 +28,101 @@ export function FaseHasil({ view }: { view: RoomView }): ReactElement | null {
 
   const namaTereliminasi = nama(h.tereliminasiId);
   const namaMataMata = nama(h.mataMataId);
+  const menangSpy = h.pemenang === "mata-mata";
 
   return (
     <section
       data-testid="fase-hasil"
-      className="berkas animate-naik relative space-y-5 overflow-hidden p-4 sm:p-5"
+      className="panel animate-naik relative space-y-5 overflow-hidden p-4 sm:p-5"
       aria-label="Fase hasil"
     >
       {h.final && <span aria-hidden className="percik-menang" />}
 
-      <div aria-live="polite" role="status">
+      <div aria-live="polite" role="status" className="relative space-y-3">
+        {h.final && (
+          <div
+            className={[
+              "pengumuman animate-hempas",
+              menangSpy ? "pengumuman-spy" : "pengumuman-warga",
+            ].join(" ")}
+          >
+            <span
+              aria-hidden
+              className={[
+                "stempel absolute left-4 top-4 sm:left-5 sm:top-5",
+                menangSpy ? "text-[#ffc4b8]" : "text-kuningan-2",
+              ].join(" ")}
+            >
+              Selesai
+            </span>
+            <p
+              className={[
+                "eyebrow mt-6",
+                menangSpy ? "text-[#ffb3a4]" : "text-kuningan",
+              ].join(" ")}
+            >
+              Pengumuman akhir
+            </p>
+            <h2
+              data-testid="pemenang"
+              className="display animate-hempas mt-3 text-[clamp(2.7rem,12vw,4.2rem)] text-kertas"
+            >
+              {menangSpy ? "Mata-mata menang" : "Warga menang"}
+            </h2>
+            {namaMataMata && (
+              <p
+                data-testid="nama-mata-mata"
+                className="relative mt-3.5 inline-flex items-center gap-2 rounded-full border border-kertas/20 bg-black/25 px-3.5 py-1.5 text-sm text-kertas/90"
+              >
+                <span
+                  aria-hidden
+                  className={[
+                    "size-2 rounded-full",
+                    menangSpy ? "bg-segel" : "bg-kuningan",
+                  ].join(" ")}
+                />
+                Mata-mata: <span className="font-bold text-kertas">{namaMataMata}</span>
+              </p>
+            )}
+          </div>
+        )}
+
         {h.seri ? (
-          <div className="flex items-start gap-3 border border-kuningan/20 bg-black/20 px-4 py-3.5 [border-radius:4px_12px_4px_4px]">
+          <div className="flex items-start gap-3 rounded-[14px_14px_14px_4px] border border-kuningan/25 bg-black/25 px-4 py-3.5">
             <span className="segel-merk segel-kecil mt-0.5" aria-hidden>
               =
             </span>
             <div>
-              <p className="label-mono text-kuningan">Hasil putaran</p>
-              <p className="mt-1 font-judul text-[22px] font-semibold leading-tight text-kertas">
+              <p className="eyebrow text-kuningan">Hasil putaran</p>
+              <p className="mt-1.5 font-judul text-[23px] font-black leading-[1.08] text-kertas">
                 Seri — tidak ada yang tereliminasi.
               </p>
-              <p className="mt-1 text-sm text-kelabu">Suara terbagi rata. Lanjut ke babak baru.</p>
+              <p className="mt-1.5 text-sm text-kelabu">
+                Suara terbagi rata. Lanjut ke babak baru.
+              </p>
             </div>
           </div>
         ) : namaTereliminasi ? (
-          <div className="animate-hempas relative overflow-hidden border border-segel/30 bg-gradient-to-br from-[#341612] via-[#241411] to-black/40 px-4 py-4 [border-radius:4px_14px_4px_4px] sm:px-5 sm:py-5">
+          <div
+            className={[
+              "animate-hempas relative overflow-hidden rounded-[16px_16px_16px_4px] border border-segel/35 bg-gradient-to-br from-[#3b1712] via-[#261411] to-black/40",
+              h.final ? "px-4 py-3.5" : "px-4 py-4 sm:px-5 sm:py-5",
+            ].join(" ")}
+          >
             <span
               aria-hidden
-              className="stempel animate-stempel absolute right-3 top-3 border-segel/80 text-[#f08b79] sm:right-5 sm:top-4"
+              className="stempel absolute right-3 top-3 border-segel/70 text-[#f08b79] sm:right-4 sm:top-4"
             >
               Tersingkir
             </span>
-            <p className="label-mono text-[#f0a394]">Hasil putaran</p>
-            <div className="mt-2 flex flex-wrap items-center gap-2.5 pr-20 sm:pr-28">
+            <p className="eyebrow text-[#f0a394]">Hasil putaran</p>
+            <div className="mt-2 flex flex-wrap items-center gap-2.5 pr-24 sm:pr-28">
               <p
                 data-testid="eliminasi"
-                className="font-judul text-[28px] font-semibold leading-none tracking-tight text-kertas sm:text-[34px]"
+                className={[
+                  "font-judul font-black leading-none tracking-tight text-kertas",
+                  h.final ? "text-[24px] sm:text-[28px]" : "text-[28px] sm:text-[36px]",
+                ].join(" ")}
               >
                 {namaTereliminasi} tereliminasi
               </p>
@@ -71,10 +130,10 @@ export function FaseHasil({ view }: { view: RoomView }): ReactElement | null {
                 <span
                   data-testid="peran-terbuka"
                   className={[
-                    "lencana",
+                    "tag shrink-0",
                     h.peranTerbuka.peran === "mata-mata"
-                      ? "lencana-merah"
-                      : "lencana-emas",
+                      ? "tag-merah"
+                      : "tag-emas",
                   ].join(" ")}
                 >
                   {labelPeran(h.peranTerbuka.peran)}
@@ -83,46 +142,20 @@ export function FaseHasil({ view }: { view: RoomView }): ReactElement | null {
             </div>
           </div>
         ) : null}
-
-        {h.final && (
-          <div
-            className={[
-              "relative mt-3 overflow-hidden border px-4 py-5 text-center [border-radius:4px_16px_4px_4px] sm:px-6 sm:py-6",
-              h.pemenang === "mata-mata"
-                ? "border-segel/45 bg-gradient-to-b from-segel/25 via-[#28130f] to-black/30"
-                : "border-kuningan/45 bg-gradient-to-b from-kuningan/20 via-[#1b3328] to-black/30",
-            ].join(" ")}
-          >
-            <span
-              aria-hidden
-              className="pointer-events-none absolute -right-8 -top-8 size-36 rounded-full border border-current opacity-10"
-            />
-            <p className="label-mono text-kuningan-2">Pengumuman akhir</p>
-            <h2
-              data-testid="pemenang"
-              className="animate-hempas mt-2 font-judul text-[clamp(2.1rem,9vw,3rem)] font-semibold leading-[0.95] tracking-tight text-kertas"
-            >
-              {h.pemenang === "mata-mata" ? "Mata-mata menang" : "Warga menang"}
-            </h2>
-            {namaMataMata && (
-              <p data-testid="nama-mata-mata" className="mt-2.5 text-sm text-kertas/85">
-                Mata-mata: <span className="font-semibold text-kertas">{namaMataMata}</span>
-              </p>
-            )}
-          </div>
-        )}
       </div>
 
       <div className="space-y-2">
         <div className="flex items-center gap-2.5">
-          <h3 className="label-mono shrink-0 text-kelabu/85">Papan suara</h3>
-          <span aria-hidden className="garis-emas w-full" />
+          <h3 className="eyebrow shrink-0 text-kelabu/85">Papan suara</h3>
+          <span aria-hidden className="h-px flex-1 bg-kuningan/20" />
         </div>
-        <ul className="border border-kuningan/10 bg-black/20 px-3 [border-radius:4px_12px_4px_4px]">
+        <ul className="grid gap-1.5 sm:grid-cols-2">
           {h.papan.map((b) => (
             <li key={b.pemilihId} data-testid="baris-suara" className="baris-suara">
               <span className="flex min-w-0 items-center gap-1.5">
-                <span className="truncate font-medium text-kertas">{nama(b.pemilihId)}</span>
+                <span className="truncate text-sm font-semibold text-kertas">
+                  {nama(b.pemilihId)}
+                </span>
                 {pemainById.get(b.pemilihId)?.bot && (
                   <Bot size={11} className="shrink-0 text-kuningan" aria-label="AI" />
                 )}
@@ -131,8 +164,8 @@ export function FaseHasil({ view }: { view: RoomView }): ReactElement | null {
                 <ArrowRight size={13} className="shrink-0 text-kuningan/60" aria-hidden />
                 <span
                   className={[
-                    "min-w-0 truncate",
-                    b.targetId ? "font-medium text-kertas" : "italic text-kelabu",
+                    "min-w-0 truncate text-sm",
+                    b.targetId ? "font-semibold text-kertas" : "italic text-kelabu",
                   ].join(" ")}
                 >
                   {b.targetId ? nama(b.targetId) : "tidak memilih"}
@@ -150,24 +183,24 @@ export function FaseHasil({ view }: { view: RoomView }): ReactElement | null {
         <>
           <div className="space-y-2">
             <div className="flex items-center gap-2.5">
-              <h3 className="label-mono shrink-0 text-kelabu/85">Kata rahasia</h3>
-              <span aria-hidden className="garis-emas w-full" />
+              <h3 className="eyebrow shrink-0 text-kelabu/85">Kata rahasia</h3>
+              <span aria-hidden className="h-px flex-1 bg-kuningan/20" />
             </div>
-            <div className="grid gap-2 sm:grid-cols-2">
-              <div className="relative overflow-hidden border border-kuningan/35 bg-gradient-to-br from-kuningan/10 to-black/25 px-3 py-3.5 text-center [border-radius:4px_12px_4px_4px]">
-                <p className="label-mono text-kuningan-2">Kata warga</p>
+            <div className="grid gap-2.5 sm:grid-cols-2">
+              <div className="papan-kata papan-kata-warga">
+                <p className="eyebrow eyebrow-kertas">Kata warga</p>
                 <p
                   data-testid="kata-warga"
-                  className="mt-1.5 break-words font-judul text-[28px] font-semibold leading-none text-kertas"
+                  className="display mt-2 break-words text-[2.35rem] text-tinta"
                 >
                   {h.kataWarga}
                 </p>
               </div>
-              <div className="relative overflow-hidden border border-segel/40 bg-gradient-to-br from-segel/15 to-black/25 px-3 py-3.5 text-center [border-radius:4px_12px_4px_4px]">
-                <p className="label-mono text-[#f0a394]">Kata mata-mata</p>
+              <div className="papan-kata papan-kata-spy">
+                <p className="eyebrow text-[#ffe0d8]/75">Kata mata-mata</p>
                 <p
                   data-testid="kata-mata-mata"
-                  className="mt-1.5 break-words font-judul text-[28px] font-semibold leading-none text-kertas"
+                  className="display mt-2 break-words text-[2.35rem] text-[#fff6e4]"
                 >
                   {h.kataMataMata}
                 </p>
@@ -177,11 +210,11 @@ export function FaseHasil({ view }: { view: RoomView }): ReactElement | null {
 
           <div className="space-y-2">
             <div className="flex items-center gap-2.5">
-              <h3 className="label-mono flex shrink-0 items-center gap-1.5 text-kelabu/85">
+              <h3 className="eyebrow flex shrink-0 items-center gap-1.5 text-kelabu/85">
                 <Trophy size={13} aria-hidden className="text-kuningan" />
                 Peringkat
               </h3>
-              <span aria-hidden className="garis-emas w-full" />
+              <span aria-hidden className="h-px flex-1 bg-kuningan/20" />
             </div>
             <ol className="space-y-1.5">
               {peringkat.map(({ x }, idx) => (
@@ -197,7 +230,7 @@ export function FaseHasil({ view }: { view: RoomView }): ReactElement | null {
                 >
                   <span
                     className={[
-                      "tabular grid size-6 shrink-0 place-items-center rounded-md font-mono text-xs font-bold",
+                      "nomor-juara tabular",
                       idx === 0 ? "bg-kuningan text-latar" : "bg-kertas/8 text-kelabu",
                     ].join(" ")}
                     aria-hidden
@@ -212,8 +245,11 @@ export function FaseHasil({ view }: { view: RoomView }): ReactElement | null {
                     {x.nama}
                     {x.id === view.playerId ? " (Kamu)" : ""}
                   </span>
+                  {x.id === h.mataMataId && (
+                    <span className="tag tag-merah shrink-0">Mata-mata</span>
+                  )}
                   {x.bot && (
-                    <span className="lencana lencana-emas shrink-0">
+                    <span className="tag tag-ai shrink-0">
                       <Bot size={10} aria-hidden />
                       AI
                     </span>
@@ -223,7 +259,7 @@ export function FaseHasil({ view }: { view: RoomView }): ReactElement | null {
                   )}
                   <span
                     data-testid="skor-peringkat"
-                    className="tabular shrink-0 font-mono text-base font-bold text-kertas"
+                    className="tabular shrink-0 font-mono text-base font-extrabold text-kertas"
                     aria-label={`Skor ${x.skor}`}
                   >
                     {x.skor}
@@ -242,14 +278,14 @@ export function FaseHasil({ view }: { view: RoomView }): ReactElement | null {
               type="button"
               onClick={() => kirim({ t: "lanjut" })}
               disabled={nonaktif}
-              className="tombol tombol-segel min-h-12 w-full text-base"
+              className="btn btn-segel min-h-12 w-full text-base"
             >
               Babak berikutnya
               <ArrowRight size={18} aria-hidden />
             </button>
           ) : (
             <p
-              className="berkas-garis flex items-center justify-center gap-2.5 px-4 py-3.5 text-center text-sm text-kelabu"
+              className="flex items-center justify-center gap-2.5 rounded-[12px_12px_12px_4px] border border-dashed border-kuningan/20 px-4 py-3.5 text-center text-sm text-kelabu"
               role="status"
             >
               <span className="titik-menunggu text-kuningan" aria-hidden>
@@ -266,7 +302,7 @@ export function FaseHasil({ view }: { view: RoomView }): ReactElement | null {
               type="button"
               onClick={() => kirim({ t: "mainLagi" })}
               disabled={nonaktif || kurang > 0}
-              className="tombol tombol-segel min-h-12 w-full text-base"
+              className="btn btn-segel min-h-12 w-full text-base"
             >
               <RotateCcw size={17} aria-hidden />
               Main lagi
@@ -279,7 +315,7 @@ export function FaseHasil({ view }: { view: RoomView }): ReactElement | null {
           </>
         ) : (
           <p
-            className="berkas-garis flex items-center justify-center gap-2.5 px-4 py-3.5 text-center text-sm text-kelabu"
+            className="flex items-center justify-center gap-2.5 rounded-[12px_12px_12px_4px] border border-dashed border-kuningan/20 px-4 py-3.5 text-center text-sm text-kelabu"
             role="status"
           >
             <span className="titik-menunggu text-kuningan" aria-hidden>

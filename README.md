@@ -16,6 +16,7 @@ Bisik live di [game-bisik.pcfajar01.workers.dev](https://game-bisik.pcfajar01.wo
 2. Bagikan kode empat huruf atau link room. Pemain lain membuka link itu, mengisi nama, lalu menekan "Gabung".
 3. Setelah minimal 4 pemain terhubung, host menekan "Mulai permainan". Pemain bisa memasang Bisik ke layar utama lewat menu browser.
 4. Tahan kartu untuk mengintip kata rahasia. Saat giliran, kirim satu kata petunjuk; setelah semua dapat giliran, voting siapa mata-matanya.
+5. Saat voting, panel "Petunjuk tiap pemain" menampilkan ulang petunjuk semua pemain aktif, termasuk AI. Petunjuk yang sama juga muncul di tiap kartu pilihan. Tekan kartu yang dicurigai, lalu "Kirim suara"; suara masih bisa diganti selama waktu voting belum habis.
 
 Diskusi tetap lisan, entah tatap muka atau voice call.
 
@@ -26,6 +27,12 @@ Isi nama di beranda, lalu tekan "Coba vs AI". Room langsung dibuat dengan kamu s
 Di lobby, host bisa menekan "Tambah AI" untuk menambah pemain AI sampai room penuh (10 kursi), atau "Hapus" di samping nama pemain AI. Tombol itu tidak muncul untuk tamu. Pemain AI juga bisa dicampur dengan pemain manusia.
 
 Pemain AI dijalankan server dengan aturan tetap: tidak ada LLM eksternal dan tidak ada panggilan jaringan tambahan. Mereka menerima giliran petunjuk dan suara seperti pemain lain, memakai kata di kartunya sendiri untuk menyusun petunjuk dan memilih suara, dan tidak pernah menjadi host.
+
+## Tampilan
+
+Bisik memakai arah "berkas rahasia": latar hijau beludru gelap, kertas krem bergaris untuk undangan dan kartu kata, panel hijau beraksen kuningan, segel lilin merah, dan judul Fraunces. Tombol aksi punya efek tekan tiga dimensi, dan label bagian memakai huruf mono kecil.
+
+Undangan dan lobby tersusun dua kolom di desktop. Di layar permainan, kartu kata dan isi fase ada di kiri, daftar pemain menempel di kanan. Di ponsel semuanya turun menjadi satu kolom. Fase petunjuk memakai sobekan kertas untuk petunjuk yang sudah masuk, sedangkan fase voting menampilkan petunjuk semua pemain di panel tersendiri dan di tiap kartu pilihan.
 
 ## Jalan lokal
 

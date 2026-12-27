@@ -99,7 +99,7 @@ test("C. Satu babak penuh: petunjuk, voting, warga menang", async ({ browser }) 
       deskripsi: `Petunjuk pertama (${namaPertama}: ${teks1}) tampil di daftar giliran. Giliran pindah ke pemain berikutnya; halaman ini sekarang hanya menunggu.`,
     });
 
-    await kirimSemuaPetunjuk(halaman, id.kata, 1);
+    const semuaTeks = await kirimSemuaPetunjuk(halaman, id.kata, 1);
     await tungguFase(halaman, "Babak 1 · Voting");
 
     // ---------- Fase voting ----------
@@ -112,12 +112,32 @@ test("C. Satu babak penuh: petunjuk, voting, warga menang", async ({ browser }) 
       "Pilih satu pemain, lalu kirim suaramu.",
     );
     await expect(host.getByRole("button", { name: "Kirim suara" })).toBeDisabled();
+
+    // Panel "Petunjuk tiap pemain" berisi empat kartu (diri sendiri + tiga calon) dengan petunjuk masing-masing.
+    const semuaPetunjuk = [teks1, ...semuaTeks];
+    expect(semuaPetunjuk).toHaveLength(4);
+    const panelVoting = host.getByTestId("fase-voting");
+    await expect(panelVoting).toContainText("Petunjuk tiap pemain");
+
+    // Tiga kartu calon membawa kutipan petunjuk pemiliknya, dan kartu diri memuat petunjuk sendiri.
+    const kartuCoblos = host.getByTestId("pilihan-suara");
+    await expect(kartuCoblos).toHaveCount(3);
+    const kartuDiri = host.getByTestId("kartu-diri");
+    await expect(kartuDiri).toContainText("Petunjukmu");
+    const kutipanTarget = await kartuCoblos.getByTestId("petunjuk-target").allTextContents();
+    expect(kutipanTarget).toHaveLength(3);
+    const kutipanDiri = (await kartuDiri.getByTestId("teks-petunjuk-voting").textContent()) ?? "";
+    const teksPanel = [kutipanDiri, ...kutipanTarget].map((x) => x.trim());
+    expect(teksPanel.every((x) => x.length > 0)).toBe(true);
+    expect([...teksPanel].sort()).toEqual([...semuaPetunjuk].sort());
+    for (const namaPemain of nama.slice(0, 4)) await expect(panelVoting).toContainText(namaPemain);
+
     await tangkap(host, {
       grup: "C",
       nama: "voting-awal",
       judul: "Voting: belum ada pilihan",
       deskripsi:
-        "Semua petunjuk sudah masuk. Kartu rahasia kembali tertutup, pita berubah ke Babak 1 · Voting dengan hitung mundur 60 detik, dan pemain memilih salah satu pemain lain. Tombol Kirim suara masih kelabu karena belum ada yang dipilih.",
+        "Semua petunjuk sudah masuk. Kartu rahasia kembali tertutup, pita berubah ke Babak 1 · Voting dengan hitung mundur 60 detik, dan pemain memilih salah satu pemain lain. Panel Petunjuk tiap pemain menampilkan petunjuk keempat pemain, dan tiap kartu calon mengutip petunjuk pemiliknya. Tombol Kirim suara masih kelabu karena belum ada yang dipilih.",
     });
 
     const targetHost = targetUntuk(0);

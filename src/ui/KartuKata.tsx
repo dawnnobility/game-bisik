@@ -43,6 +43,7 @@ export function KartuKata({ kata, selaluTerbuka }: Props): ReactElement | null {
     <div
       data-testid="kartu-kata"
       data-terbuka={terbuka ? "true" : "false"}
+      data-tetap={selaluTerbuka ? "true" : "false"}
       tabIndex={0}
       role={selaluTerbuka ? "group" : "button"}
       aria-pressed={selaluTerbuka ? undefined : terbuka}
@@ -67,47 +68,69 @@ export function KartuKata({ kata, selaluTerbuka }: Props): ReactElement | null {
       onContextMenu={(e) => e.preventDefault()}
     >
       {terbuka ? (
-        <div className="kartu-depan flex h-full min-h-[204px] flex-col items-center justify-center gap-2.5 px-6 py-8 text-tinta sm:min-h-[236px]">
-          <span className="flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.28em] text-tinta/50">
-            <span aria-hidden className="h-px w-5 bg-tinta/25" />
-            Kata rahasiamu
-            <span aria-hidden className="h-px w-5 bg-tinta/25" />
-          </span>
-          <strong
-            data-testid="kata"
-            className="break-words text-center font-judul text-[clamp(2.9rem,13vw,4.4rem)] font-semibold leading-[0.95] tracking-tight"
-          >
-            {kata}
-          </strong>
-          <span className="mt-1 font-mono text-[10px] uppercase tracking-[0.18em] text-tinta/45">
-            {selaluTerbuka ? "Permainan selesai — kartu terbuka" : "Tahan terus untuk mengintip"}
-          </span>
+        <div className="kartu-depan relative flex h-full min-h-[214px] flex-col justify-between px-5 py-5 sm:px-7 sm:py-6">
+          <div className="flex items-center justify-between gap-3">
+            <span className="eyebrow eyebrow-kertas">Kata rahasiamu</span>
+            <span className="stempel text-segel-2/85" aria-hidden>
+              {selaluTerbuka ? "Terbuka" : "Terlihat"}
+            </span>
+          </div>
+
+          <div className="py-4 text-center">
+            <p
+              data-testid="kata"
+              className="display break-words text-[clamp(2.9rem,12vw,4.6rem)] text-tinta"
+            >
+              {kata}
+            </p>
+          </div>
+
+          <p className="text-center text-[13px] leading-snug text-tinta/62">
+            {selaluTerbuka
+              ? "Kata rahasiamu terbuka setelah permainan selesai."
+              : "Tahan terus untuk mengintip. Lepas untuk menutup lagi."}
+          </p>
         </div>
       ) : (
-        <div className="kartu-belakang flex h-full min-h-[204px] flex-col items-center justify-center gap-3 px-6 py-8 sm:min-h-[236px]">
-          <span className="segel-merk" aria-hidden>
-            B
-          </span>
-          <span className="mt-1 font-judul text-xl font-semibold tracking-tight text-kertas/95">
-            Kartu rahasia
-          </span>
-          <span className="flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-kertas/60">
-            <span className="inline-block h-px w-5 bg-kuningan/50" aria-hidden />
-            Tahan untuk mengintip
-            <span className="inline-block h-px w-5 bg-kuningan/50" aria-hidden />
-          </span>
-          <span
-            aria-hidden
-            className="pointer-events-none absolute bottom-4 left-5 font-mono text-[9px] uppercase tracking-[0.2em] text-kertas/30"
-          >
-            Jangan diperlihatkan
-          </span>
-          <span
-            aria-hidden
-            className="pointer-events-none absolute bottom-4 right-5 font-mono text-[9px] uppercase tracking-[0.2em] text-kertas/30"
-          >
-            Bisik
-          </span>
+        <div className="kartu-belakang relative flex min-h-[214px] flex-col justify-between overflow-hidden px-5 py-5">
+          <div className="flex items-center justify-between gap-3">
+            <span className="stempel text-kuningan-2/90">Rahasia</span>
+            <span className="font-mono text-[9px] font-bold uppercase tracking-[0.22em] text-kertas/35">
+              Bisik
+            </span>
+          </div>
+
+          <div className="relative py-4 text-center">
+            <span
+              aria-hidden
+              className="pointer-events-none absolute left-1/2 top-1/2 size-32 -translate-x-1/2 -translate-y-1/2 rounded-full border border-kuningan/25 sm:size-36"
+            />
+            <span
+              aria-hidden
+              className="pointer-events-none absolute left-1/2 top-1/2 size-24 -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-kuningan/25 sm:size-28"
+            />
+            <span
+              aria-hidden
+              className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 font-judul text-[6.5rem] font-black italic leading-none text-kuningan/12"
+            >
+              B
+            </span>
+            <p className="relative font-judul text-[1.75rem] font-black italic leading-none text-kertas sm:text-[2rem]">
+              Tahan untuk mengintip
+            </p>
+            <p className="relative mt-2 font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-kertas/45">
+              Cuma untuk matamu
+            </p>
+          </div>
+
+          <div className="flex items-center justify-between gap-3">
+            <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-kertas/30">
+              Jangan diperlihatkan
+            </span>
+            <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-kertas/30">
+              Tahan
+            </span>
+          </div>
         </div>
       )}
     </div>

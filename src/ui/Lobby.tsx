@@ -3,6 +3,7 @@ import { Bot, Check, Copy, Crown, Link2, LogOut, Play, UserPlus, Users, X } from
 import { MAKS_KURSI as KAPASITAS, MIN_PEMAIN, type RoomView } from "../../shared/protocol";
 import { urlUndangan } from "../lib/format";
 import { useRoom } from "../store/useRoom";
+import { Merek, Segel } from "./Merek";
 import { StatusKoneksi } from "./StatusKoneksi";
 import { TokenNama } from "./Token";
 
@@ -51,118 +52,143 @@ export default function Lobby({ view }: { view: RoomView }) {
     });
   }
 
+  const tautan = urlUndangan(view.kode, typeof window === "undefined" ? "" : window.location.origin);
+
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col gap-5 px-5 pb-8 pt-6 sm:px-8 lg:py-10">
+    <main className="relative mx-auto flex min-h-dvh w-full max-w-5xl flex-col gap-5 px-4 pb-10 pt-5 sm:px-7 lg:py-10">
       <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-        <div className="flex items-baseline gap-2.5">
-          <p className="label-mono text-kuningan">Lobby</p>
-          <span aria-hidden className="h-px w-8 bg-kuningan/30" />
-          <span className="whitespace-nowrap font-mono text-xs tracking-[0.2em] text-kelabu">
-            ROOM {view.kode}
+        <Merek kode={view.kode}>
+          <span className="tag tag-emas hidden shrink-0 sm:inline-flex">
+            <Users size={10} aria-hidden />
+            Lobby
           </span>
-        </div>
+        </Merek>
         <StatusKoneksi />
       </header>
 
-      <div className="grid gap-5 lg:grid-cols-[0.92fr_1.08fr] lg:items-start lg:gap-6">
+      <div className="grid gap-5 lg:grid-cols-[0.92fr_1.08fr] lg:items-start lg:gap-7">
         <section className="animate-masuk relative" aria-label="Undangan room">
-          <div className="lembar relative overflow-hidden p-5 pb-6 sm:p-6">
-            <span aria-hidden className="lubang-arsip" />
-            <div className="flex items-start justify-between gap-3 pl-5">
+          <div className="paper relative overflow-hidden p-5 sm:p-7">
+            <span
+              aria-hidden
+              className="pointer-events-none absolute -right-14 -top-14 size-40 rounded-full border-[18px] border-segel/8"
+            />
+
+            <div className="relative flex items-start justify-between gap-3">
               <div>
-                <p className="label-mono text-tinta/50">Undangan rahasia</p>
-                <p className="mt-1 font-judul text-2xl font-semibold leading-tight text-tinta">
-                  Kode room
-                </p>
+                <p className="eyebrow eyebrow-kertas">Undangan rahasia</p>
+                <h1 className="mt-2 font-judul text-[2rem] font-black leading-[0.96] tracking-tight text-tinta sm:text-[2.35rem]">
+                  Ajak teman
+                  <br />
+                  <span className="italic text-segel-2">biar ramai.</span>
+                </h1>
               </div>
-              <span
-                aria-hidden
-                className="segel-merk segel-kecil"
-              >
-                B
-              </span>
+              <Segel />
             </div>
 
-            <div className="relative mt-5 pl-5">
+            <div className="relative mt-6 rounded-[14px_14px_14px_4px] border border-tinta/15 bg-tinta/[0.045] px-4 py-4 sm:px-5 sm:py-5">
+              <p className="eyebrow eyebrow-kertas text-center">Kode room</p>
               <strong
                 data-testid="kode-room"
-                className="block font-mono text-[clamp(2.8rem,13vw,4.2rem)] font-bold leading-none tracking-[0.16em] text-tinta"
+                className="kode-room mt-2 block text-center"
+                aria-label={`Kode room ${view.kode}`}
               >
                 {view.kode}
               </strong>
-              <div className="mt-4 flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => salin("kode")}
-                  className="tombol tombol-kecil border-tinta/25 bg-tinta/5 text-tinta hover:border-tinta/45 hover:bg-tinta/10"
-                >
-                  {tersalin === "kode" ? (
-                    <Check size={15} aria-hidden className="animate-pop text-segel-2" />
-                  ) : (
+            </div>
+
+            <div className="relative mt-4 flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => salin("kode")}
+                className="btn btn-kertas btn-tipis"
+              >
+                {tersalin === "kode" ? (
+                  <>
+                    <Check size={15} aria-hidden />
+                    Tersalin!
+                  </>
+                ) : (
+                  <>
                     <Copy size={15} aria-hidden />
-                  )}
-                  {tersalin === "kode" ? "Tersalin!" : "Salin kode"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => salin("link")}
-                  className="tombol tombol-kecil border-tinta/25 bg-tinta/5 text-tinta hover:border-tinta/45 hover:bg-tinta/10"
-                >
-                  {tersalin === "link" ? (
-                    <Check size={15} aria-hidden className="animate-pop text-segel-2" />
-                  ) : (
+                    Salin kode
+                  </>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => salin("link")}
+                className="btn btn-kertas btn-tipis"
+              >
+                {tersalin === "link" ? (
+                  <>
+                    <Check size={15} aria-hidden />
+                    Tersalin!
+                  </>
+                ) : (
+                  <>
                     <Link2 size={15} aria-hidden />
-                  )}
-                  {tersalin === "link" ? "Tersalin!" : "Salin link"}
-                </button>
-              </div>
+                    Salin link
+                  </>
+                )}
+              </button>
             </div>
 
-            <div className="my-5 h-px bg-[repeating-linear-gradient(90deg,rgba(35,31,26,0.28)_0_6px,transparent_6px_12px)]" />
+            <span aria-hidden className="garis-putus mt-5 block" />
 
-            <div className="pl-5">
-              <p className="text-sm leading-relaxed text-tinta/75">
-                Bagikan tautan ini ke teman-teman. Mereka cukup buka di HP dan isi nama. Host bisa
-                menambah pemain AI dari daftar pemain.
-              </p>
-              <p className="mt-2 break-all font-mono text-[11px] leading-relaxed text-tinta/55">
-                {urlUndangan(view.kode, typeof window === "undefined" ? "" : window.location.origin)}
+            <div className="relative mt-4">
+              <p className="eyebrow eyebrow-kertas">Tautan undangan</p>
+              <p className="mt-1.5 break-all font-mono text-[11px] leading-relaxed text-tinta/60">
+                {tautan}
               </p>
             </div>
 
-            <span
-              aria-hidden
-              className="stempel ml-5 mt-4 hidden text-segel-2/70 sm:inline-flex"
-            >
-              {kurang > 0 ? "Menunggu tamu" : "Siap dimulai"}
-            </span>
+            <div className="relative mt-5 flex items-center justify-between gap-3">
+              <span className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-tinta/45">
+                4–10 pemain · satu layar
+              </span>
+              <span
+                aria-hidden
+                className="stempel shrink-0 text-segel-2/75"
+              >
+                {kurang > 0 ? "Menunggu tamu" : "Siap dimulai"}
+              </span>
+            </div>
           </div>
         </section>
 
         <div className="min-w-0 space-y-4">
-          <section className="berkas animate-masuk p-5 sm:p-6" aria-label="Daftar pemain">
+          <section
+            className="panel animate-masuk p-4 sm:p-6"
+            aria-label="Daftar pemain"
+            style={{ animationDelay: "70ms" }}
+          >
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="label-mono text-kuningan">Berkas peserta</p>
-                <h2 className="mt-1 flex items-center gap-2 font-judul text-[26px] font-semibold leading-none text-kertas">
+                <p className="eyebrow text-kuningan">Berkas peserta</p>
+                <h2 className="mt-1.5 flex items-center gap-2 font-judul text-[28px] font-black leading-none text-kertas">
                   <Users size={19} aria-hidden className="text-kuningan" />
                   Pemain
                 </h2>
               </div>
               <div className="text-right">
                 <span
-                  className="tabular block font-mono text-lg font-semibold text-kertas"
+                  className="tabular block font-mono text-xl font-extrabold text-kertas"
                   aria-label={`${terhubung} dari ${KAPASITAS} pemain terisi`}
                 >
                   {view.pemain.length}/{KAPASITAS}
                 </span>
-                <div className="mt-1.5 flex gap-1" aria-hidden>
+                <div className="mt-2 flex justify-end gap-1" aria-hidden>
                   {Array.from({ length: KAPASITAS }, (_, i) => (
                     <span
                       key={i}
                       className={[
-                        "h-1 w-2.5 rounded-full transition-colors duration-300",
-                        i < view.pemain.length ? "bg-kuningan" : "bg-beludru-2",
+                        "h-1.5 w-2 rounded-full transition-colors duration-300",
+                        i < view.pemain.length
+                          ? i < terhubung
+                            ? "bg-kuningan"
+                            : "bg-kuningan/35"
+                          : "bg-white/10",
                       ].join(" ")}
                     />
                   ))}
@@ -176,80 +202,92 @@ export default function Lobby({ view }: { view: RoomView }) {
                   key={p.id}
                   data-testid="pemain"
                   data-bot={p.bot ? "true" : "false"}
-                  className="baris-pemain animate-kiri flex items-center justify-between gap-2 px-3 py-2.5"
                   data-saya={p.id === view.playerId ? "true" : "false"}
                   data-redup={!p.terhubung ? "true" : "false"}
+                  className="baris-pemain baris-pemain-kolom animate-kiri"
                   style={{ animationDelay: `${Math.min(i, 8) * 35}ms` }}
                 >
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <TokenNama nama={p.nama} redup={!p.terhubung} bot={p.bot} />
-                    <span
-                      className={
-                        p.terhubung
-                          ? "truncate text-[15px] font-semibold text-kertas"
-                          : "truncate text-[15px] font-medium text-kelabu"
-                      }
-                    >
-                      {p.nama}
-                    </span>
-                    {p.bot && (
-                      <span className="lencana lencana-emas shrink-0">
-                        <Bot size={11} aria-hidden />
-                        AI
-                      </span>
-                    )}
-                    {p.id === view.playerId && (
-                      <span className="lencana lencana-kertas shrink-0">Kamu</span>
-                    )}
-                  </div>
-                  <div className="flex shrink-0 items-center gap-1.5">
-                    <span
-                      className="tabular font-mono text-xs text-kelabu"
-                      aria-label={`Skor ${p.skor}`}
-                    >
-                      {p.skor}
-                    </span>
-                    {!p.terhubung && (
-                      <span className="lencana lencana-merah">Terputus</span>
-                    )}
-                    {p.host && (
-                      <span className="lencana lencana-emas">
-                        <Crown size={11} aria-hidden />
-                        Host
-                      </span>
-                    )}
-                    {host && p.bot && (
-                      <button
-                        type="button"
-                        data-testid="hapus-bot"
-                        onClick={() => kirim({ t: "hapusBot", playerId: p.id })}
-                        disabled={status !== "terhubung"}
-                        aria-label={`Hapus ${p.nama}`}
-                        title="Hapus AI"
-                        className="ml-1 inline-flex min-h-8 items-center gap-1 rounded-full border border-kelabu/20 px-2 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-kelabu transition-colors hover:border-segel/60 hover:bg-segel/20 hover:text-kertas disabled:cursor-not-allowed disabled:opacity-40"
+                  <div className="flex w-full items-center justify-between gap-2">
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <TokenNama nama={p.nama} redup={!p.terhubung} bot={p.bot} />
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span
+                            className={
+                              p.terhubung
+                                ? "truncate text-[15px] font-bold text-kertas"
+                                : "truncate text-[15px] font-medium text-kelabu"
+                            }
+                          >
+                            {p.nama}
+                          </span>
+                          {p.id === view.playerId && (
+                            <span className="tag tag-emas shrink-0">Kamu</span>
+                          )}
+                          {p.bot && (
+                            <span className="tag tag-ai shrink-0">
+                              <Bot size={10} aria-hidden />
+                              AI
+                            </span>
+                          )}
+                        </div>
+                        <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                          {p.host && (
+                            <span className="tag tag-emas">
+                              <Crown size={10} aria-hidden />
+                              Host
+                            </span>
+                          )}
+                          {!p.terhubung && <span className="tag tag-merah">Terputus</span>}
+                          {p.bot && (
+                            <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-kelabu/50">
+                              {p.terhubung ? "siap main" : "menunggu"}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      <span
+                        className="tabular font-mono text-xs font-bold text-kelabu"
+                        aria-label={`Skor ${p.skor}`}
                       >
-                        <X size={12} aria-hidden />
-                        Hapus
-                      </button>
-                    )}
+                        {p.skor}
+                      </span>
+                      {host && p.bot && (
+                        <button
+                          type="button"
+                          data-testid="hapus-bot"
+                          onClick={() => kirim({ t: "hapusBot", playerId: p.id })}
+                          disabled={status !== "terhubung"}
+                          aria-label={`Hapus ${p.nama}`}
+                          title="Hapus AI"
+                          className="inline-flex min-h-8 items-center gap-1 rounded-full border border-kelabu/20 px-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-kelabu transition-colors hover:border-segel/60 hover:bg-segel/20 hover:text-kertas disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                          <X size={12} aria-hidden />
+                          Hapus
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </li>
               ))}
             </ul>
 
             {host && (
-              <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-kuningan/10 pt-3.5">
+              <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-kuningan/12 pt-3.5">
                 <button
                   type="button"
                   data-testid="tambah-bot"
                   onClick={() => kirim({ t: "tambahBot" })}
                   disabled={!bolehTambahAi}
-                  className="tombol tombol-hantu min-h-10 border-kuningan/35 px-3.5 py-2 text-sm font-semibold text-kuningan-2 hover:border-kuningan hover:bg-kuningan/10"
+                  className="btn btn-garis btn-tipis border-kuningan/35 text-kuningan-2 hover:border-kuningan"
                 >
                   <UserPlus size={15} aria-hidden />
                   Tambah AI
                 </button>
-                <p className="text-xs leading-relaxed text-kelabu">
+                <p className="min-w-0 flex-1 text-xs leading-relaxed text-kelabu">
                   {ruangTersisa > 0
                     ? jumlahAi > 0
                       ? `${jumlahAi} AI di daftar. Bisa dicampur dengan teman.`
@@ -260,13 +298,13 @@ export default function Lobby({ view }: { view: RoomView }) {
             )}
 
             {kurang > 0 && (
-              <p className="mt-3 flex items-start gap-2 border-t border-kuningan/10 pt-3 text-sm leading-relaxed text-kelabu">
-                <span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-kuningan/70" />
+              <p className="mt-3 flex items-start gap-2 text-xs leading-relaxed text-kelabu">
+                <span aria-hidden className="mt-1.5 size-1.5 shrink-0 rounded-full bg-kuningan/70" />
                 Butuh minimal {MIN_PEMAIN} pemain. Ajak {kurang} orang lagi, ya.
               </p>
             )}
             {hostTerputus && (
-              <p className="animate-naik mt-3 border border-kuningan/30 bg-kuningan/10 px-3 py-2 text-sm leading-relaxed text-kuningan-2 [border-radius:4px_10px_4px_4px]">
+              <p className="animate-naik mt-3 rounded-[12px_12px_12px_4px] border border-kuningan/30 bg-kuningan/10 px-3 py-2.5 text-sm leading-relaxed text-kuningan-2">
                 Host sedang terputus. Kalau tidak kembali dalam 30 detik, host pindah ke pemain
                 terhubung paling lama.
               </p>
@@ -277,33 +315,53 @@ export default function Lobby({ view }: { view: RoomView }) {
             <p
               role="alert"
               data-testid="galat"
-              className="animate-getar border border-segel/55 bg-segel/15 px-3 py-2.5 text-sm text-kertas [border-radius:4px_10px_4px_4px]"
+              className="animate-getar flex items-start gap-2.5 rounded-[12px_12px_12px_3px] border border-segel/55 bg-segel/15 px-3.5 py-2.5 text-sm leading-snug text-kertas"
             >
-              {galat.pesan}
+              <span aria-hidden className="mt-1.5 size-1.5 shrink-0 rounded-full bg-[#ff8b74]" />
+              <span>{galat.pesan}</span>
             </p>
           )}
 
-          <section className="animate-masuk space-y-3" style={{ animationDelay: "120ms" }}>
+          <section
+            className="animate-masuk space-y-3"
+            style={{ animationDelay: "130ms" }}
+            aria-label="Kontrol lobby"
+          >
             {host ? (
               <>
                 <button
                   type="button"
                   onClick={() => kirim({ t: "mulai" })}
                   disabled={kurang > 0 || status !== "terhubung"}
-                  className="tombol tombol-segel min-h-13 w-full text-base"
+                  className={[
+                    "btn btn-segel min-h-12 w-full text-base",
+                    kurang === 0 && status === "terhubung" ? "btn-nyala" : "",
+                  ].join(" ")}
                 >
                   <Play size={18} aria-hidden />
                   Mulai permainan
                 </button>
-                {kurang > 0 && (
-                  <p className="text-center text-sm text-kelabu" role="status">
+                {kurang > 0 ? (
+                  <p
+                    className="flex items-center justify-center gap-2.5 rounded-[12px_12px_12px_4px] border border-dashed border-kuningan/20 px-4 py-3 text-center text-sm text-kelabu"
+                    role="status"
+                  >
+                    <span className="titik-menunggu text-kuningan" aria-hidden>
+                      <span />
+                      <span />
+                      <span />
+                    </span>
                     Butuh {kurang} pemain lagi
+                  </p>
+                ) : (
+                  <p className="text-center text-sm text-kelabu" role="status">
+                    Semua sudah siap. Tekan mulai kalau kamu mau.
                   </p>
                 )}
               </>
             ) : (
               <p
-                className="berkas-garis flex items-center justify-center gap-2.5 px-4 py-3.5 text-center text-sm text-kelabu"
+                className="flex items-center justify-center gap-2.5 rounded-[12px_12px_12px_4px] border border-dashed border-kuningan/20 px-4 py-3.5 text-center text-sm text-kelabu"
                 role="status"
               >
                 <span className="titik-menunggu text-kuningan" aria-hidden>
@@ -318,9 +376,9 @@ export default function Lobby({ view }: { view: RoomView }) {
             <button
               type="button"
               onClick={keluar}
-              className="tombol tombol-hantu mx-auto min-h-10 px-3 py-2 text-sm font-medium"
+              className="btn btn-garis btn-tipis mx-auto text-kelabu hover:text-kertas"
             >
-              <LogOut size={15} aria-hidden />
+              <LogOut size={14} aria-hidden />
               Keluar room
             </button>
           </section>

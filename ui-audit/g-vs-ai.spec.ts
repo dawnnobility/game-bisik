@@ -80,12 +80,27 @@ async function mainkanSambilTangkap(
     const kirimSuara = page.getByRole("button", { name: "Kirim suara" });
     if (await kirimSuara.isVisible().catch(() => false)) {
       if (babak === 1 && !sudahVoting) {
+        // Petunjuk manusia dan ketiga bot harus terbaca semua di layar voting.
+        const petunjukDiri = page
+          .getByTestId("kartu-diri")
+          .getByTestId("teks-petunjuk-voting");
+        await expect(petunjukDiri).not.toBeEmpty();
+        const kartuAi = page
+          .getByTestId("pilihan-suara")
+          .filter({ has: page.locator(".tag-ai") });
+        await expect(kartuAi).toHaveCount(3);
+        for (let i = 0; i < 3; i++) {
+          const kutipan = kartuAi.nth(i).getByTestId("petunjuk-target");
+          const isi = ((await kutipan.textContent()) ?? "").trim();
+          expect(isi.length).toBeGreaterThan(0);
+          expect(isi).not.toBe("belum ada petunjuk");
+        }
         await tangkap(page, {
           grup: "G",
           nama: "vs-ai-voting",
           judul: "Voting melawan AI",
           deskripsi:
-            "Fase voting di babak pertama: setiap pilihan punya lencana AI, dan penghitung suara menunjukkan berapa pemain yang sudah memilih. Bot memilih bergiliran dengan jeda singkat.",
+            "Fase voting di babak pertama: petunjuk manusia dan ketiga bot tampil di kartu masing-masing, setiap pilihan bot punya lencana AI, dan penghitung suara menunjukkan berapa pemain yang sudah memilih. Bot memilih bergiliran dengan jeda singkat.",
         });
         sudahVoting = true;
         continue;

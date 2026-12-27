@@ -3,6 +3,7 @@ import { ArrowRight, Bot, KeyRound, Plus, ShieldCheck } from "lucide-react";
 import { BOT_BAWAAN, KODE_PANJANG, KODE_POLA } from "../../shared/protocol";
 import { ke } from "../lib/rute";
 import { useRoom } from "../store/useRoom";
+import { Merek, Segel } from "./Merek";
 
 function PeringatanGalat({ pesan }: { pesan: string | null }) {
   if (!pesan) return null;
@@ -10,10 +11,10 @@ function PeringatanGalat({ pesan }: { pesan: string | null }) {
     <p
       role="alert"
       data-testid="galat"
-      className="animate-getar flex items-start gap-2 border border-segel/55 bg-segel/15 px-3 py-2.5 text-sm leading-snug text-kertas [border-radius:4px_10px_4px_4px]"
+      className="animate-getar flex items-start gap-2.5 rounded-[10px_10px_10px_3px] border border-segel/60 bg-segel/15 px-3.5 py-2.5 text-sm font-medium leading-snug text-[#ffe1d9]"
     >
-      <span aria-hidden className="mt-0.5 size-1.5 shrink-0 rounded-full bg-[#ef7a66]" />
-      {pesan}
+      <span aria-hidden className="mt-1.5 size-1.5 shrink-0 rounded-full bg-[#ff8b74]" />
+      <span>{pesan}</span>
     </p>
   );
 }
@@ -26,65 +27,68 @@ const LANGKAH = [
 
 function Judul() {
   return (
-    <header className="relative">
-      <p className="label-mono text-kuningan">Berkas rahasia · 4–10 pemain</p>
+    <header className="relative min-w-0">
+      <div className="flex items-center gap-3">
+        <Segel />
+        <p className="eyebrow text-kuningan">Berkas rahasia · 4–10 pemain</p>
+      </div>
 
-      <div className="relative mt-7 sm:mt-9">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-          <h1 className="font-judul text-[clamp(4.6rem,17vw,8.5rem)] font-semibold leading-[0.8] tracking-[-0.045em] text-kertas">
-            Bisik
-          </h1>
-          <span
-            aria-hidden
-            className="stempel animate-stempel hidden text-segel sm:inline-flex"
-          >
-            Rahasia
-          </span>
-        </div>
+      <div className="relative mt-5 inline-block">
+        <h1 className="display text-[clamp(5.4rem,22vw,8.8rem)] text-kertas">
+          Bisik
+        </h1>
         <span
           aria-hidden
-          className="absolute -bottom-2 left-1 h-[3px] w-24 bg-gradient-to-r from-kuningan to-transparent sm:w-36"
+          className="absolute -right-5 bottom-2 size-4 rounded-full bg-segel shadow-[0_0_0_5px_rgba(232,71,47,0.22)] sm:size-5"
+        />
+        <span
+          aria-hidden
+          className="absolute -bottom-3 left-1 h-1.5 w-28 -rotate-2 rounded-full bg-kuningan sm:w-36"
         />
       </div>
 
-      <p className="mt-6 max-w-md text-pretty text-[15px] leading-relaxed text-kelabu sm:text-base">
-        Satu kata rahasia dibagikan ke semua pemain, kecuali satu orang. Temukan siapa yang
-        menyamar sebelum suaranya habis.
+      <p className="mt-7 max-w-[34rem] text-[1.06rem] leading-relaxed text-kertas/88 sm:text-lg">
+        Satu kata rahasia dibagikan ke semua pemain, kecuali satu orang yang menyamar.
+        Cari penyusupnya lewat petunjuk satu kata dan voting sebelum suaranya habis.
       </p>
 
-      <ol className="mt-7 grid grid-cols-3 gap-2 sm:gap-3">
+      <ol className="mt-8 grid gap-2.5 sm:grid-cols-3">
         {LANGKAH.map((l, i) => (
           <li
             key={l.nomor}
-            className="animate-kiri relative border-l border-kuningan/25 pl-2.5 sm:pl-3"
-            style={{ animationDelay: `${120 + i * 70}ms` }}
+            className="relative overflow-hidden rounded-[14px_14px_14px_3px] border border-kertas/10 bg-latar-2/60 px-3.5 py-3 backdrop-blur-sm"
           >
-            <span className="tabular block font-mono text-[10px] font-semibold tracking-[0.18em] text-kuningan">
+            <span aria-hidden className="absolute right-2.5 top-2 font-judul text-3xl font-black italic text-kuningan/20">
               {l.nomor}
             </span>
-            <span className="mt-1 block font-judul text-[15px] font-semibold leading-tight text-kertas sm:text-lg">
+            <span className="eyebrow relative block text-kuningan">{l.nomor}</span>
+            <span className="relative mt-1.5 block font-judul text-[1.05rem] font-bold leading-tight text-kertas">
               {l.judul}
             </span>
-            <span className="mt-1 hidden text-xs leading-snug text-kelabu sm:block">{l.isi}</span>
+            <span className="relative mt-1 block text-xs leading-snug text-kelabu">
+              {l.isi}
+            </span>
           </li>
         ))}
       </ol>
 
-      <div aria-hidden className="relative mt-9 hidden h-32 max-w-md lg:block">
-        <div className="lembar absolute left-1 top-1 h-[104px] w-[270px] -rotate-3 px-5 py-4">
-          <p className="label-mono text-tinta/45">Kartu rahasia</p>
-          <div className="mt-3 space-y-2">
-            <span className="block h-2 w-28 rounded-sm bg-tinta/70" />
-            <span className="block h-2 w-20 rounded-sm bg-tinta/25" />
-          </div>
-          <span className="absolute bottom-3 right-4 font-mono text-[9px] uppercase tracking-[0.2em] text-tinta/40">
+      <div aria-hidden className="pointer-events-none relative mt-9 hidden h-40 lg:block">
+        <div className="paper absolute left-2 top-2 h-[8.6rem] w-[17rem] -rotate-[5deg] p-5">
+          <p className="eyebrow eyebrow-kertas">Kartu rahasia</p>
+          <p className="mt-2 font-judul text-[2.7rem] font-black leading-none text-tinta/85">
+            rahasia
+          </p>
+          <div className="garis-putus mt-3" />
+          <p className="mt-2 font-mono text-[0.6rem] font-bold uppercase tracking-[0.18em] text-tinta/45">
             Jangan diperlihatkan
-          </span>
+          </p>
         </div>
-        <div className="segel-merk absolute left-[248px] top-5 size-14 text-2xl">B</div>
-        <div className="absolute left-[310px] top-9 hidden xl:block">
-          <p className="font-judul text-lg italic leading-snug text-kertas/75">
-            “Satu kata. Satu penyusup.”
+        <div className="paper absolute left-[15.5rem] top-6 h-[8.2rem] w-[11.5rem] rotate-[4deg] p-5">
+          <span className="stempel ml-auto flex w-fit text-segel-2">Rahasia</span>
+          <p className="mt-4 font-judul text-[1.5rem] font-black leading-[0.95] text-tinta">
+            Ada satu
+            <br />
+            penyusup.
           </p>
         </div>
       </div>
@@ -149,17 +153,22 @@ export default function Beranda({ kodeTidakValid = false }: Props) {
   }
 
   return (
-    <main className="relative mx-auto flex min-h-dvh w-full max-w-6xl flex-col justify-center px-5 pb-10 pt-6 sm:px-8 lg:py-12">
-      <div className="grid items-center gap-8 lg:grid-cols-[1.06fr_0.94fr] lg:gap-14">
+    <main className="relative mx-auto flex min-h-dvh w-full max-w-6xl flex-col px-4 pb-12 pt-5 sm:px-7 lg:justify-center lg:py-12">
+      <div className="mb-6 flex items-center justify-between lg:hidden">
+        <Merek />
+        <span className="tag tag-emas">4–10 pemain</span>
+      </div>
+
+      <div className="grid items-center gap-9 lg:grid-cols-[1.04fr_0.96fr] lg:gap-14">
         <Judul />
 
         <section className="animate-masuk min-w-0 space-y-4" aria-label="Mulai bermain">
           {kodeTidakValid && (
             <div
               role="alert"
-              className="animate-getar space-y-1.5 border border-segel/55 bg-segel/15 px-4 py-3 text-sm text-kertas [border-radius:4px_12px_4px_4px]"
+              className="animate-getar space-y-1.5 rounded-[12px_12px_12px_3px] border border-segel/60 bg-segel/15 px-4 py-3 text-sm text-kertas"
             >
-              <p className="font-semibold">Room tidak ditemukan.</p>
+              <p className="font-bold">Room tidak ditemukan.</p>
               <p className="text-xs leading-relaxed text-kelabu">
                 Periksa lagi tautannya, atau buat room baru di bawah.
               </p>
@@ -169,45 +178,42 @@ export default function Beranda({ kodeTidakValid = false }: Props) {
                   e.preventDefault();
                   ke("/");
                 }}
-                className="inline-block text-xs font-semibold text-kuningan underline underline-offset-4"
+                className="inline-block text-xs font-bold text-kuningan-2 underline underline-offset-4"
               >
                 Kembali ke beranda
               </a>
             </div>
           )}
 
+          <PeringatanGalat pesan={galat?.pesan ?? null} />
+
           <div className="relative">
-            <span className="tab-berkas relative z-10 ml-4">
+            <span className="relative z-10 ml-5 inline-flex items-center gap-1.5 rounded-t-[10px] border border-b-0 border-tinta/20 bg-kertas px-3 py-1.5 font-mono text-[0.62rem] font-extrabold uppercase tracking-[0.16em] text-tinta">
               <Plus size={12} aria-hidden />
               Mulai sebagai host
             </span>
             <form
               onSubmit={kirimBuat}
               noValidate
-              className="berkas relative space-y-4 p-5 sm:p-6"
+              className="paper relative -mt-px space-y-4 p-5 sm:p-6"
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h2 className="font-judul text-[28px] font-semibold leading-none tracking-tight text-kertas">
-                    Buat room
-                  </h2>
-                  <p className="mt-2 text-sm leading-relaxed text-kelabu">
+                  <h2 className="display text-[2rem] text-tinta">Buat room</h2>
+                  <p className="mt-1.5 text-sm leading-relaxed text-tinta/70">
                     Kamu jadi host. Bagikan tautannya ke teman-teman.
                   </p>
                 </div>
                 <span
                   aria-hidden
-                  className="grid size-10 shrink-0 place-items-center border border-kuningan/30 bg-kuningan/10 text-kuningan [border-radius:4px_10px_4px_4px]"
+                  className="grid size-11 shrink-0 place-items-center rounded-[11px_11px_11px_3px] border border-tinta/20 bg-tinta/5 text-segel-2 shadow-[2px_2px_0_rgba(27,24,19,0.12)]"
                 >
-                  <ShieldCheck size={19} />
+                  <ShieldCheck size={21} />
                 </span>
               </div>
 
               <div className="space-y-1.5">
-                <label
-                  htmlFor="nama"
-                  className="label-mono block text-kelabu"
-                >
+                <label htmlFor="nama" className="eyebrow eyebrow-kertas block">
                   Nama
                 </label>
                 <input
@@ -224,25 +230,21 @@ export default function Beranda({ kodeTidakValid = false }: Props) {
                     setNama(e.target.value);
                     if (galatLokal) setGalatLokal(null);
                   }}
-                  className="masukan"
+                  className="masukan-kertas"
                 />
               </div>
 
-              <PeringatanGalat pesan={galatLokal ?? galat?.pesan ?? null} />
+              <PeringatanGalat pesan={galatLokal} />
 
-              <button
-                type="submit"
-                disabled={menunggu}
-                className="tombol tombol-segel w-full"
-              >
+              <button type="submit" disabled={menunggu} className="btn btn-segel w-full">
                 {menunggu && !sibukAi ? "Membuat room…" : "Buat room"}
                 {!(menunggu && !sibukAi) && <ArrowRight size={18} aria-hidden />}
               </button>
 
-              <div className="flex items-center gap-3 pt-1">
-                <span aria-hidden className="h-px flex-1 bg-kelabu/15" />
-                <span className="label-mono text-kelabu/75">atau langsung main</span>
-                <span aria-hidden className="h-px flex-1 bg-kelabu/15" />
+              <div className="flex items-center gap-3 pt-0.5">
+                <span aria-hidden className="garis-putus flex-1" />
+                <span className="eyebrow eyebrow-kertas">atau langsung main</span>
+                <span aria-hidden className="garis-putus flex-1" />
               </div>
 
               <div className="space-y-2">
@@ -250,25 +252,31 @@ export default function Beranda({ kodeTidakValid = false }: Props) {
                   type="button"
                   onClick={buatDenganAi}
                   disabled={menunggu}
-                  className="tombol tombol-kuningan w-full"
+                  className="btn btn-kertas w-full text-tinta"
                 >
                   <Bot size={18} aria-hidden />
                   {menunggu && sibukAi ? "Menyiapkan room AI…" : "Coba vs AI"}
+                  {!(menunggu && sibukAi) && (
+                    <span className="tag tag-kertas tag-emas ml-1">3 AI</span>
+                  )}
                 </button>
-                <p className="text-center text-xs leading-relaxed text-kelabu">
+                <p className="text-center text-xs leading-relaxed text-tinta/62">
                   Langsung dapat {BOT_BAWAAN} pemain AI. Jumlahnya masih bisa diatur di lobby.
                 </p>
               </div>
             </form>
           </div>
 
-          <div className="berkas-garis relative p-5">
+          <div className="panel panel-tanpa-tanda p-4 sm:p-5">
             <form onSubmit={cariRoom} noValidate className="space-y-3">
-              <div className="flex items-center gap-2">
-                <KeyRound size={15} aria-hidden className="text-kuningan" />
-                <h2 className="font-judul text-xl font-semibold text-kertas">
-                  Sudah punya kode?
-                </h2>
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  <KeyRound size={16} aria-hidden className="text-kuningan" />
+                  <h2 className="font-judul text-[1.25rem] font-bold leading-none text-kertas">
+                    Sudah punya kode?
+                  </h2>
+                </div>
+                <span className="eyebrow hidden text-kelabu/70 sm:block">Masuk sebagai tamu</span>
               </div>
               <div className="flex gap-2">
                 <div className="min-w-0 flex-1">
@@ -290,10 +298,10 @@ export default function Beranda({ kodeTidakValid = false }: Props) {
                       setKode(e.target.value.toUpperCase().replace(/[^A-Z]/g, ""));
                       if (galatCari) setGalatCari(null);
                     }}
-                    className="masukan text-center font-mono text-lg font-semibold uppercase tracking-[0.32em] placeholder:text-kelabu/35"
+                    className="masukan text-center font-mono text-lg font-bold uppercase tracking-[0.3em] placeholder:text-kelabu/30"
                   />
                 </div>
-                <button type="submit" className="tombol tombol-kuningan shrink-0 px-5">
+                <button type="submit" className="btn btn-emas shrink-0 px-5">
                   Gabung
                 </button>
               </div>
