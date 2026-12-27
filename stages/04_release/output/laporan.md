@@ -95,3 +95,16 @@ Commit `52308e0` di `origin/main` menutup seluruh sembilan temuan audit teknis (
 - Laporan audit ulang tersimpan lokal di `.impeccable/audit/2026-12-27T05-32-08Z__bisik.md` (gitignored).
 
 Catatan: audit UI (64 tangkapan layar) dan axe-core dijalankan terhadap build lokal lewat preview 8787, bukan terhadap produksi; verifikasi produksi memakai asap uji dan E2E di atas. Safe-area diverifikasi lewat inspeksi sumber dan emulasi viewport, belum di iPhone fisik; Safari dan Firefox belum diuji ulang.
+
+## Pembaruan 27 Desember 2026 — pembersihan room, kode mati, dan scroll beranda
+
+Commit `939c11a` di `origin/main` menerapkan temuan audit ponytail beserta review-nya, lalu menambahkan perbaikan jarak beranda desktop. Deploy produksi 27 Desember 2026 pukul 17.24 WIB, versi `737d0c3b-8300-49c5-9662-6bc582242b19`, URL <https://game-bisik.pcfajar01.workers.dev>.
+
+- Socket anonim tidak lagi menghapus atau menunda `sepiSejak`; hitungan 24 jam mulai atau diulang hanya saat join/resume berhasil. Alarm dan heartbeat juga hanya menghitung socket yang terikat ke pemain.
+- `proses()` menyimpan dan menyiarkan snapshot hanya bila state berubah. Satu siklus alarm 30 detik tetap memakai 1 request dan 1 baris tulis `setAlarm`, jadi yang dihemat 1 baris tulis state dan snapshot per siklus.
+- Skrip `ikon`, `scripts/buat-ikon.mjs`, dependency langsung `sharp`, prop `TokenNama` (`besar`, `kertas`), prop `Segel` (`besar`), dan CSS varian tak terpakai dihapus. PNG ikon tetap di `public/`.
+- `position: relative` dihapus dari `.paper`; dua kartu dekoratif di beranda jadi benar-benar `absolute` dan tinggi halaman 1280×860 turun dari 891 px ke 860 px tanpa scrollbar. Panel kertas lain sudah memakai kelas `relative` sendiri.
+- Pemeriksaan sebelum deploy: typecheck bersih; 9 berkas/111 unit test lulus; 4 berkas/44 tes integrasi Worker lulus; build lolos dengan `Bersih: 0 dari 264 kata muncul di dist.`; audit UI 10 tes lulus dengan 64 tangkapan layar; `python -I _tools/links.py` 0 rusak.
+- Pemeriksaan produksi: `GET /` 200 memuat `index--ti4eMLd.js` dan `index-M7zEvat4.css`; beranda 1280×860 punya `scrollHeight` 860 dan kedua kartu berposisi `absolute`; E2E Playwright 14 dari 14 tes lulus terhadap produksi.
+
+Catatan: audit UI dan uji beban 10 room × 10 pemain dijalankan di lokal, bukan di produksi.
