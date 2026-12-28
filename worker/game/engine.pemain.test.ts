@@ -245,6 +245,7 @@ describe("keluar", () => {
       skor: 0,
       terhubung: false,
       hapusPada: null,
+      tokenHash: "",
     });
     expect(hasil.pemain.filter((p) => p.terhubung).map((p) => p.id)).toEqual([
       "p1",

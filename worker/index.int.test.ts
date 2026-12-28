@@ -1,7 +1,13 @@
 import { describe, it, expect } from "vitest";
 import { runInDurableObject, SELF } from "cloudflare:test";
-import { BOT_BAWAAN, KODE_POLA, PESAN_GALAT, type ServerMessage } from "../shared/protocol";
-import { env } from "./test-client";
+import {
+  BOT_BAWAAN,
+  KODE_POLA,
+  KODE_TUTUP,
+  PESAN_GALAT,
+  type ServerMessage,
+} from "../shared/protocol";
+import { bukaSocket, env } from "./test-client";
 import type { Room } from "./room";
 import type { State } from "./game/engine";
 
@@ -154,6 +160,89 @@ describe("POST /api/rooms", () => {
       body: JSON.stringify({ nama: "Budi" }),
     });
     expect(res2.status).toBe(409);
+  });
+});
+
+describe("POST /api/keluar", () => {
+  async function buatRoomBaru(): Promise<{ kode: string; playerId: string; token: string }> {
+    const res = await SELF.fetch(`${BASIS}/api/rooms`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ nama: "Ani" }),
+    });
+    expect(res.status).toBe(200);
+    const data = await json(res);
+    return data as { kode: string; playerId: string; token: string };
+  }
+
+  async function bacaState(kode: string): Promise<State | undefined> {
+    const stub = env.ROOMS.get(env.ROOMS.idFromName(kode));
+    return runInDurableObject(stub, async (_inst: Room, ctx) => {
+      return await ctx.storage.get<State>("state");
+    });
+  }
+
+  it("mengeluarkan pemain lobby lewat HTTP, menutup socketnya, dan menghapus kursinya", async () => {
+    const { kode, playerId, token } = await buatRoomBaru();
+    const klien = await bukaSocket(kode);
+    klien.kirim({ t: "resume", playerId, token });
+    await klien.tunggu((m) => m.t === "snapshot");
+
+    const res = await SELF.fetch(`${BASIS}/api/keluar`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ kode, playerId, token }),
+    });
+    expect(res.status).toBe(200);
+    expect(await json(res)).toEqual({ ok: true });
+    expect((await klien.tungguTutup()).kode).toBe(KODE_TUTUP.keluar);
+
+    const state = await bacaState(kode);
+    expect(state?.pemain).toEqual([]);
+    expect(state?.hostId).toBeNull();
+  });
+
+  it("menolak token salah dengan 404 UNKNOWN_SESSION tanpa mengubah state", async () => {
+    const { kode, playerId, token } = await buatRoomBaru();
+    const sebelum = await bacaState(kode);
+    const res = await SELF.fetch(`${BASIS}/api/keluar`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ kode, playerId, token: token + "x" }),
+    });
+    expect(res.status).toBe(404);
+    expect(await json(res)).toEqual({
+      kode: "UNKNOWN_SESSION",
+      pesan: PESAN_GALAT.UNKNOWN_SESSION,
+    });
+    const sesudah = await bacaState(kode);
+    expect(sesudah).toEqual(sebelum);
+    expect(sesudah?.pemain).toHaveLength(1);
+    expect(sesudah?.pemain[0]?.id).toBe(playerId);
+  });
+
+  it("menolak body tidak valid atau lebih dari 2 KB dengan 400 INVALID_MESSAGE", async () => {
+    const bodies = [
+      "{",
+      "null",
+      "[]",
+      JSON.stringify({ kode: "XXX", playerId: "p", token: "t" }),
+      JSON.stringify({ kode: "ABCD", playerId: 1, token: "t" }),
+      JSON.stringify({ kode: "ABCD", playerId: "p" }),
+      JSON.stringify({ kode: "ABCD", playerId: "p", token: "t", sampah: "x".repeat(5000) }),
+    ];
+    for (const body of bodies) {
+      const res = await SELF.fetch(`${BASIS}/api/keluar`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body,
+      });
+      expect(res.status).toBe(400);
+      expect(await json(res)).toEqual({
+        kode: "INVALID_MESSAGE",
+        pesan: PESAN_GALAT.INVALID_MESSAGE,
+      });
+    }
   });
 });
 

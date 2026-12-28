@@ -574,7 +574,12 @@ describe("keluar di hasil final lewat Durable Object", () => {
       x.pemain.some((p) => p.id === keluarPemain.playerId && !p.terhubung),
     );
     const arsip = s.pemain.find((p) => p.id === keluarPemain.playerId)!;
-    expect(arsip).toMatchObject({ nama: "Budi", terhubung: false, hapusPada: null });
+    expect(arsip).toMatchObject({
+      nama: "Budi",
+      terhubung: false,
+      hapusPada: null,
+      tokenHash: "",
+    });
     expect(arsip.skor).toBe(sFinal.pemain.find((p) => p.id === keluarPemain.playerId)!.skor);
     expect(s.pemain).toHaveLength(4);
     expect(s.hostId).toBe(semua[0].playerId);
@@ -606,6 +611,24 @@ describe("keluar di hasil final lewat Durable Object", () => {
         .slice(jumlahPesan)
         .filter((m) => m.t === "snapshot" || m.t === "galat"),
     ).toHaveLength(0);
+
+    // Token lama sudah dicabut: resume dengan token itu ditolak dan kursi tetap terputus.
+    const lama = await bukaSocket(kode);
+    lama.kirim({
+      t: "resume",
+      playerId: keluarPemain.playerId,
+      token: keluarPemain.token,
+    });
+    expect(await lama.tunggu(galat("UNKNOWN_SESSION"))).toEqual({
+      t: "galat",
+      kode: "UNKNOWN_SESSION",
+      pesan: PESAN_GALAT.UNKNOWN_SESSION,
+    });
+    lama.tutup();
+    expect((await bacaState(kode)).pemain.find((p) => p.id === keluarPemain.playerId)).toMatchObject({
+      terhubung: false,
+      tokenHash: "",
+    });
 
     // Tersisa 3 pemain terhubung: main lagi ditolak dan kursi arsip tetap ada.
     const sebelumMainLagi = await bacaState(kode);

@@ -199,7 +199,19 @@ export const useRoom = create<RoomState>()((set, get) => {
       const kode = get().kode;
       const sock = socket;
       if (kode) {
-        if (sock) sock.kirim({ t: "keluar" });
+        const sesi = bacaSesi(kode);
+        if (sock?.terbuka()) {
+          sock.kirim({ t: "keluar" });
+        } else if (sesi) {
+          // Socket sedang menyambung ulang atau offline: pesan lewat WS akan ikut
+          // terhapus saat socket dihentikan, jadi kirim lewat HTTP.
+          void fetch("/api/keluar", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ kode, playerId: sesi.playerId, token: sesi.token }),
+            keepalive: true,
+          }).catch(() => {});
+        }
         hapusSesi(kode);
       }
       hentikanSocket();

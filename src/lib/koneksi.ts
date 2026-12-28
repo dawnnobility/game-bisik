@@ -52,6 +52,11 @@ export class SocketRoom {
     this.buka();
   }
 
+  /** Apakah socket sedang terbuka dan siap mengirim pesan sekarang. */
+  terbuka(): boolean {
+    return this.ws !== null && this.ws.readyState === WebSocket.OPEN;
+  }
+
   kirim(pesan: ClientMessage): void {
     if (this.dihentikan) return;
     if (this.ws && this.ws.readyState === WebSocket.OPEN) {
@@ -218,6 +223,11 @@ export class SocketRoom {
     const ws = this.ws;
     if (ws && ws.readyState === WebSocket.OPEN) {
       ws.send(JSON.stringify({ t: "ping" }));
+      return;
     }
+    if (ws && ws.readyState === WebSocket.CONNECTING) return;
+    if (!this.bolehSambungUlang) return;
+    this.percobaan = 0;
+    this.buka();
   };
 }

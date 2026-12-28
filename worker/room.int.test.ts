@@ -424,7 +424,7 @@ describe("pesan rusak, ping, dan heartbeat", () => {
     expect(host.pesan.filter((m) => m.t === "snapshot")).toHaveLength(1);
   });
 
-  it("socket basi ditutup tepat 30 dtk lewat alarm dan pemain ditandai terputus (hapus 60 dtk di lobby)", async () => {
+  it("socket basi ditutup tepat 90 dtk lewat alarm dan pemain ditandai terputus (hapus 60 dtk di lobby)", async () => {
     const { kode, host, playerId: hostId } = await roomDenganHost();
     const budi = await pemainGabung(kode, "Budi");
     await host.tunggu((m) => m.t === "snapshot" && m.view.pemain.length === 2);
@@ -451,7 +451,7 @@ describe("pesan rusak, ping, dan heartbeat", () => {
 
     const lastSeenBudi = (await ambilLastSeen(budi.playerId))!;
 
-    // 1 ms sebelum 30 dtk: belum ada yang ditutup (segarkan host dulu agar tidak ikut basi)
+    // 1 ms sebelum 90 dtk: belum ada yang ditutup (segarkan host dulu agar tidak ikut basi)
     await segarkan(host, hostId, lastSeenBudi);
     const jumlahSnapshot = host.pesan.filter((m) => m.t === "snapshot").length;
     await runInDurableObject(stubRoom(kode), async (inst) => {
@@ -462,7 +462,7 @@ describe("pesan rusak, ping, dan heartbeat", () => {
     expect((await bacaState(kode))!.pemain.every((p) => p.terhubung)).toBe(true);
     expect(budi.klien.kodeTutup).toBeNull();
 
-    // tepat 30 dtk: socket budi ditutup, host menerima snapshot budi terputus
+    // tepat 90 dtk: socket budi ditutup, host menerima snapshot budi terputus
     await runInDurableObject(stubRoom(kode), async (inst) => {
       await inst.proses(lastSeenBudi + BATAS_TANPA_PESAN_MS);
     });

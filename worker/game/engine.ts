@@ -211,7 +211,9 @@ export function keluar(state: State, playerId: string): Hasil {
   if (final && salinan.permainan!.peserta.includes(playerId)) {
     // Kursi peserta di hasil final tetap disimpan sebagai arsip supaya papan suara
     // dan peringkat tidak kehilangan nama; ia terputus dan tidak ikut "Main lagi".
+    // Token dikosongkan supaya sesi lama tidak bisa dipakai untuk masuk kembali.
     pemain.terhubung = false;
+    pemain.tokenHash = "";
     pemain.hapusPada = null;
   } else {
     salinan.pemain = salinan.pemain.filter((p) => p.id !== playerId);

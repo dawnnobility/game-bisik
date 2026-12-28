@@ -196,6 +196,9 @@ export class Room extends DurableObject<Env> {
     if (request.method === "POST" && url.pathname === "/init") {
       return this.tanganiInit(request, url);
     }
+    if (request.method === "POST" && url.pathname === "/keluar") {
+      return this.tanganiKeluarHttp(request);
+    }
     if ((request.headers.get("Upgrade") ?? "").toLowerCase() === "websocket") {
       return this.tanganiUpgrade();
     }
@@ -251,6 +254,65 @@ export class Room extends DurableObject<Env> {
     await this.simpan(state);
     await this.jadwalkanAlarm();
     return Response.json({ kode, playerId, token });
+  }
+
+  /** Keluar lewat HTTP untuk klien yang socket-nya sedang tidak terbuka. */
+  private async tanganiKeluarHttp(request: Request): Promise<Response> {
+    const galat = (kode: KodeGalat, status: number) =>
+      Response.json({ kode, pesan: PESAN_GALAT[kode] }, { status });
+
+    let mentah: string;
+    try {
+      mentah = await request.text();
+    } catch {
+      return galat("INVALID_MESSAGE", 400);
+    }
+    if (encoder.encode(mentah).byteLength > MAKS_PESAN_BYTE) {
+      return galat("INVALID_MESSAGE", 400);
+    }
+    let body: unknown;
+    try {
+      body = JSON.parse(mentah);
+    } catch {
+      return galat("INVALID_MESSAGE", 400);
+    }
+    if (typeof body !== "object" || body === null || Array.isArray(body)) {
+      return galat("INVALID_MESSAGE", 400);
+    }
+    const { playerId, token } = body as { playerId?: unknown; token?: unknown };
+    if (typeof playerId !== "string" || typeof token !== "string") {
+      return galat("INVALID_MESSAGE", 400);
+    }
+
+    const state0 = await this.muat();
+    if (state0 === null) return galat("UNKNOWN_SESSION", 404);
+
+    const tokenHash = await hashToken(token);
+    const pemain = state0.pemain.find((p) => p.id === playerId);
+    if (!pemain || pemain.tokenHash !== tokenHash) {
+      return galat("UNKNOWN_SESSION", 404);
+    }
+
+    const h = keluar(state0, playerId);
+    if (!h.ok) return galat(h.kode, 409);
+
+    for (const lain of this.ctx.getWebSockets()) {
+      const a = this.lampiran(lain);
+      if (a.playerId !== playerId) continue;
+      try {
+        this.setLampiran(lain, { ...a, playerId: null });
+      } catch {
+        // lanjut saja
+      }
+      try {
+        lain.close(KODE_TUTUP.keluar, "keluar");
+      } catch {
+        // sudah tertutup
+      }
+    }
+
+    await this.commit(h.state);
+    return Response.json({ ok: true });
   }
 
   private async tanganiUpgrade(): Promise<Response> {

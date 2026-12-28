@@ -99,6 +99,32 @@ async function buatRoom(request: Request, env: Env): Promise<Response> {
   );
 }
 
+async function keluarRoom(request: Request, env: Env): Promise<Response> {
+  const body = await bacaJson(request, MAKS_PESAN_BYTE);
+  if (typeof body !== "object" || body === null || Array.isArray(body)) {
+    return jsonGalat("INVALID_MESSAGE", 400);
+  }
+  const { kode, playerId, token } = body as {
+    kode?: unknown;
+    playerId?: unknown;
+    token?: unknown;
+  };
+  if (
+    typeof kode !== "string" ||
+    !KODE_POLA.test(kode) ||
+    typeof playerId !== "string" ||
+    typeof token !== "string"
+  ) {
+    return jsonGalat("INVALID_MESSAGE", 400);
+  }
+  const stub = env.ROOMS.get(env.ROOMS.idFromName(kode));
+  return stub.fetch("https://room/keluar", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ playerId, token }),
+  });
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
@@ -111,6 +137,10 @@ export default {
 
     if (url.pathname === "/api/rooms" && request.method === "POST") {
       return buatRoom(request, env);
+    }
+
+    if (url.pathname === "/api/keluar" && request.method === "POST") {
+      return keluarRoom(request, env);
     }
 
     if (url.pathname === "/api/ws" && request.method === "GET") {
